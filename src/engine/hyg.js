@@ -1,44 +1,37 @@
 // HYG background star field (2D fallback + projection for picking).
 import { ctx } from './canvas.js';
+import { glStars } from './gl.js';
 import { LBL, P_SEL, P_STAR } from './labels.js';
-import { hygPos, tNow } from './motion.js';
+import { placeStars } from './motion.js';
 import { HYG } from './solar-data.js';
 import { S, V } from './state.js';
-import { H, W, _pj, camDist, camPos, compress, project, projectInto } from './view.js';
+import { H, W, _pj, camDist, camPos, lodDepth, project, projectInto } from './view.js';
 // ---- HYG background starfield ----
 export let hygProj=[];
-const _unusedMAS2RAD=Math.PI/(180*3600*1000);
 export function projectHyg(){
   hygProj.length=0; if(!S.hyg) return;
-  const ty=tNow();                                 // J2000 positions, moved to the displayed date
+  placeStars();                                    // J2000 positions, moved to the displayed date
   for(const s of HYG){
-    let dx=s.dx,dy=s.dy,dz=s.dz, dNow=s.d;
-    {                                              // straight-line 3D motion over ty years
-      const q=hygPos(s,ty); dNow=Math.hypot(q[0],q[1],q[2])||1e-9;
-      dx=q[0]/dNow; dy=q[1]/dNow; dz=q[2]/dNow;
-    }
-    s._dNow=dNow;
-    const dr=compress(dNow);
-    const p=projectInto(dx*dr,dy*dr,dz*dr,_pj);
+    const p=projectInto(s._wx,s._wy,s._wz,_pj);
     if(p.depth<=V.NEAR) continue;
     if(p.x<-90||p.x>W+90||p.y<-90||p.y>H+90) continue;
     s._mApp=s.m;
     if(S.skyMode&&camDist>1e-4){                     // from another star: the distance modulus shifts
-      const dc=Math.hypot(dx*dNow-camPos[0],dy*dNow-camPos[1],dz*dNow-camPos[2]);
-      s._mApp=s.m+5*Math.log10(Math.max(dc,1e-9)/Math.max(dNow,1e-9)); }
+      const dc=Math.hypot(s._wx-camPos[0],s._wy-camPos[1],s._wz-camPos[2]);
+      s._mApp=s.m+5*Math.log10(Math.max(dc,1e-9)/Math.max(s._dNow,1e-9)); }
     let bright=6.8-s._mApp; if(bright<0) bright=0;
     // sky view: the camera is a point, so size follows apparent magnitude alone (as the GPU pass does)
-    const size=S.skyMode ? Math.min(4.5,0.5+bright*0.42)*(1+0.1*Math.log2(V.fovK)) : (0.4+bright*0.34)*V.foc*0.0032/p.depth;
+    const size=S.skyMode ? Math.min(4.5,0.5+bright*0.42)*(1+0.1*Math.log2(V.fovK)) : (0.4+bright*0.34)*V.foc*0.0032/lodDepth(p.depth);
     if(size<0.34 && s!==S.hover && s!==S.pinned) continue;   // cull sub-pixel stars
     s._sx=p.x; s._sy=p.y; s._depth=p.depth; s._z2=p.z2; s._bright=bright; s._size=size;
     hygProj.push(s);
   }
-  hygProj.sort((a,b)=>a._z2-b._z2);
+  if(!glStars()) hygProj.sort((a,b)=>a._z2-b._z2);   // painter's order: only the 2D fallback paints them
 }
 export function drawHyg(){ LBL.prio=P_STAR;
   for(const s of hygProj){
     const bright=s._bright, size=Math.max(0.35, Math.min(3.6, s._size));
-    const c=s.c, a=Math.max(.22,Math.min(1,(0.28+bright*0.12)*Math.min(1,1.9-(S.skyMode?0:s._depth)*0.4)));
+    const c=s.c, a=Math.max(.22,Math.min(1,(0.28+bright*0.12)*Math.min(1,1.9-(S.skyMode?0:lodDepth(s._depth))*0.4)));
     const sel=(s===S.hover||s===S.pinned);
     ctx.beginPath(); ctx.arc(s._sx,s._sy, sel?size+1.4:size, 0, 6.2832);
     ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${a})`; ctx.fill();

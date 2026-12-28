@@ -11,6 +11,7 @@ component/mount errors — runtime rendering, zoom, picking need a real browser.
 ## The short way
 
 ```bash
+npm run build && npm run test:engine   # 40 s, no network: regressions of the engine; `npm run test:engine idle,share` picks checks
 npm run build && npm run test:e2e      # real browser: boot, chrome, interaction, CPU budget, screenshots
 ```
 `tools/e2e.mjs` serves `site/` itself and uses `/usr/bin/google-chrome` headless **with the GPU**

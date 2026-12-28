@@ -677,6 +677,7 @@ Two rules that keep this honest:
 ```bash
 npm run build           # src/ -> site/
 npm run test:mount      # mounts the real bundle (happy-dom) — seconds, no browser
+npm run test:engine     # the engine's regressions in Chrome, without the network (needs a GPU)
 npm run test:e2e        # the built site in a real browser: boot, chrome, interaction,
                         # render() CPU budget, one screenshot per scale band (tools/e2e-out/)
 npm run shots:readme    # the README's screenshots -> docs/screenshots/ (real Chrome on the GPU)
@@ -725,11 +726,11 @@ curl -G "https://exoplanetarchive.ipac.caltech.edu/TAP/sync" \
   --data-urlencode "query=select pl_name,hostname,ra,dec,sy_dist,disc_year,discoverymethod,disc_facility,st_teff,st_spectype,st_mass,st_lum,st_rad,pl_rade,pl_bmasse,pl_orbsmax,pl_orbper,pl_tranmid,sy_pnum,sy_pmra,sy_pmdec,st_radv from pscomppars where sy_dist is not null and ra is not null and dec is not null" \
   --data-urlencode "format=csv" -o pipeline/raw/data-raw.csv
 
-# Galaxies (Local Volume, VizieR TAP)
+# Galaxies (Local Volume, VizieR TAP) — a published table, kept in pipeline/inputs/; only to fetch it again
 curl -G "https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync" \
   --data-urlencode "REQUEST=doQuery" --data-urlencode "LANG=ADQL" --data-urlencode "FORMAT=csv" \
   --data-urlencode 'QUERY=SELECT * FROM "J/AJ/145/101/catalog" WHERE Dist IS NOT NULL AND Dist>0' \
-  -o pipeline/raw/galaxies-raw.csv
+  -o pipeline/inputs/galaxies-raw.csv
 
 # Stars (full HYG catalogue; build_data.py filters to mag ≤ 6.5 or < 25 pc)
 curl -L "https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv" \
@@ -750,7 +751,8 @@ python3 pipeline/build_extragal.py      # -> site/data/cosmicweb.bin, site/data/
 # Gaia DR3 within 150 pc with uncertainties, Bailer-Jones distances and radial velocities, and the
 # Hipparcos cross-match that places the HYG stars: 72 asynchronous TAP jobs in 5° RA bands
 # (the archive drops bigger anonymous jobs), resumable, ~20 min
-python3 pipeline/fetch_gaia.py          # -> raw/gaia_150pc_q.csv (2.10 M rows), raw/hip_gaia.csv (99.5 k)
+python3 pipeline/fetch_gaia.py          # -> raw/gaia_150pc_q.csv (2.10 M rows), raw/hip_gaia.csv (99.5 k),
+                                        #    inputs/hip_gaia.csv (the 8,081 rows the map uses)
 python3 pipeline/build_gaia.py          # -> site/data/gaia.bin + gaia_pm.bin + gaia_q.bin (100 pc subset)
 python3 pipeline/build_gaia.py --big    # -> site/data/gaiabig*.bin (150 pc, for the Docker image)
 python3 pipeline/build_data.py          # data.json: HYG stars now placed from DR3 via the HIP match

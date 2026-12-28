@@ -10,7 +10,7 @@ import { epochNow } from './motion.js';
 import { updateMovers } from './movers.js';
 import { camXY, fmtLight, navDistPc, navWorld } from './nav.js';
 import { farD, nearD, visPl, visSys } from './render.js';
-import { S, V } from './state.js';
+import { S, V, wake } from './state.js';
 import { fovDeg } from './survey.js';
 import { AU_PC, H, KDEC, W, camDist, camFwd, camPos, invScale } from './view.js';
 // ---- scale readout ---------------------------------------------------------
@@ -123,7 +123,8 @@ export function updateHUD(){
     stats.set({sys:visSys, pl:visPl, nearLy:isFinite(nearD)?nearD*PC2LY:null, farLy:farD?farD*PC2LY:null}); }
 
   const s=S.pinned||S.hover;
-  const key=s ? [s===V.navTarget, V.FOLLOW===s, !!(V.ROUTE&&V.ROUTE.o===s), !!(V.TRANSFER&&V.TRANSFER.to===s), s===S.pinned].join() : '';
+  const key=s ? [s===V.navTarget, V.FOLLOW===s, !!(V.ROUTE&&V.ROUTE.o===s), !!(V.TRANSFER&&V.TRANSFER.to===s), s===S.pinned,
+    S.pmYears, Math.round(S.tOffsetDays), Math.floor(Date.now()/60000)].join() : '';   // the card states positions at the map's date: it is rewritten with it
   if(s!==V.lastInfo || key!==_selKey){ V.lastInfo=s; _selKey=key;
     selection.set(s ? { card:card(s), ...abilities(s), locked:V.FOLLOW===s, isNav:s===V.navTarget,
       routeOn:!!(V.ROUTE&&V.ROUTE.o===s), transferOn:!!(V.TRANSFER&&V.TRANSFER.to===s), pinned:s===S.pinned } : null); }
@@ -132,6 +133,7 @@ export function updateHUD(){
   const here = camDist>1e-9 ? invScale(camDist) : 0, inSolar=V.solarA>0.5;
   const fov=S.skyMode?fovDeg():0;
   let ra=0, dec=0; if(S.skyMode){ ra=Math.atan2(camFwd[1],camFwd[0])*57.29578; if(ra<0) ra+=360; dec=Math.asin(Math.max(-1,Math.min(1,camFwd[2])))*57.29578; }
+  if(OBS.on&&S.skyMode) wake(5000);
   const obsTick=OBS.on?Math.floor(Date.now()/5000):0;      // alt/az drift: refresh every 5 s
   const ck=here.toPrecision(3)+'|'+S.realScale+'|'+inSolar+'|'+S.skyMode+'|'+fov.toPrecision(3)+'|'+ra.toFixed(2)+'|'+dec.toFixed(2)+'|'+(V.skyFrom||'')+'|'+(S.pm?S.pmYears:0)+'|'+OBS.on+OBS.frame+obsTick+'|'+(S.tOffsetDays|0);
   if(ck!==_cam){ _cam=ck;

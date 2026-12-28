@@ -5,7 +5,7 @@
 import { api } from '../lib/api.js';
 import { fielddiag as store } from '../lib/stores.js';
 import { ctx } from './canvas.js';
-import { gaiaPm, gaiaQ, gaiaRange, gaiaRaw } from './gl.js';
+import { gaiaPm, gaiaQ, gaiaRange, gaiaRaw, needGaiaQ } from './gl.js';
 import { S, V } from './state.js';
 import { fovDeg } from './survey.js';
 import { importUser } from './userdata.js';
@@ -31,6 +31,7 @@ export function scanField(){
     rows.push({ i, dx,dy,dz, g, bprp, d, pr, pd, ruwe, MG:g-5*Math.log10(Math.max(d,0.01)/10) });
     if(rows.length>=200000) break; }
   FD.rows=rows;
+  if(!qv) needGaiaQ().then(q=>{ if(q&&FD.rows===rows) for(const r of rows) r.ruwe=q[r.i*12+4]/20; });   // for the export of members
   const step=Math.max(1,Math.floor(rows.length/6000));
   store.set({ n:rows.length, fov, msg:rows.length?`${rows.length.toLocaleString('en-US')} Gaia stars in the ${fov>=1?fov.toFixed(1)+'°':(fov*60).toFixed(0)+'′'} field${S.ruwe?' (RUWE ≤ 1.4)':''}`:'no Gaia stars in this field',
     cmd:rows.filter((_,k)=>k%step===0).map(r=>[r.bprp,r.MG]), vpd:rows.filter((_,k)=>k%step===0).map(r=>[r.pr,r.pd]), box:FD.box, members:0 });

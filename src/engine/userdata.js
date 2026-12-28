@@ -2,7 +2,7 @@
 import { userLayer } from '../lib/stores.js';
 import { ctx } from './canvas.js';
 import { LBL, P_SEL, P_STAR } from './labels.js';
-import { tNow, tSince } from './motion.js';
+import { tSince } from './motion.js';
 import { S, V } from './state.js';
 import { H, W, _pj, compress, projectInto } from './view.js';
 // amber rings, picked, searched, kept in localStorage. Meant for raw data — a Gaia or
@@ -32,9 +32,10 @@ const COLS={
   epmdec:['e_pmdec','pmdec_error','e_pm_dec','pm_err_min'],
   ruwe: ['ruwe'],
   dlo:  ['b_dist','r_lo_geo','dist_lo','b_rgeo','dist16'],
-  dhi:  ['B_dist','r_hi_geo','dist_hi','B_rgeo','dist84'],
+  dhi:  ['b_dist_hi','r_hi_geo','dist_hi','b_rgeo_hi','dist84'],
 };
-const norm=h=>h.trim().toLowerCase().replace(/^"|"$/g,'').replace(/[\s]+/g,'').replace(/\[.*?\]$/,'');
+// VizieR names the bounds of a distance by case alone: b_Dist is the lower, B_Dist the upper
+const norm=h=>h.trim().replace(/^("?)B_(dist|rgeo)\b/i,(m,q,c)=>m[q.length]==='B'?q+'b_'+c+'_hi':m).toLowerCase().replace(/^"|"$/g,'').replace(/[\s]+/g,'').replace(/\[.*?\]$/,'');
 export function splitLine(line,sep){                            // quoted fields, doubled quotes
   const out=[]; let cur='', q=false;
   for(let i=0;i<line.length;i++){ const ch=line[i];

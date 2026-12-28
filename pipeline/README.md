@@ -51,7 +51,9 @@ python3 pipeline/refresh_data.py /tmp/work site/data/data.json pipeline
 
 Downloads fresh catalogues into `/tmp/work`, then rebuilds `data.json` and
 `belt.bin`. This is exactly what the `weekly-data` workflow and the Docker
-updater run.
+updater run. A download is retried twice, and a build whose counts (stars, planets,
+galaxies, Gaia matches) fall by more than a tenth is refused: the last good
+`data.json` stays.
 
 ## inputs/
 
@@ -59,13 +61,15 @@ updater run.
 |--------------------|-----------------|---------------------------------------------------|
 | `constlines.json`  | `build_data.py` | constellation line segments (d3-celestial)        |
 | `galaxy_pa.json`   | `build_data.py` | measured position angles (LEDA) for oriented disks |
+| `galaxies-raw.csv` | `build_data.py` | Local Volume galaxies (Karachentsev+ 2013, VizieR J/AJ/145/101): a published table, it does not change |
+| `hip_gaia.csv`     | `build_data.py` | Gaia DR3 astrometry of the 8,081 HYG stars with a Hipparcos match; written by `fetch_gaia.py` (`--pack-hip` cuts it again from `raw/`) |
 | `sat_ids.json`     | — nothing       | JPL Horizons natural-satellite IDs; superseded by the inline `MOONS` table in `build_moons.py`. Kept as a reference list; safe to delete. |
 
 ## raw/
 
 Gitignored — a couple of hundred MB of catalogue dumps, all regenerable. The
 fetch commands live in the repository README under *Regenerate the data
-manually*; `refresh_data.py` automates the three that change weekly.
+manually*; `refresh_data.py` automates the ones that change weekly.
 
 ## Gotcha
 

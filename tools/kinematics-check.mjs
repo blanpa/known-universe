@@ -1,6 +1,6 @@
 // src/lib/kinematics.js: UVW against astropy (tools/reference/astro.json when it carries 'uvw'), the Sun's orbit against the textbook
 import { readFileSync } from 'node:fs';
-import { circularSpeed, galXYZ, orbit, uvw, SUN } from '../src/lib/kinematics.js';
+import { circularSpeed, orbit, uvw, SUN } from '../src/lib/kinematics.js';
 const fails = [], notes = []; const ok = (c, w) => (c ? notes : fails).push((c ? 'ok   ' : 'FAIL ') + w);
 let REF = null; try { REF = JSON.parse(readFileSync(new URL('./reference/astro.json', import.meta.url), 'utf8')).uvw; } catch {}
 if (REF) for (const [name, r] of Object.entries(REF)) { const v = uvw(r.ra, r.dec, r.plx, r.pmra, r.pmdec, r.rv); const d = Math.hypot(v.U - r.U, v.V - r.V, v.W - r.W);

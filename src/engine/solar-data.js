@@ -1,6 +1,6 @@
 // Solar-system bodies and their orbital mechanics (Standish planets, JPL small bodies, moon ephemerides).
 import { CAT, DATA } from './data.js';
-import { ephemPos } from './ephem.js';
+import { EPH, ephemPos } from './ephem.js';
 import { S } from './state.js';
 import { AU_PC, scale } from './view.js';
 // ---- our solar system (real radii in km, semi-major axis in AU) ----
@@ -98,9 +98,7 @@ export const SOLAR_BODIES=[...PLANETS,...DWARFS,...TNOS];
 
 // ---- real body positions (Standish planets + JPL small-body dwarfs), time-aware ----
 export const D2R=Math.PI/180;
-const NOW=new Date();
-const EPOCH_JD=NOW.getTime()/86400000 + 2440587.5;      // "today" at load
-export function solarJD(){ return EPOCH_JD + S.tOffsetDays; }   // shifted by the time-travel slider
+export function solarJD(){ return Date.now()/86400000 + 2440587.5 + S.tOffsetDays; }   // now, shifted by the time-travel slider
 export function jdToDate(jd){ return new Date((jd-2440587.5)*86400000); }
 export function dateStr(jd){ return jdToDate(jd).toLocaleDateString('en-US',{day:'2-digit',month:'2-digit',year:'numeric'}); }
 export function keplerEcl(k,T,E0){
@@ -150,7 +148,10 @@ export function elementsAt(b,jd){
   if(b.k) return keplerEcl(b.k,(jd-2451545.0)/36525);
   return b.kd ? keplerSB(b.kd,jd) : null;
 }
+let _posAt=-1, _posEph=null;
 export function updateSolarPositions(jd){
+  const sec=Math.round(jd*86400); if(sec===_posAt&&_posEph===EPH.table) return;   // once per displayed second, not per frame
+  _posAt=sec; _posEph=EPH.table;
   for(const b of SOLAR_BODIES){
     b._el = elementsAt(b,jd);
     b._e  = b._el ? orbPoint(b._el,b._el.E) : null;

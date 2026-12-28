@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write            # to start the Pages deployment, see the last step
 concurrency: weekly-data
 jobs:
   refresh:
@@ -56,3 +57,9 @@ jobs:
           git commit -m "$COMMIT_MSG"
           git pull --rebase origin main
           git push
+      # a push made with GITHUB_TOKEN starts no other workflow: ask for the deployment
+      - name: Deploy to Pages
+        if: env.DO_COMMIT == '1'
+        run: gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

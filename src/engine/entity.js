@@ -11,6 +11,7 @@ import { CLU_T, DSO_T } from './sky-data.js';
 import { FAC, SOLAR_BODIES, SUN, dateStr, eclDir, eclToWorld, jdToDate, solarJD } from './solar-data.js';
 import { inOrbitAt as inOrbit } from './stations.js';
 const jdOfDay=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/86400000+2440587.5;
+import { dmsOf, hmsOf } from '../lib/sexagesimal.js';
 import { S } from './state.js';
 import { planetColor } from './system.js';
 import { fmtYears, route1g } from './transfer.js';
@@ -138,10 +139,7 @@ export function radec(dx,dy,dz){
   return [ra,dec];
 }
 // sexagesimal, to the precision the catalogues carry (0.1 s of RA ≈ 1.5″, 1″ of Dec)
-export function hmsOf(ra,secDigits=1){ ra=((ra%360)+360)%360; const h=ra/15, hh=Math.floor(h), m=(h-hh)*60, mm=Math.floor(m), s=(m-mm)*60;
-  let ss=s.toFixed(secDigits); if(+ss>=60){ ss=(0).toFixed(secDigits); } return `${String(hh).padStart(2,'0')}h${String(mm).padStart(2,'0')}m${ss.padStart(secDigits?3+secDigits:2,'0')}s`; }
-export function dmsOf(dec,secDigits=0){ const sg=dec<0?'−':'+', a=Math.abs(dec), dd=Math.floor(a), m=(a-dd)*60, mm=Math.floor(m), s=(m-mm)*60;
-  return `${sg}${String(dd).padStart(2,'0')}°${String(mm).padStart(2,'0')}′${s.toFixed(secDigits).padStart(secDigits?3+secDigits:2,'0')}″`; }
+export { hmsOf, dmsOf };
 // ICRS → galactic (the Hipparcos definition: α_G 192.85948°, δ_G 27.12825°, l_Ω 32.93192°)
 const GAL_M=[[-0.0548755604162154,-0.8734370902348850,-0.4838350155487132],[0.4941094278755837,-0.4448296299600112,0.7469822444972189],[-0.8676661490190047,-0.1980763734312015,0.4559837761750669]];
 export function galactic(dx,dy,dz){
@@ -344,8 +342,12 @@ const PROV={ star:o=>o.src==='G'?'Gaia DR3 astrometry (Hipparcos cross-match) + 
 function provOf(o,k){ const f=PROV[k]; const src=f?f(o):'catalogue'; return `${src} · catalogue build ${META.built||'?'} · app ${__BUILD__}`; }
 // geocentric ICRS direction of an object, for the observer rows: stars and deep sky from
 // their position (the Sun's and the Earth's view agree to a parallax), solar-system bodies
-// from the table or the elements relative to the Earth
+// from the table or the elements relative to the Earth. The Earth itself has no place in its
+// own sky, and what circles it (or is only a marker) has none without the site: no rows then
+const NO_PLACE=new Set(['station','satellite','fireball','spot','cme','lagrange','route','transfer']);
 function dirForObserver(o,k){
+  if(NO_PLACE.has(k)||o.n==='Earth'&&k==='planet') return null;
+  if(k==='moon'){ const a=ephemApparent(o.parent==='Earth'?'Moon':o.parent, jdNow()); if(a) return icrsOfDate(a.dir, jdNow()); if(o.parent==='Earth') return null; }   // other planets' moons: the planet's place, to an arcminute or so
   if(k==='sun'||k==='planet'||k==='dwarf'||k==='moon'||k==='tno'||k==='probe'||k==='comet'||k==='asteroid'||k==='iso'||k==='neo'){
     if(k==='planet'||k==='dwarf'){ const a=ephemApparent(o.n, jdNow()); if(a) return icrsOfDate(a.dir, jdNow()); }   // light-time included; apparentOf is applied again downstream, so undo its frame here
     const E=SOLAR_BODIES.find(b=>b.n==='Earth'); if(!E||!E._e) return null;

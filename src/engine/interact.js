@@ -18,7 +18,8 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 const ptrs=new Map(); let pinching=false, pinchD=0;
 cv.addEventListener('pointerdown',e=>{
   ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptrs.size===2){ pinching=true; dragging=false;
+  if(ptrs.size>=2){ pinching=true; dragging=false; moved=Infinity;   // lifting the fingers of a pinch is not a tap
+    if(ptrs.size>2) return;
     const p2=[...ptrs.values()]; pinchD=Math.hypot(p2[0][0]-p2[1][0],p2[0][1]-p2[1][1]); return; }
   dragging=true;moved=0;lx=e.clientX;ly=e.clientY;
   panning=(e.button===2||e.button===1||e.shiftKey);
@@ -115,7 +116,8 @@ function frameSelection(){
   V.dirty=true;
 }
 addEventListener('keydown',e=>{
-  const ae=document.activeElement; if(ae&&ae.tagName==='INPUT') return;
+  if(e.ctrlKey||e.metaKey||e.altKey) return;            // Ctrl+R, Ctrl+F … belong to the browser
+  const ae=document.activeElement; if(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable)) return;
   const k=e.key.toLowerCase();
   if('wasdrf'.includes(k)||e.key.startsWith('Arrow')){ keys.add(k==='arrowup'?'w':k==='arrowdown'?'s':k==='arrowleft'?'a':k==='arrowright'?'d':k); e.preventDefault(); }
   else if(e.key==='.'){ frameSelection(); e.preventDefault(); }
@@ -124,6 +126,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{ const k=e.key.toLowerCase();
   keys.delete(k); keys.delete(k==='arrowup'?'w':k==='arrowdown'?'s':k==='arrowleft'?'a':k==='arrowright'?'d':k); });
+addEventListener('blur',()=>{ keys.clear(); });           // the keyup goes to another window: do not fly on
 function zoomAt(mx,my,delta,deltaMode){
   // delta-proportional zoom: one mouse notch (~100px) ≈ 9% (log) / 30% (real);
   // trackpads fire many small deltas and now scale down instead of over-zooming

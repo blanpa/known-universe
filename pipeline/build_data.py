@@ -2,7 +2,7 @@
 """Builds data.json from three raw dumps:
 
   data-raw.csv      NASA Exoplanet Archive   -> star systems + planets (+ instrument)
-  galaxies-raw.csv  Local Volume catalogue   -> nearby galaxies
+  galaxies-raw.csv  Local Volume catalogue   -> nearby galaxies (a published table: kept in inputs/)
   hyg-raw.csv       HYG (Hipparcos+Yale+Gliese) -> real stars of the neighbourhood
 
 Positions: RA/Dec/distance -> Cartesian coordinates (Sun at the origin).
@@ -17,7 +17,7 @@ RAW  = os.path.join(HERE, "raw")              # downloaded catalogue dumps (giti
 IN   = os.path.join(HERE, "inputs")           # curated, hand-maintained inputs
 OUT  = os.path.join(ROOT, "site", "data")     # what the app is served from
 SRC  = os.environ.get("SRC",  os.path.join(RAW, "data-raw.csv"))
-GSRC = os.environ.get("GSRC", os.path.join(RAW, "galaxies-raw.csv"))
+GSRC = os.environ.get("GSRC", os.path.join(IN,  "galaxies-raw.csv"))
 HSRC = os.environ.get("HSRC", os.path.join(RAW, "hyg-raw.csv"))
 DST  = os.environ.get("DST",  os.path.join(OUT, "data.json"))
 
@@ -216,10 +216,11 @@ def build_galaxies():
 # the DR3 proper motion, 1/ϖ when the parallax is good (σ < 10 %, RUWE < 1.4), the DR3
 # proper motion and radial velocity, plus the errors. The brightest stars (Sirius, Vega …)
 # are not in DR3 and keep HYG.
-HIPSRC = os.path.join(RAW, "hip_gaia.csv")
+# The rows build_hyg() needs, cut from the full match by `fetch_gaia.py --pack-hip`: Gaia DR3 is a
+# fixed release, and the weekly job and the Docker updater have no pipeline/raw/.
+HIPSRC = os.path.join(IN, "hip_gaia.csv")
 def load_hip_gaia():
     out = {}
-    if not os.path.exists(HIPSRC): return out
     with open(HIPSRC) as f:
         for r in csv.DictReader(f):
             try: hip = int(float(r["hip"])); ra = float(r["ra"]); dec = float(r["dec"])
@@ -349,8 +350,9 @@ if cons:
 meta["nLum"] = sum(1 for s in stars if "lum" in s)
 
 os.makedirs(os.path.dirname(DST), exist_ok=True)
-with open(DST, "w") as f:
+with open(DST + ".tmp", "w") as f:              # the web server may be reading DST: swap it in whole
     json.dump({"meta": meta, "stars": stars, "galaxies": gals, "hyg": hyg,
                "constellations": cons}, f, separators=(",", ":"))
+os.replace(DST + ".tmp", DST)
 print("written:", DST)
 print(json.dumps(meta, indent=2))

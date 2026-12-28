@@ -1,7 +1,7 @@
 // The frame: render() composes every layer in painter order.
 import { ctx } from './canvas.js';
 import { BND, STARS, planetsBy, radiusScale } from './data.js';
-import { drawClusters, drawDSO, drawEdge, drawPulsars, drawS2 } from './deep.js';
+import { drawClusters, drawDSO, drawEdge, drawPulsars, drawS2, hideDeep } from './deep.js';
 import { P, PROF } from './draw.js';
 import { drawSurface, surfUpdate } from './earth.js';
 import { drawGalaxies, galProj, projectGalaxies } from './galaxies.js';
@@ -11,13 +11,13 @@ import { drawNav, drawScaleBar, updateHUD } from './hud.js';
 import { drawHyg, drawHygLabels, projectHyg } from './hyg.js';
 import { LBL, P_SOLAR, P_STAR, lblFlush, lblReset } from './labels.js';
 import { drawMeasure, measureMode } from './measure.js';
-import { hostPos, tNow } from './motion.js';
+import { placeStars } from './motion.js';
 import { drawErrors } from './errors.js';
 import { drawMovers } from './movers.js';
 import { drawMembers } from './fielddiag.js';
 import { drawOrbit } from './kinematics.js';
 import { drawObserver } from './observe.js';
-import { LENS_EXAG, calcLens, drawGalaxyModel, drawMW, lensPar } from './mw.js';
+import { calcLens, drawGalaxyModel, drawMW, hideMW, LENS_EXAG, lensPar } from './mw.js';
 import { drawConstellations, drawShowers } from './sky.js';
 import { FAC } from './solar-data.js';
 import { drawSolar } from './solar.js';
@@ -25,12 +25,12 @@ import { S, V } from './state.js';
 import { clearTransits, drawSystem, sysProj } from './system.js';
 import { drawRoute } from './transfer.js';
 import { drawUser, projectUser } from './userdata.js';
-import { H, W, _pj, camBasis, camDist, camPos, compress, lodA, project, projectInto } from './view.js';
+import { H, W, _pj, camBasis, camDist, camPos, lodA, lodDepth, project, projectInto } from './view.js';
 export let visSys=0,visPl=0,nearD=Infinity,farD=0;
 export const order=[];
 export function render(){
   V.cx=W/2; V.cy=H/2; V.foc=Math.min(W,H)*0.62;
-  V.gwOnScreen=false;
+  V.nextMs=Infinity;                             // layers that move by themselves ask again
   ctx.clearRect(0,0,W,H);                        // no vignette — space is black
   lblReset();
 
@@ -64,15 +64,12 @@ export function render(){
 
   // gather visible
   order.length=0; visSys=0; visPl=0; nearD=Infinity; farD=0;
-  const tMove=tNow();
+  placeStars();
   for(let i=0;i<STARS.length;i++){
     const s=STARS[i];
     if(s.fy>S.year && s.fy!==0) continue;
     if(S.facHidden.has(s.fac)) continue;
-    let ddx=s._dx, ddy=s._dy, ddz=s._dz, dNow=s._r;
-    if(tMove){ const q=hostPos(s,tMove); dNow=Math.hypot(q[0],q[1],q[2])||1e-9; ddx=q[0]/dNow; ddy=q[1]/dNow; ddz=q[2]/dNow; }
-    const dr=compress(dNow);
-    const p=projectInto(ddx*dr,ddy*dr,ddz*dr,_pj);
+    const p=projectInto(s._wx,s._wy,s._wz,_pj);
     if(p.depth<=V.NEAR) continue;
     if(p.x<-90||p.x>W+90||p.y<-90||p.y>H+90) continue;   // off-screen cull
     s._sx=p.x; s._sy=p.y; s._depth=p.depth; s._z2=p.z2;
@@ -97,8 +94,9 @@ export function render(){
   const sp=project(0,0,0);
   const gpuH=glStars()&&glBufH;   // GPU draws the host points; 2D keeps picking/rings
   for(const s of order){
-    const size=Math.max(0.7, V.foc*0.0075/s._depth * radiusScale(s._sr));
-    const fade=Math.max(0.12, Math.min(1, 1.9 - s._depth*0.55));
+    const dz=lodDepth(s._depth);                 // as the shader: relative to the framing distance
+    const size=Math.min(20, Math.max(0.7, V.foc*0.0075/dz * radiusScale(s._sr)));
+    const fade=S.skyMode?0.9:Math.max(0.12, Math.min(1, 1.9 - dz*0.55));
     const isNew=(s.fy===S.year && s.fy!==0);
     const isSel=(s===S.hover||s===S.pinned||s===S.focusStar);
     let col=S.facColor?((FAC[s.fac]||FAC.other).c):s._col, a=fade;
@@ -145,6 +143,7 @@ export function render(){
   // galaxies in front of the local cloud, on top
   drawGalaxies(frontG);
   if(V.solarA<0.5 && V.sysA<0.5){ drawConstellations(); if(S.met) drawShowers(); drawDSO(); drawPulsars(); drawClusters(); if(S.mw3d) drawGalaxyModel(); drawMW(); drawS2(); if(S.edge) drawEdge(); }
+  else { hideDeep(); hideMW(); }
   if(lensPar && lensPar.e>12){                   // Einstein ring marker around Sgr A*
     ctx.beginPath(); ctx.arc(lensPar.x,lensPar.y,lensPar.e,0,6.2832);
     ctx.setLineDash([2,6]); ctx.strokeStyle='rgba(255,215,150,0.35)'; ctx.lineWidth=1;

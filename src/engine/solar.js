@@ -6,12 +6,12 @@ import { drawHalo, haloSprite, offscr, pathBegin, pathBreak, pathPt, pathStroke 
 import { PTEX, _gbl, bodyGlobe, earthGlobe, earthImage } from './earth.js';
 import { LBL, P_PROBE, P_SEL, P_SMALL, P_SOLAR } from './labels.js';
 import { drawLagrange } from './lagrange.js';
-import { D2R, MOON_EPH, PROBES, SMALL, SOLAR_BODIES, SUN, dateStr, eclToWorld, keplerSB, moonAt, moonOrbitPoint, orbPoint, solarJD, updateSolarPositions } from './solar-data.js';
+import { D2R, MOON_EPH, PROBES, SMALL, SOLAR_BODIES, SUN, dateStr, eclDir, eclToWorld, keplerSB, moonAt, moonOrbitPoint, orbPoint, solarJD, updateSolarPositions } from './solar-data.js';
 import { drawCME, drawFireballs, drawLiveNeo, drawSats, drawSunspots } from './solar-live.js';
 import { drawStations } from './stations.js';
 import { S, V } from './state.js';
 import { drawTransfer } from './transfer.js';
-import { AU_PC, H, W, _d2x, _d2y, camDir2i, project, scale } from './view.js';
+import { AU_PC, H, W, _d2x, _d2y, _pj, camDir2i, project, projectInto, scale } from './view.js';
 // ---- solar system (positioned on the SAME unified scale: orbit radius = rlog(a·AU)) ----
 export let solarProj=[];
 function orbitR(a){ return scale(a*AU_PC); }
@@ -103,13 +103,15 @@ function ballFill(x,y,r,c,A){
 }
 function orbitRing(r,style,dash){
   pathBegin();
-  for(let k=0;k<=96;k++){ const th=k/96*6.2832; pathPt(project(Math.cos(th)*r,0,Math.sin(th)*r)); }
+  for(let k=0;k<=96;k++){ const th=k/96*6.2832; const d=eclDir(Math.cos(th)*r,Math.sin(th)*r,0); pathPt(projectInto(d[0],d[1],d[2],_pj)); }   // in the plane of the ecliptic
   pathStroke(style,1,dash);
 }
 export function drawOrbitEllipse(el,style){        // true (eccentric, inclined) orbit on the unified scale
+  if(!el._w||el._real!==S.realScale){                // the outline belongs to the elements, not to the frame
+    el._real=S.realScale; el._w=new Float64Array(363);
+    for(let j=0;j<=120;j++){ const q=orbPoint(el,j/120*6.2832); el._w.set(eclToWorld(q[0],q[1],q[2]),j*3); } }
   pathBegin();
-  for(let j=0;j<=120;j++){ const q=orbPoint(el,j/120*6.2832), w=eclToWorld(q[0],q[1],q[2]);
-    pathPt(project(w[0],w[1],w[2])); }
+  for(let j=0;j<363;j+=3) pathPt(projectInto(el._w[j],el._w[j+1],el._w[j+2],_pj));
   pathStroke(style,1);
 }
 // live Sun: GOES SUVI 304 Å (chromosphere, prominences) — SWPC serves it with CORS
@@ -411,10 +413,11 @@ function drawISO(A){ LBL.prio=P_PROBE;
   }
 }
 // large asteroids & comets on their real orbits (time-aware)
+let _smallAt=-1;
 function drawSmall(A, jd){ LBL.prio=P_SMALL;
-  const sun=project(0,0,0);
+  const sun=project(0,0,0), sec=Math.round(jd*86400), move=sec!==_smallAt; _smallAt=sec;
   for(const o of SMALL){
-    o._el=keplerSB(o.kd,jd); o._e=orbPoint(o._el,o._el.E); o._r=Math.hypot(o._e[0],o._e[1],o._e[2]);
+    if(move||!o._e) placeBody(o,jd);
     const com=o.t==='COM', bulk=o.t==='COM2';
     if(!bulk || o===S.hover || o===S.pinned)
       drawOrbitEllipse(o._el, (com||bulk)?`rgba(120,210,228,${A*(bulk?0.30:0.26)})`:`rgba(172,166,150,${A*0.18})`);
@@ -439,6 +442,13 @@ function drawSmall(A, jd){ LBL.prio=P_SMALL;
       ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${sel?1:0.72})`;
       LBL.prio=sel?P_SEL:P_SMALL; ctx.fillText(o.n, p.x+px+3, p.y+3); LBL.prio=P_SMALL; }
   }
+}
+// give a body its position for a date without drawing it: a search or a shared link may need
+// it before its layer has painted a first frame
+export function placeBody(o,jd=solarJD()){
+  if(o.iso){ o._e=isoEcl(o,jd); o._r=Math.hypot(o._e[0],o._e[1],o._e[2]); }
+  else if(SMALL.includes(o)){ o._el=keplerSB(o.kd,jd); o._e=orbPoint(o._el,o._el.E); o._r=Math.hypot(o._e[0],o._e[1],o._e[2]); }
+  else updateSolarPositions(jd);
 }
 // a body's world position in the current frame (tests pin the camera on it)
 export function bodyWorld(n){ const b=SOLAR_BODIES.find(b=>b.n===n); return b&&b._w ? b._w.slice() : null; }

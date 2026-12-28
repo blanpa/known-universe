@@ -1,14 +1,12 @@
-import { A as timeline, B as tfetch, C as samp, D as stats, E as skyCursor, F as api, I as count, L as declare, M as tour, N as transit, O as survey, P as userLayer, R as mark, S as observer, T as selection, V as timg, _ as lightcurve, a as satEcl, b as movers, c as camera, d as facColor, f as facList$1, g as labels, h as kinematics, i as refreshLive, j as toggleState, k as timeBar, l as crossmatch$1, m as fielddiag, n as activeShowers, o as startLive, p as fieldQuery, r as groundEcl, s as RESERVED, t as LIVE, u as encounters, v as measure, w as searchMsg, x as nav, y as measureLog, z as tally } from "./index-CnUt_vee.js";
-//#region src/lib/astro.js
-var D2R$7 = Math.PI / 180;
-var R2D$1 = 180 / Math.PI;
-var AS2R = Math.PI / 648e3;
+import { A as survey, B as mark, C as nav, D as selection, E as searchMsg, F as transit, H as tfetch, I as userLayer, L as api, M as timeline, N as toggleState, O as skyCursor, P as tour, R as count, S as movers, T as samp, U as timg, V as tally, _ as kinematics, a as satEcl, b as measure, c as hmsOf, d as crossmatch$1, f as encounters, g as fielddiag, h as fieldQuery, i as refreshLive, j as timeBar, k as stats, l as RESERVED, m as facList$1, n as activeShowers, o as startLive, p as facColor, r as groundEcl, s as dmsOf, t as LIVE, u as camera, v as labels, w as observer, x as measureLog, y as lightcurve, z as declare } from "./index-KF5d8-3L.js";
+// src/lib/astro.js
+var D2R$8 = Math.PI / 180, R2D$1 = 180 / Math.PI, AS2R = Math.PI / 648e3;
 var J2000 = 2451545;
 var DELTA_T = 69.2;
 var jdOf = (date) => date.getTime() / 864e5 + 2440587.5;
 var dateOf = (jd) => /* @__PURE__ */ new Date((jd - 2440587.5) * 864e5);
 var vec = (ra, dec) => {
-	const r = ra * D2R$7, d = dec * D2R$7, c = Math.cos(d);
+	const r = ra * D2R$8, d = dec * D2R$8, c = Math.cos(d);
 	return [
 		c * Math.cos(r),
 		c * Math.sin(r),
@@ -134,7 +132,7 @@ var NUT = [
 		0,
 		0,
 		1,
-		-172064161,
+		-0xa417da1,
 		-174666,
 		92052331,
 		9086
@@ -145,7 +143,7 @@ var NUT = [
 		2,
 		-2,
 		2,
-		-13170906,
+		-0xc8f8da,
 		-1675,
 		5730336,
 		-3015
@@ -381,8 +379,8 @@ function icrsToDateMatrix(jdTT) {
 	return mul$1(nutationMatrix(T), mul$1(precessionMatrix(T), biasMatrix()));
 }
 function sunGeometric(jdTT) {
-	const T = (jdTT - J2000) / 36525, L0 = (280.46646 + 36000.76983 * T + 3032e-7 * T * T) * D2R$7, M = (357.52911 + 35999.05029 * T - 1537e-7 * T * T) * D2R$7, e = .016708634 - 42037e-9 * T - 1.267e-7 * T * T;
-	const C = ((1.914602 - .004817 * T - 14e-6 * T * T) * Math.sin(M) + (.019993 - 101e-6 * T) * Math.sin(2 * M) + 289e-6 * Math.sin(3 * M)) * D2R$7;
+	const T = (jdTT - J2000) / 36525, L0 = (280.46646 + 36000.76983 * T + 3032e-7 * T * T) * D2R$8, M = (357.52911 + 35999.05029 * T - 1537e-7 * T * T) * D2R$8, e = .016708634 - 42037e-9 * T - 1.267e-7 * T * T;
+	const C = ((1.914602 - .004817 * T - 14e-6 * T * T) * Math.sin(M) + (.019993 - 101e-6 * T) * Math.sin(2 * M) + 289e-6 * Math.sin(3 * M)) * D2R$8;
 	const lon = L0 + C, nu = M + C;
 	return {
 		lon,
@@ -392,8 +390,8 @@ function sunGeometric(jdTT) {
 	};
 }
 function sunApparentDir(jdTT) {
-	const s = sunGeometric(jdTT), T = (jdTT - J2000) / 36525, Om = (125.04 - 1934.136 * T) * D2R$7, lam = s.lon - (.00569 + .00478 * Math.sin(Om)) * D2R$7;
-	const eps = meanObliquity(T) + .00256 * D2R$7 * Math.cos(Om);
+	const s = sunGeometric(jdTT), T = (jdTT - J2000) / 36525, Om = (125.04 - 1934.136 * T) * D2R$8, lam = s.lon - (.00569 + .00478 * Math.sin(Om)) * D2R$8;
+	const eps = meanObliquity(T) + .00256 * D2R$8 * Math.cos(Om);
 	return [
 		Math.cos(lam),
 		Math.sin(lam) * Math.cos(eps),
@@ -454,7 +452,7 @@ function gast(jdUT1) {
 	return (gmst(jdUT1) + n.dpsi * Math.cos(meanObliquity(T) + n.deps) + 2 * Math.PI) % (2 * Math.PI);
 }
 function altaz(raDeg, decDeg, jdUTC, latDeg, lonDeg) {
-	const H = gast(jdUTC) + lonDeg * D2R$7 - raDeg * D2R$7, phi = latDeg * D2R$7, dec = decDeg * D2R$7;
+	const H = gast(jdUTC) + lonDeg * D2R$8 - raDeg * D2R$8, phi = latDeg * D2R$8, dec = decDeg * D2R$8;
 	const sa = Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H), alt = Math.asin(Math.max(-1, Math.min(1, sa)));
 	const az = Math.atan2(-Math.cos(dec) * Math.sin(H), Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.sin(phi) * Math.cos(H));
 	return {
@@ -464,11 +462,11 @@ function altaz(raDeg, decDeg, jdUTC, latDeg, lonDeg) {
 	};
 }
 var airmass = (altDeg) => {
-	if (altDeg <= 0) return Infinity;
+	if (altDeg <= 0) return 1e400;
 	const z = 90 - altDeg;
-	return 1 / (Math.cos(z * D2R$7) + .50572 * Math.pow(96.07995 - z, -1.6364));
+	return 1 / (Math.cos(z * D2R$8) + .50572 * Math.pow(96.07995 - z, -1.6364));
 };
-var refraction = (altDeg) => altDeg < -1 ? 0 : 1.02 / Math.tan((altDeg + 10.3 / (altDeg + 5.11)) * D2R$7) / 60;
+var refraction = (altDeg) => altDeg < -1 ? 0 : 1.02 / Math.tan((altDeg + 10.3 / (altDeg + 5.11)) * D2R$8) / 60;
 function riseSet(dirICRS, jdUTC, latDeg, lonDeg, h0 = -.5667) {
 	const day0 = Math.floor(jdUTC - .5) + .5;
 	const altAt = (t) => {
@@ -482,7 +480,7 @@ function riseSet(dirICRS, jdUTC, latDeg, lonDeg, h0 = -.5667) {
 		alwaysUp: false,
 		neverUp: false
 	};
-	let prev = altAt(day0), tPrev = day0, best = -Infinity;
+	let prev = altAt(day0), tPrev = day0, best = -1e400;
 	for (let k = 1; k <= 96; k++) {
 		const t = day0 + k / 96, a = altAt(t);
 		if (a > best) {
@@ -503,8 +501,10 @@ function riseSet(dirICRS, jdUTC, latDeg, lonDeg, h0 = -.5667) {
 		}
 		out.transit = (lo + hi) / 2;
 	}
-	if (out.rise === null && out.set === null) if (best >= h0) out.alwaysUp = true;
-	else out.neverUp = true;
+	if (out.rise === null && out.set === null) {
+		if (best >= h0) out.alwaysUp = true;
+		else out.neverUp = true;
+	}
 	return out;
 }
 function bisect(f, a, b, h0) {
@@ -524,8 +524,7 @@ var fmtHM = (jd) => {
 	const d = dateOf(jd);
 	return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0") + " UT";
 };
-//#endregion
-//#region src/lib/ephem.js
+// src/lib/ephem.js
 function ephemTable(meta, bytes) {
 	const f32 = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4), bodies = {};
 	for (const b of meta.bodies) bodies[b.n] = {
@@ -559,8 +558,7 @@ function ephemTable(meta, bytes) {
 		}
 	};
 }
-var EPS0 = 84381.406 / 3600 * Math.PI / 180;
-var C_AUD = 173.1446326846693;
+var EPS0 = 84381.406 / 3600 * Math.PI / 180, C_AUD = 173.1446326846693;
 function eclToEq(v) {
 	const c = Math.cos(EPS0), s = Math.sin(EPS0);
 	return [
@@ -617,8 +615,7 @@ function planetApparent(table, name, jdUTC) {
 		lightMin: g.lightMin
 	};
 }
-//#endregion
-//#region src/engine/state.js
+// src/engine/state.js
 var S = {
 	yaw: .5,
 	pitch: -.5,
@@ -699,9 +696,9 @@ var V = {
 	foc: void 0,
 	focusSys: null,
 	focusSysW: null,
-	gwOnScreen: false,
 	lastInfo: void 0,
 	navTarget: null,
+	nextMs: 1e400,
 	playAcc: 0,
 	solarA: 0,
 	sysA: 0,
@@ -709,8 +706,10 @@ var V = {
 	tgtPitch: S.pitch,
 	tgtYaw: S.yaw
 };
-//#endregion
-//#region src/engine/ephem.js
+function wake(ms) {
+	if (ms < V.nextMs) V.nextMs = ms;
+}
+// src/engine/ephem.js
 var EPH = {
 	table: null,
 	meta: null
@@ -721,7 +720,7 @@ function loadEphem() {
 		name: "ephem.bin · JPL Horizons DE441, planets + Moon 2015–2045",
 		group: "catalogue",
 		optional: true
-	}, "data/ephem.json?b=20261025-1157").then((r) => r.ok ? r.json() : null), fetch("data/ephem.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null)]).then(([m, b]) => {
+	}, "data/ephem.json?b=20261228-2121").then((r) => r.ok ? r.json() : null), fetch("data/ephem.bin?b=20261228-2121").then((r) => r.ok ? r.arrayBuffer() : null)]).then(([m, b]) => {
 		if (!m || !b) return;
 		EPH.meta = m;
 		EPH.table = ephemTable(m, new Uint8Array(b));
@@ -749,19 +748,15 @@ function ephemApparent(name, jdUTC) {
 	if (!t) return null;
 	return planetApparent(t, name, jdUTC);
 }
-//#endregion
-//#region src/engine/canvas.js
+// src/engine/canvas.js
 var cv = document.getElementById("sky");
 var ctx = cv.getContext("2d");
 var ctx2d = ctx;
 function swapContext(c) {
 	ctx = c || ctx2d;
 }
-//#endregion
-//#region src/engine/data.js
-var DATA = window.__DATA__;
-var META$1 = DATA.meta;
-var STARS = DATA.stars;
+// src/engine/data.js
+var DATA = window.__DATA__, META$1 = DATA.meta, STARS = DATA.stars;
 var CAT = window.__CATALOG__ || {};
 var PC2LY = 3.261564;
 var dists = STARS.map((s) => s.d).slice().sort((a, b) => a - b);
@@ -850,10 +845,8 @@ function radiusScale(sr) {
 	if (!S.size || !sr) return 1;
 	return Math.max(.3, Math.min(4.2, Math.pow(sr, .7)));
 }
-//#endregion
-//#region src/lib/kinematics.js
-var D2R$6 = Math.PI / 180;
-var K = 4.740470463;
+// src/lib/kinematics.js
+var D2R$7 = Math.PI / 180, K = 4.740470463;
 var AG = [
 	[
 		-.0548755604162154,
@@ -872,7 +865,7 @@ var AG = [
 	]
 ];
 function uvw(raDeg, decDeg, plxMas, pmraMasYr, pmdecMasYr, rvKms) {
-	const a = raDeg * D2R$6, d = decDeg * D2R$6, ca = Math.cos(a), sa = Math.sin(a), cd = Math.cos(d), sd = Math.sin(d);
+	const a = raDeg * D2R$7, d = decDeg * D2R$7, ca = Math.cos(a), sa = Math.sin(a), cd = Math.cos(d), sd = Math.sin(d);
 	const T = AG, A = [
 		[
 			ca * cd,
@@ -1018,7 +1011,7 @@ function orbit(posHelio, velHelio, { span = 500, dt = .5 } = {}) {
 		z: p0[2],
 		R: Math.hypot(p0[0], p0[1])
 	}], fwd);
-	let Rmin = Infinity, Rmax = 0, zmax = 0;
+	let Rmin = 1e400, Rmax = 0, zmax = 0;
 	for (const q of all) {
 		if (q.R < Rmin) Rmin = q.R;
 		if (q.R > Rmax) Rmax = q.R;
@@ -1066,8 +1059,7 @@ function toHelioICRS(q) {
 		d
 	};
 }
-//#endregion
-//#region src/engine/solar-data.js
+// src/engine/solar-data.js
 var SUN = {
 	n: "Sun",
 	rk: 696340,
@@ -1897,9 +1889,9 @@ function moonOrbitPoint(kd, E) {
 	const q = orbPoint({
 		a: kd.a,
 		e: kd.e,
-		I: kd.i * D2R$5,
-		om: kd.w * D2R$5,
-		O: kd.om * D2R$5,
+		I: kd.i * D2R$6,
+		om: kd.w * D2R$6,
+		O: kd.om * D2R$6,
 		E
 	}, E);
 	return eclDir(q[0], q[1], q[2]);
@@ -1941,10 +1933,9 @@ var SOLAR_BODIES = [
 	...DWARFS,
 	...TNOS
 ];
-var D2R$5 = Math.PI / 180;
-var EPOCH_JD = (/* @__PURE__ */ new Date()).getTime() / 864e5 + 2440587.5;
+var D2R$6 = Math.PI / 180;
 function solarJD() {
-	return EPOCH_JD + S.tOffsetDays;
+	return Date.now() / 864e5 + 2440587.5 + S.tOffsetDays;
 }
 function jdToDate(jd) {
 	return /* @__PURE__ */ new Date((jd - 2440587.5) * 864e5);
@@ -1957,10 +1948,10 @@ function dateStr(jd) {
 	});
 }
 function keplerEcl(k, T, E0) {
-	const a = k[0] + k[1] * T, e = k[2] + k[3] * T, I = (k[4] + k[5] * T) * D2R$5;
-	const L = k[6] + k[7] * T, wb = k[8] + k[9] * T, O = (k[10] + k[11] * T) * D2R$5;
-	const om = wb * D2R$5 - O;
-	let M = (L - wb) * D2R$5;
+	const a = k[0] + k[1] * T, e = k[2] + k[3] * T, I = (k[4] + k[5] * T) * D2R$6;
+	const L = k[6] + k[7] * T, wb = k[8] + k[9] * T, O = (k[10] + k[11] * T) * D2R$6;
+	const om = wb * D2R$6 - O;
+	let M = (L - wb) * D2R$6;
 	M = Math.atan2(Math.sin(M), Math.cos(M));
 	let E = E0 !== void 0 ? E0 : M;
 	for (let i = 0; i < 6; i++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
@@ -1984,7 +1975,7 @@ function orbPoint(el, E) {
 	];
 }
 function keplerSB(kd, jd) {
-	let M = (kd.ma + kd.n * (jd - kd.ep)) * D2R$5;
+	let M = (kd.ma + kd.n * (jd - kd.ep)) * D2R$6;
 	M = Math.atan2(Math.sin(M), Math.cos(M));
 	const e = kd.e;
 	let E = M + e * Math.sin(M) * (1 + e * Math.cos(M));
@@ -1996,15 +1987,13 @@ function keplerSB(kd, jd) {
 	return {
 		a: kd.a,
 		e: kd.e,
-		I: kd.i * D2R$5,
-		om: kd.w * D2R$5,
-		O: kd.om * D2R$5,
+		I: kd.i * D2R$6,
+		om: kd.w * D2R$6,
+		O: kd.om * D2R$6,
 		E
 	};
 }
-var OBLQ = 23.4392911 * D2R$5;
-var cOB = Math.cos(OBLQ);
-var sOB = Math.sin(OBLQ);
+var OBLQ = 23.4392911 * D2R$6, cOB = Math.cos(OBLQ), sOB = Math.sin(OBLQ);
 function eclDir(xe, ye, ze) {
 	return [
 		xe,
@@ -2026,7 +2015,12 @@ function elementsAt(b, jd) {
 	if (b.k) return keplerEcl(b.k, (jd - 2451545) / 36525);
 	return b.kd ? keplerSB(b.kd, jd) : null;
 }
+var _posAt = -1, _posEph = null;
 function updateSolarPositions(jd) {
+	const sec = Math.round(jd * 86400);
+	if (sec === _posAt && _posEph === EPH.table) return;
+	_posAt = sec;
+	_posEph = EPH.table;
 	for (const b of SOLAR_BODIES) {
 		b._el = elementsAt(b, jd);
 		b._e = b._el ? orbPoint(b._el, b._el.E) : null;
@@ -2114,10 +2108,8 @@ var FAC = {
 	}
 };
 var HYG = DATA.hyg || [];
-//#endregion
-//#region src/engine/earth.js
-var _epicImg = null;
-var _epicState = 0;
+// src/engine/earth.js
+var _epicImg = null, _epicState = 0;
 declare("gibs", {
 	name: "NASA GIBS · VIIRS true-colour surface tiles",
 	host: "gibs.earthdata.nasa.gov",
@@ -2166,11 +2158,7 @@ function epicImage() {
 	}
 	return _epicImg;
 }
-var _goesImg = null;
-var _goesLoading = false;
-var _goesTs = 0;
-var _goesHi = false;
-var _goesFail = 0;
+var _goesImg = null, _goesLoading = false, _goesTs = 0, _goesHi = false, _goesFail = 0;
 function loadGoes(res) {
 	if (_goesLoading) return;
 	_goesLoading = true;
@@ -2200,7 +2188,7 @@ function earthImage(px) {
 		live: false
 	};
 	const wantHi = px > 420;
-	if (!_goesImg || Date.now() - _goesTs > 600 * 1e3 || wantHi && !_goesHi) loadGoes(wantHi ? 5424 : 1808);
+	if (!_goesImg || Date.now() - _goesTs > 6e5 || wantHi && !_goesHi) loadGoes(wantHi ? 5424 : 1808);
 	return _goesImg ? {
 		im: _goesImg,
 		live: true
@@ -2213,7 +2201,7 @@ var _gbl = null;
 function gmstRad(jd) {
 	let g = (280.46061837 + 360.98564736629 * (jd - 2451545)) % 360;
 	if (g < 0) g += 360;
-	return g * D2R$5;
+	return g * D2R$6;
 }
 function globeViewRows() {
 	const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
@@ -2266,8 +2254,7 @@ var rows2col = (r) => [
 	r[1][2],
 	r[2][2]
 ];
-var _gblFails = 0;
-var _gblNextTry = 0;
+var _gblFails = 0, _gblNextTry = 0;
 function globeInit() {
 	if (_gbl !== null) {
 		if (_gbl.gl) return _gbl;
@@ -2639,7 +2626,7 @@ function globeInverse(u, v) {
 		M[0][1] * wrl[0] + M[1][1] * wrl[1] + M[2][1] * wrl[2],
 		M[0][2] * wrl[0] + M[1][2] * wrl[1] + M[2][2] * wrl[2]
 	];
-	return [Math.asin(Math.max(-1, Math.min(1, geo[2]))) / D2R$5, Math.atan2(geo[1], geo[0]) / D2R$5];
+	return [Math.asin(Math.max(-1, Math.min(1, geo[2]))) / D2R$6, Math.atan2(geo[1], geo[0]) / D2R$6];
 }
 var SURF = {
 	on: false,
@@ -2649,10 +2636,7 @@ var SURF = {
 	order: [],
 	dayOff: 2
 };
-var SURF_ENTER = .003;
-var SURF_EXIT = .0033;
-var GOES_LON = -75.2;
-var RE_PC = 20646e-14;
+var SURF_ENTER = .003, SURF_EXIT = .0033, GOES_LON = -75.2, RE_PC = 20646e-14;
 function surfEnterZ() {
 	return S.realScale ? 2 * V.foc * RE_PC / (Math.min(W, H) * 1.2) : SURF_ENTER;
 }
@@ -2676,8 +2660,8 @@ function surfUpdate() {
 					SURF.lon = gi[1];
 				} else {
 					const c = Math.asin(Math.min(1, rho));
-					SURF.lat = rho < 1e-6 ? 0 : Math.asin(-v * Math.sin(c) / rho) / D2R$5;
-					SURF.lon = GOES_LON + (rho < 1e-6 ? 0 : Math.atan2(u * Math.sin(c), rho * Math.cos(c)) / D2R$5);
+					SURF.lat = rho < 1e-6 ? 0 : Math.asin(-v * Math.sin(c) / rho) / D2R$6;
+					SURF.lon = GOES_LON + (rho < 1e-6 ? 0 : Math.atan2(u * Math.sin(c), rho * Math.cos(c)) / D2R$6);
 				}
 				SURF.on = true;
 			} else S.camZ = V.tgtCamZ = enterZ;
@@ -2721,7 +2705,7 @@ function surfTile(z, x, y) {
 }
 function drawSurface() {
 	LBL.prio = 100;
-	const mpp = surfMpp(), latR = SURF.lat * D2R$5;
+	const mpp = surfMpp(), latR = SURF.lat * D2R$6;
 	const zf = Math.log2(156543.034 * Math.cos(latR) / mpp);
 	const zt = Math.max(2, Math.min(9, Math.round(zf)));
 	const ts = 256 * Math.pow(2, zf - zt);
@@ -2743,18 +2727,17 @@ function drawSurface() {
 	ctx.fillText(`Earth surface · ${SURF.lat.toFixed(2)}°, ${SURF.lon.toFixed(2)}° · ${mpp < 1e3 ? Math.round(mpp) + " m" : (mpp / 1e3).toFixed(1) + " km"}/px`, 16, H - 46);
 	ctx.fillStyle = "rgba(150,165,195,0.6)";
 	ctx.fillText(`NASA GIBS · VIIRS true color · ${surfDate()} — drag to pan · scroll out to leave`, 16, H - 32);
-	V.dirty = SURF.cache.size < 4 ? true : V.dirty;
+	if (SURF.cache.size < 4) wake(100);
 }
 function surfPan(dx, dy) {
-	const mpp = surfMpp(), latR = SURF.lat * D2R$5;
+	const mpp = surfMpp(), latR = SURF.lat * D2R$6;
 	SURF.lon -= dx * mpp / (111320 * Math.cos(latR));
 	SURF.lat += dy * mpp / 110540;
 	SURF.lat = Math.max(-84, Math.min(84, SURF.lat));
 	SURF.lon = (SURF.lon + 540) % 360 - 180;
 	V.dirty = true;
 }
-//#endregion
-//#region src/engine/sky-data.js
+// src/engine/sky-data.js
 function dirOf$1(raDeg, decDeg) {
 	const r = raDeg * Math.PI / 180, d = decDeg * Math.PI / 180;
 	return [
@@ -2771,8 +2754,7 @@ var SGRA = {
 	desc: "supermassive black hole · 4.3 million solar masses"
 };
 SGRA._dir = dirOf$1(266.41684, -29.00781);
-var NGP = dirOf$1(192.85948, 27.12825);
-var GC = SGRA._dir;
+var NGP = dirOf$1(192.85948, 27.12825), GC = SGRA._dir;
 var GPv = (function() {
 	const c = [
 		NGP[1] * GC[2] - NGP[2] * GC[1],
@@ -4233,11 +4215,8 @@ var CON_NAME = {
 	Crv: "Corvus",
 	Cvn: "Canes Venatici"
 };
-//#endregion
-//#region src/engine/blackhole.js
-var _bhgl = null;
-var _bhFails = 0;
-var _bhNextTry = 0;
+// src/engine/blackhole.js
+var _bhgl = null, _bhFails = 0, _bhNextTry = 0;
 function bhInit() {
 	if (_bhgl !== null) {
 		if (_bhgl.gl) return _bhgl;
@@ -4588,10 +4567,8 @@ function drawBlackHolePainted(x, y, r, A) {
 	ctx.restore();
 	ctx.restore();
 }
-//#endregion
-//#region src/engine/motion.js
-var MAS2RAD = Math.PI / (180 * 3600 * 1e3);
-var KMS2PCYR = 10227e-10;
+// src/engine/motion.js
+var MAS2RAD = Math.PI / 648e6, KMS2PCYR = 10227e-10;
 function velocityOf(dir, d, pr, pd, rv) {
 	const cd = Math.hypot(dir[0], dir[1]) || 1e-6;
 	const ex = -dir[1] / cd, ey = dir[0] / cd;
@@ -4631,6 +4608,21 @@ function hostPos(s, t) {
 		s._dz * s._r + s._v[2] * t
 	];
 }
+var _placed = "";
+function place(s, q) {
+	const L = Math.hypot(q[0], q[1], q[2]) || 1e-9, k = scale(L) / L;
+	s._wx = q[0] * k;
+	s._wy = q[1] * k;
+	s._wz = q[2] * k;
+	s._dNow = L;
+}
+function placeStars() {
+	const t = tNow(), key = Math.round(t * 1e4) + "|" + S.realScale;
+	if (key === _placed) return;
+	_placed = key;
+	for (const s of HYG) place(s, hygPos(s, t));
+	for (const s of STARS) place(s, hostPos(s, t));
+}
 var ENCOUNTERS = (() => {
 	const out = [];
 	for (const s of HYG) {
@@ -4659,8 +4651,7 @@ encounters.set(ENCOUNTERS.map((e, i) => ({
 	v: e.v,
 	dNow: e.s.d
 })));
-//#endregion
-//#region src/engine/healpix.js
+// src/engine/healpix.js
 var JRLL = [
 	2,
 	2,
@@ -4674,8 +4665,7 @@ var JRLL = [
 	4,
 	4,
 	4
-];
-var JPLL = [
+], JPLL = [
 	1,
 	3,
 	5,
@@ -4690,10 +4680,10 @@ var JPLL = [
 	7
 ];
 function compress$1(v) {
-	v &= 1431655765;
+	v &= 0x55555555;
 	v = (v | v >> 1) & 858993459;
-	v = (v | v >> 2) & 252645135;
-	v = (v | v >> 4) & 16711935;
+	v = (v | v >> 2) & 0xf0f0f0f;
+	v = (v | v >> 4) & 0xff00ff;
 	v = (v | v >> 8) & 65535;
 	return v;
 }
@@ -4736,8 +4726,7 @@ function tileDir(order, pix, u, v) {
 }
 var tileCentre = (order, pix) => tileDir(order, pix, .5, .5);
 var tileRadiusDeg = (order) => 58.6 / (1 << order) * .75;
-//#endregion
-//#region src/engine/survey.js
+// src/engine/survey.js
 var SURVEYS = [
 	{
 		id: "dss",
@@ -4785,8 +4774,7 @@ var ST = {
 	fits: null,
 	fitsMsg: ""
 };
-var _blinkTimer = null;
-var _blinkPhase = 0;
+var _blinkTimer = null, _blinkPhase = 0;
 function setSurvey(id) {
 	ST.id = id;
 	ST.on = !!SURVEYS.find((s) => s.id === id) || id === "fits" && !!ST.fits;
@@ -4945,8 +4933,7 @@ function tileGrid(order, pix, N) {
 function uvOf(u, v) {
 	return [v, u];
 }
-//#endregion
-//#region src/engine/observe.js
+// src/engine/observe.js
 var KEY$1 = "ku_observer_v1";
 var OBS = {
 	on: false,
@@ -5139,18 +5126,10 @@ var compass = (az) => [
 	"NW",
 	"NNW"
 ][Math.round(az / 22.5) % 16];
-var hms$1 = (ra) => {
-	ra = (ra % 360 + 360) % 360;
-	const h = ra / 15, hh = Math.floor(h), m = (h - hh) * 60, mm = Math.floor(m), s = (m - mm) * 60;
-	return `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}m${s.toFixed(1).padStart(4, "0")}s`;
-};
-var dms$1 = (d) => {
-	const sg = d < 0 ? "−" : "+", a = Math.abs(d), dd = Math.floor(a), m = (a - dd) * 60, mm = Math.floor(m), s = (m - mm) * 60;
-	return `${sg}${String(dd).padStart(2, "0")}°${String(mm).padStart(2, "0")}′${s.toFixed(0).padStart(2, "0")}″`;
-};
 function observeRows(dirICRS) {
+	if (Math.abs(S.pmYears) > 100) return [];
 	const jd = jdNow(), sk = skyOf(dirICRS, jd), rows = [];
-	rows.push(["Apparent place", `${hms$1(sk.ra)} ${dms$1(sk.dec)} · equinox of date, aberration applied · ${(/* @__PURE__ */ new Date((jd - 2440587.5) * 864e5)).toISOString().slice(0, 16).replace("T", " ")} UT`]);
+	rows.push(["Apparent place", `${hmsOf(sk.ra)} ${dmsOf(sk.dec)} · equinox of date, aberration applied · ${(/* @__PURE__ */ new Date((jd - 2440587.5) * 864e5)).toISOString().slice(0, 16).replace("T", " ")} UT`]);
 	if (!OBS.on) return rows;
 	const up = sk.altRef > 0;
 	rows.push([`From ${OBS.name || OBS.lat.toFixed(2) + "°, " + OBS.lon.toFixed(2) + "°"}`, `${up ? "up" : "below the horizon"} · alt ${sk.altRef.toFixed(1)}° · az ${sk.az.toFixed(1)}° (${compass(sk.az)})${up ? ` · airmass ${sk.airmass.toFixed(2)}` : ""} · HA ${sk.ha >= 0 ? "+" : "−"}${Math.abs(sk.ha).toFixed(2)}h`]);
@@ -5260,7 +5239,7 @@ function finderChart(title) {
 	c.fillStyle = "#e9edfa";
 	c.font = `${Math.round(13 * k)}px ui-monospace,monospace`;
 	const fov = fovDeg(), ft = (v) => v >= 1 ? v.toFixed(2) + "°" : (v * 60).toFixed(1) + "′";
-	c.fillText(`${title || "Field"} · centre α ${hms$1((f[0] + 360) % 360)} δ ${dms$1(f[1])} (ICRS)  ·  of date α ${hms$1(ap[0])} δ ${dms$1(ap[1])}`, 12 * k, H2 + 22 * k);
+	c.fillText(`${title || "Field"} · centre α ${hmsOf((f[0] + 360) % 360)} δ ${dmsOf(f[1])} (ICRS)  ·  of date α ${hmsOf(ap[0])} δ ${dmsOf(ap[1])}`, 12 * k, H2 + 22 * k);
 	c.fillText(`field ${ft(fov)} across the long side · ${(fov * 3600 / Math.max(W, H)).toFixed(2)}″/px · ${(/* @__PURE__ */ new Date((jd - 2440587.5) * 864e5)).toISOString().slice(0, 16).replace("T", " ")} UT${OBS.on ? ` · observer ${OBS.name || OBS.lat.toFixed(3) + "°, " + OBS.lon.toFixed(3) + "°"}` : ""}${OBS.frameOn ? ` · frame ${OBS.instr || OBS.fl + " mm"}` : ""}`, 12 * k, H2 + 44 * k);
 	c.fillText("north up · east left · Known Universe", 12 * k, H2 + 64 * k);
 	const ax = W2 - 60 * k, ay = H2 + 40 * k;
@@ -5298,36 +5277,24 @@ Object.assign(api, {
 	finderChart,
 	skyOf: (ra, dec) => skyOf(vec(ra, dec))
 });
-//#endregion
-//#region src/engine/hyg.js
+// src/engine/hyg.js
 var hygProj = [];
-Math.PI / (180 * 3600 * 1e3);
 function projectHyg() {
 	hygProj.length = 0;
 	if (!S.hyg) return;
-	const ty = tNow();
+	placeStars();
 	for (const s of HYG) {
-		let dx = s.dx, dy = s.dy, dz = s.dz, dNow = s.d;
-		{
-			const q = hygPos(s, ty);
-			dNow = Math.hypot(q[0], q[1], q[2]) || 1e-9;
-			dx = q[0] / dNow;
-			dy = q[1] / dNow;
-			dz = q[2] / dNow;
-		}
-		s._dNow = dNow;
-		const dr = compress(dNow);
-		const p = projectInto(dx * dr, dy * dr, dz * dr, _pj);
+		const p = projectInto(s._wx, s._wy, s._wz, _pj);
 		if (p.depth <= V.NEAR) continue;
 		if (p.x < -90 || p.x > W + 90 || p.y < -90 || p.y > H + 90) continue;
 		s._mApp = s.m;
 		if (S.skyMode && camDist > 1e-4) {
-			const dc = Math.hypot(dx * dNow - camPos[0], dy * dNow - camPos[1], dz * dNow - camPos[2]);
-			s._mApp = s.m + 5 * Math.log10(Math.max(dc, 1e-9) / Math.max(dNow, 1e-9));
+			const dc = Math.hypot(s._wx - camPos[0], s._wy - camPos[1], s._wz - camPos[2]);
+			s._mApp = s.m + 5 * Math.log10(Math.max(dc, 1e-9) / Math.max(s._dNow, 1e-9));
 		}
 		let bright = 6.8 - s._mApp;
 		if (bright < 0) bright = 0;
-		const size = S.skyMode ? Math.min(4.5, .5 + bright * .42) * (1 + .1 * Math.log2(V.fovK)) : (.4 + bright * .34) * V.foc * .0032 / p.depth;
+		const size = S.skyMode ? Math.min(4.5, .5 + bright * .42) * (1 + .1 * Math.log2(V.fovK)) : (.4 + bright * .34) * V.foc * .0032 / lodDepth(p.depth);
 		if (size < .34 && s !== S.hover && s !== S.pinned) continue;
 		s._sx = p.x;
 		s._sy = p.y;
@@ -5337,13 +5304,13 @@ function projectHyg() {
 		s._size = size;
 		hygProj.push(s);
 	}
-	hygProj.sort((a, b) => a._z2 - b._z2);
+	if (!glStars()) hygProj.sort((a, b) => a._z2 - b._z2);
 }
 function drawHyg() {
 	LBL.prio = 52;
 	for (const s of hygProj) {
 		const bright = s._bright, size = Math.max(.35, Math.min(3.6, s._size));
-		const c = s.c, a = Math.max(.22, Math.min(1, (.28 + bright * .12) * Math.min(1, 1.9 - (S.skyMode ? 0 : s._depth) * .4)));
+		const c = s.c, a = Math.max(.22, Math.min(1, (.28 + bright * .12) * Math.min(1, 1.9 - (S.skyMode ? 0 : lodDepth(s._depth)) * .4)));
 		const sel = s === S.hover || s === S.pinned;
 		ctx.beginPath();
 		ctx.arc(s._sx, s._sy, sel ? size + 1.4 : size, 0, 6.2832);
@@ -5415,8 +5382,7 @@ function drawHygLabels() {
 		LBL.prio = 52;
 	}
 }
-//#endregion
-//#region src/engine/userdata.js
+// src/engine/userdata.js
 var USER = {
 	sets: [],
 	rows: [],
@@ -5424,9 +5390,7 @@ var USER = {
 };
 var userProj = [];
 var NO_DIST_PC = 1e4;
-var KEY = "ku_user_v2";
-var MAX_ROWS = 5e4;
-var MAX_SETS = 4;
+var KEY = "ku_user_v2", MAX_ROWS = 5e4, MAX_SETS = 4;
 var COLS = {
 	ra: [
 		"ra",
@@ -5553,25 +5517,27 @@ var COLS = {
 		"dist16"
 	],
 	dhi: [
-		"B_dist",
+		"b_dist_hi",
 		"r_hi_geo",
 		"dist_hi",
-		"B_rgeo",
+		"b_rgeo_hi",
 		"dist84"
 	]
 };
-var norm = (h) => h.trim().toLowerCase().replace(/^"|"$/g, "").replace(/[\s]+/g, "").replace(/\[.*?\]$/, "");
+var norm = (h) => h.trim().replace(/^("?)B_(dist|rgeo)\b/i, (m, q, c) => m[q.length] === "B" ? q + "b_" + c + "_hi" : m).toLowerCase().replace(/^"|"$/g, "").replace(/[\s]+/g, "").replace(/\[.*?\]$/, "");
 function splitLine(line, sep) {
 	const out = [];
 	let cur = "", q = false;
 	for (let i = 0; i < line.length; i++) {
 		const ch = line[i];
-		if (q) if (ch === "\"") if (line[i + 1] === "\"") {
-			cur += "\"";
-			i++;
-		} else q = false;
-		else cur += ch;
-		else if (ch === "\"") q = true;
+		if (q) {
+			if (ch === "\"") {
+				if (line[i + 1] === "\"") {
+					cur += "\"";
+					i++;
+				} else q = false;
+			} else cur += ch;
+		} else if (ch === "\"") q = true;
 		else if (ch === sep) {
 			out.push(cur);
 			cur = "";
@@ -5702,7 +5668,7 @@ function parseUserText(text) {
 			} else if (row.eplx > 0 && iplx >= 0 && +f[iplx] > 0) {
 				const pl = +f[iplx];
 				row.dlo = 1e3 / (pl + row.eplx);
-				row.dhi = pl - row.eplx > 0 ? 1e3 / (pl - row.eplx) : Infinity;
+				row.dhi = pl - row.eplx > 0 ? 1e3 / (pl - row.eplx) : 1e400;
 			}
 		}
 		for (const [c, i] of extra) if (f[i] !== void 0 && f[i] !== "") row.x[c] = f[i];
@@ -5890,8 +5856,7 @@ function drawUser() {
 		}
 	}
 }
-//#endregion
-//#region src/engine/movers.js
+// src/engine/movers.js
 var MAS$1 = 4.84813681e-9;
 var MOVERS = [];
 var _key = "";
@@ -5973,7 +5938,7 @@ function updateMovers() {
 	if (S.gaia && gaiaRaw && gaiaPm && fov <= 30 && (gaiaRaw.length / 8 | 0) === (gaiaPm.length / 4 | 0)) {
 		const dv = new DataView(gaiaRaw.buffer, gaiaRaw.byteOffset, gaiaRaw.byteLength), pv = new DataView(gaiaPm.buffer, gaiaPm.byteOffset, gaiaPm.byteLength);
 		const n = gaiaRaw.length / 8 | 0, cosLim = Math.cos(Math.min(89, fov * .75) * .0174533), D2R = Math.PI / 180;
-		const fx = camFwd[0], fy = camFwd[1], fz = camFwd[2], minPm = .5 * 1e3 / Math.max(1, Math.abs(dt));
+		const fx = camFwd[0], fy = camFwd[1], fz = camFwd[2], minPm = 500 / Math.max(1, Math.abs(dt));
 		for (let i = 0; i < n; i++) {
 			const pr = pv.getInt16(i * 4, true), pd = pv.getInt16(i * 4 + 2, true);
 			if (pr * pr + pd * pd < minPm * minPm) continue;
@@ -6049,8 +6014,7 @@ function drawMovers() {
 		ctx.stroke();
 	}
 }
-//#endregion
-//#region src/engine/hud.js
+// src/engine/hud.js
 function fmtDist(pc) {
 	if (!isFinite(pc) || pc <= 0) return "0";
 	const au = pc / AU_PC;
@@ -6210,10 +6174,7 @@ function drawNav() {
 function fmt(n) {
 	return Math.round(n).toLocaleString("en-US");
 }
-var _stat = "";
-var _selKey = "";
-var _cam = "";
-var _nav = "";
+var _stat = "", _selKey = "", _cam = "", _nav = "";
 function bandOf(pc) {
 	if (pc < .02) return "Solar system";
 	if (pc < 300) return "Stellar neighbourhood";
@@ -6239,7 +6200,10 @@ function updateHUD() {
 		V.FOLLOW === s,
 		!!(V.ROUTE && V.ROUTE.o === s),
 		!!(V.TRANSFER && V.TRANSFER.to === s),
-		s === S.pinned
+		s === S.pinned,
+		S.pmYears,
+		Math.round(S.tOffsetDays),
+		Math.floor(Date.now() / 6e4)
 	].join() : "";
 	if (s !== V.lastInfo || key !== _selKey) {
 		V.lastInfo = s;
@@ -6263,6 +6227,7 @@ function updateHUD() {
 		if (ra < 0) ra += 360;
 		dec = Math.asin(Math.max(-1, Math.min(1, camFwd[2]))) * 57.29578;
 	}
+	if (OBS.on && S.skyMode) wake(5e3);
 	const obsTick = OBS.on ? Math.floor(Date.now() / 5e3) : 0;
 	const ck = here.toPrecision(3) + "|" + S.realScale + "|" + inSolar + "|" + S.skyMode + "|" + fov.toPrecision(3) + "|" + ra.toFixed(2) + "|" + dec.toFixed(2) + "|" + (V.skyFrom || "") + "|" + (S.pm ? S.pmYears : 0) + "|" + OBS.on + OBS.frame + obsTick + "|" + (S.tOffsetDays | 0);
 	if (ck !== _cam) {
@@ -6323,8 +6288,7 @@ function updateHUD() {
 		});
 	}
 }
-//#endregion
-//#region src/engine/nav.js
+// src/engine/nav.js
 var navWorld = worldPos;
 var navPhys = physPos;
 function camXY(px, py, pz) {
@@ -6373,6 +6337,7 @@ function fmtLight(pc) {
 	if (ly < 1e6) return (ly / 1e3).toFixed(1) + " thousand years";
 	return (ly / 1e6).toFixed(2) + " million years";
 }
+// src/engine/mw.js
 var SGRA_RS = 41e-8;
 var lensPar = null;
 function calcLens() {
@@ -6393,6 +6358,9 @@ function calcLens() {
 	};
 }
 var sgraScreen = null;
+function hideMW() {
+	sgraScreen = null;
+}
 var MW_R0 = 8178;
 function mwWorld(r, th) {
 	const u = MW_R0 - r * Math.cos(th), v = r * Math.sin(th);
@@ -6568,10 +6536,8 @@ function drawMW() {
 		ctx.fillText("Sagittarius A * · galactic centre", sp.x + 9, sp.y + 3);
 	}
 }
-//#endregion
-//#region src/lib/fits.js
-var D2R$4 = Math.PI / 180;
-var R2D = 180 / Math.PI;
+// src/lib/fits.js
+var D2R$5 = Math.PI / 180, R2D = 180 / Math.PI;
 function parseHeader(buf) {
 	const bytes = new Uint8Array(buf);
 	const cards = {};
@@ -6663,7 +6629,7 @@ function wcsOf(h) {
 		let pc;
 		if (h.PC1_1 !== void 0 || h.PC2_2 !== void 0) pc = [[h.PC1_1 !== void 0 ? +h.PC1_1 : 1, +h.PC1_2 || 0], [+h.PC2_1 || 0, h.PC2_2 !== void 0 ? +h.PC2_2 : 1]];
 		else {
-			const rho = (+h.CROTA2 || +h.CROTA1 || 0) * D2R$4;
+			const rho = (+h.CROTA2 || +h.CROTA1 || 0) * D2R$5;
 			pc = [[Math.cos(rho), -(d2 / d1) * Math.sin(rho)], [d1 / d2 * Math.sin(rho), Math.cos(rho)]];
 		}
 		cd = [[d1 * pc[0][0], d1 * pc[0][1]], [d2 * pc[1][0], d2 * pc[1][1]]];
@@ -6697,14 +6663,14 @@ function pix2world(w, p1, p2) {
 		x = y;
 		y = t;
 	}
-	const phi = Math.atan2(x, -y), r = Math.hypot(x, y) * D2R$4, theta = Math.atan2(1, r);
-	const a0 = w.crval[0] * D2R$4, d0 = w.crval[1] * D2R$4, phip = w.lonpole * D2R$4;
+	const phi = Math.atan2(x, -y), r = Math.hypot(x, y) * D2R$5, theta = Math.atan2(1, r);
+	const a0 = w.crval[0] * D2R$5, d0 = w.crval[1] * D2R$5, phip = w.lonpole * D2R$5;
 	const st = Math.sin(theta), ct = Math.cos(theta), dphi = phi - phip, sd0 = Math.sin(d0), cd0 = Math.cos(d0);
 	const dec = Math.asin(Math.max(-1, Math.min(1, st * sd0 + ct * cd0 * Math.cos(dphi))));
 	return [((a0 + Math.atan2(-ct * Math.sin(dphi), st * cd0 - ct * sd0 * Math.cos(dphi))) * R2D % 360 + 360) % 360, dec * R2D];
 }
 function world2pix(w, ra, dec) {
-	const a0 = w.crval[0] * D2R$4, d0 = w.crval[1] * D2R$4, phip = w.lonpole * D2R$4, a = ra * D2R$4, d = dec * D2R$4;
+	const a0 = w.crval[0] * D2R$5, d0 = w.crval[1] * D2R$5, phip = w.lonpole * D2R$5, a = ra * D2R$5, d = dec * D2R$5;
 	const sd = Math.sin(d), cdd = Math.cos(d), sd0 = Math.sin(d0), cd0 = Math.cos(d0), da = a - a0;
 	const theta = Math.asin(Math.max(-1, Math.min(1, sd * sd0 + cdd * cd0 * Math.cos(da))));
 	const phi = phip + Math.atan2(-cdd * Math.sin(da), sd * cd0 - cdd * sd0 * Math.cos(da));
@@ -6855,10 +6821,9 @@ function parseFITSTables(buf) {
 	}
 	return out;
 }
-//#endregion
-//#region src/engine/fitsimg.js
+// src/engine/fitsimg.js
 var FITS = { img: null };
-var D2R$3 = Math.PI / 180;
+var D2R$4 = Math.PI / 180;
 function importFits(buf, name = "image.fits") {
 	let f, w;
 	try {
@@ -6940,7 +6905,7 @@ function fitsMesh(N) {
 	if (im.mesh && im.mesh.N === N) return im.mesh;
 	const verts = new Float32Array((N + 1) * (N + 1) * 5);
 	for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
-		const p1 = .5 + i / N * im.nx, p2 = .5 + j / N * im.ny, [ra, dec] = im.wcs.pix2world(p1, p2), r = ra * D2R$3, d = dec * D2R$3, cd = Math.cos(d), o = (j * (N + 1) + i) * 5;
+		const p1 = .5 + i / N * im.nx, p2 = .5 + j / N * im.ny, [ra, dec] = im.wcs.pix2world(p1, p2), r = ra * D2R$4, d = dec * D2R$4, cd = Math.cos(d), o = (j * (N + 1) + i) * 5;
 		verts[o] = cd * Math.cos(r);
 		verts[o + 1] = cd * Math.sin(r);
 		verts[o + 2] = Math.sin(d);
@@ -6956,23 +6921,12 @@ Object.assign(api, {
 	importFits,
 	clearFits
 });
-//#endregion
-//#region src/engine/gl.js
-var glOK = false;
-var GL = null;
-var glcv = null;
-var progF = null;
-var progU = null;
-var progT = null;
-var progS = null;
-var hdrOK = false;
-var hdrFB = null;
-var hdrTex = null;
-var glMaxPt = 64;
-var glBuf = null;
-var glBufH = null;
-var glBufP = null;
-var glBufC = null;
+// src/engine/gl.js
+var glOK = false, GL = null, glcv = null;
+var progF = null, progU = null, progT = null, progS = null;
+var glGen = 0;
+var hdrOK = false, hdrFB = null, hdrTex = null, glMaxPt = 64;
+var glBuf = null, glBufH = null, glBufP = null, glBufC = null;
 var CL = {
 	G: null,
 	B: null,
@@ -6981,16 +6935,7 @@ var CL = {
 	O: null,
 	V: null
 };
-var gaiaRaw = null;
-var gaiaPm = null;
-var gaiaQ = null;
-var gaiaRange = 100;
-var webRaw = null;
-var qsoRaw = null;
-var beltRaw = null;
-var obRaw = null;
-var varRaw = null;
-var beltEpoch = 0;
+var gaiaRaw = null, gaiaPm = null, gaiaQ = null, gaiaRange = 100, webRaw = null, qsoRaw = null, beltRaw = null, obRaw = null, varRaw = null, beltEpoch = 0;
 var GL_UNI = `
 uniform float u_yaw,u_pitch,u_camZ,u_foc,u_dpr,u_LOG0,u_KDEC,u_REALK,u_cull,u_minPx,u_alphaK,u_maxPt,u_fovK,u_roll,u_sky;
 uniform vec3 u_ctr; uniform vec2 u_res; uniform bool u_real;
@@ -7235,6 +7180,7 @@ function initGL() {
 		});
 		if (!gl) return;
 		GL = gl;
+		glGen++;
 		if (!glcv.__loss) {
 			glcv.__loss = 1;
 			glcv.addEventListener("webglcontextlost", (e) => {
@@ -7375,6 +7321,7 @@ function initGL() {
 		glResize();
 	} catch (e) {
 		glOK = false;
+		console.warn("WebGL 2 star field off, drawing in 2D:", e);
 	}
 }
 function glResize() {
@@ -7485,7 +7432,6 @@ var CLOUD_DEC = {
 	}
 };
 function buildCloudBuf(bytes, key) {
-	if (!glOK || !bytes || bytes.length < 8) return null;
 	const gl = GL, n = bytes.length / 8 | 0;
 	const buf = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -7500,8 +7446,49 @@ function buildCloudBuf(bytes, key) {
 	return {
 		vao,
 		n,
-		key
+		key,
+		bufs: [buf]
 	};
+}
+function upload(slot, bytes, key) {
+	if (!glOK) return;
+	const old = CL[slot];
+	CL[slot] = buildCloudBuf(bytes, key);
+	if (old) {
+		GL.deleteVertexArray(old.vao);
+		for (const b of old.bufs) GL.deleteBuffer(b);
+	}
+}
+function attachGaia(flag, bytes, recLen, bind) {
+	const h = CL.G;
+	if (!glOK || !h || !bytes || h[flag] || (bytes.length / recLen | 0) !== h.n) return;
+	const gl = GL;
+	gl.bindVertexArray(h.vao);
+	const buf = gl.createBuffer();
+	gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+	gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
+	bind(gl);
+	gl.bindVertexArray(null);
+	gl.bindBuffer(gl.ARRAY_BUFFER, null);
+	h.bufs.push(buf);
+	h[flag] = true;
+	V.dirty = true;
+}
+function attachGaiaPm() {
+	const a = progU.attr.a_pm;
+	if (a === void 0 || a < 0) return;
+	attachGaia("pm", gaiaPm, 4, (gl) => {
+		gl.enableVertexAttribArray(a);
+		gl.vertexAttribIPointer(a, 2, gl.SHORT, 4, 0);
+	});
+}
+function attachGaiaQ() {
+	const a = progU.attr.a_q;
+	if (a === void 0 || a < 0) return;
+	attachGaia("q", gaiaQ, 12, (gl) => {
+		gl.enableVertexAttribArray(a);
+		gl.vertexAttribIPointer(a, 1, gl.UNSIGNED_BYTE, 12, 4);
+	});
 }
 function cloudLabel(id, txt) {
 	labels.update((m) => ({
@@ -7509,261 +7496,138 @@ function cloudLabel(id, txt) {
 		[id]: txt
 	}));
 }
-function buildGaia(bytes) {
-	const r = buildCloudBuf(bytes, "gaia");
-	if (!r) return;
-	count("file-gaia", r.n);
-	CL.G = r;
+var kfmt = (n) => n >= 1e3 ? (n / 1e3 | 0) + "k" : String(n);
+function buildGaia(bytes, big) {
+	const n = bytes.length / 8 | 0;
+	if (!n) return;
 	gaiaRaw = bytes;
-	gaiaRange = 100;
-	attachGaiaPm();
-	attachGaiaQ();
-	cloudLabel("t-gaia", "Gaia stars (" + (r.n >= 1e3 ? (r.n / 1e3 | 0) + "k" : r.n) + " <100 pc)");
-}
-function attachGaiaPm() {
-	if (!glOK || !CL.G || !gaiaPm || CL.G.pm) return;
-	const gl = GL, a = progU.attr.a_pm;
-	if (a === void 0 || a < 0) return;
-	if ((gaiaPm.length / 4 | 0) !== CL.G.n) return;
-	gl.bindVertexArray(CL.G.vao);
-	const buf = gl.createBuffer();
-	gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-	gl.bufferData(gl.ARRAY_BUFFER, gaiaPm, gl.STATIC_DRAW);
-	gl.enableVertexAttribArray(a);
-	gl.vertexAttribIPointer(a, 2, gl.SHORT, 4, 0);
-	gl.bindVertexArray(null);
-	gl.bindBuffer(gl.ARRAY_BUFFER, null);
-	CL.G.pm = true;
-	V.dirty = true;
-}
-function attachGaiaQ() {
-	if (!glOK || !CL.G || !gaiaQ || CL.G.q) return;
-	const gl = GL, a = progU.attr.a_q;
-	if (a === void 0 || a < 0) return;
-	if ((gaiaQ.length / 12 | 0) !== CL.G.n) return;
-	gl.bindVertexArray(CL.G.vao);
-	const buf = gl.createBuffer();
-	gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-	gl.bufferData(gl.ARRAY_BUFFER, gaiaQ, gl.STATIC_DRAW);
-	gl.enableVertexAttribArray(a);
-	gl.vertexAttribIPointer(a, 1, gl.UNSIGNED_BYTE, 12, 4);
-	gl.bindVertexArray(null);
-	gl.bindBuffer(gl.ARRAY_BUFFER, null);
-	CL.G.q = true;
-	V.dirty = true;
-}
-function buildGaiaBig(bytes) {
-	const r = buildCloudBuf(bytes, "gaiabig");
-	if (!r) return;
-	count("file-gaiabig", r.n);
-	CL.G = r;
-	gaiaRaw = bytes;
-	gaiaRange = 150;
-	cloudLabel("t-gaia", "Gaia stars (" + (r.n / 1e6).toFixed(1) + "M <150 pc)");
+	gaiaRange = big ? 150 : 100;
+	gaiaPm = gaiaQ = null;
+	upload("G", bytes, big ? "gaiabig" : "gaia");
+	count(big ? "file-gaiabig" : "file-gaia", n);
+	cloudLabel("t-gaia", "Gaia stars (" + (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : kfmt(n)) + " <" + gaiaRange + " pc)");
 }
 function buildBelt(bytes) {
-	if (!bytes || bytes.length < 16) return;
+	if (bytes.length < 16) return;
 	beltEpoch = new DataView(bytes.buffer, bytes.byteOffset, 8).getFloat64(0, true) || 0;
-	bytes = bytes.subarray(8);
-	const r = buildCloudBuf(bytes, "belt");
-	if (!r) return;
-	count("file-belt", r.n);
-	CL.B = r;
-	beltRaw = bytes;
-	cloudLabel("t-belt", "Asteroid field (" + (r.n / 1e3 | 0) + "k)");
+	beltRaw = bytes.subarray(8);
+	upload("B", beltRaw, "belt");
+	const n = beltRaw.length / 8 | 0;
+	count("file-belt", n);
+	cloudLabel("t-belt", "Asteroid field (" + kfmt(n) + ")");
 }
 function buildVars(bytes) {
-	const r = buildCloudBuf(bytes, "vars");
-	if (!r) return;
-	count("file-variables", r.n);
-	CL.V = r;
 	varRaw = bytes;
-	cloudLabel("t-var", "Variable stars (" + (r.n / 1e3 | 0) + "k Cepheids·RR Lyr)");
+	upload("V", bytes, "vars");
+	const n = bytes.length / 8 | 0;
+	count("file-variables", n);
+	cloudLabel("t-var", "Variable stars (" + kfmt(n) + " Cepheids·RR Lyr)");
 }
 function buildOB(bytes) {
-	const r = buildCloudBuf(bytes, "ob");
-	if (!r) return;
-	count("file-obstars", r.n);
-	CL.O = r;
 	obRaw = bytes;
-	cloudLabel("t-ob", "OB stars (" + (r.n / 1e3 | 0) + "k arm tracers)");
+	upload("O", bytes, "ob");
+	const n = bytes.length / 8 | 0;
+	count("file-obstars", n);
+	cloudLabel("t-ob", "OB stars (" + kfmt(n) + " arm tracers)");
 }
 function buildWeb(bytes) {
-	const r = buildCloudBuf(bytes, "web");
-	if (!r) return;
-	count("file-cosmicweb", r.n);
-	CL.W = r;
 	webRaw = bytes;
-	cloudLabel("t-web", "Cosmic web (" + (r.n / 1e3 | 0) + "k galaxies)");
+	upload("W", bytes, "web");
+	const n = bytes.length / 8 | 0;
+	count("file-cosmicweb", n);
+	cloudLabel("t-web", "Cosmic web (" + kfmt(n) + " galaxies)");
 }
-function buildQso(bytes) {
-	if (bytes && CL.Q && bytes.length / 8 <= CL.Q.n) return;
-	const r = buildCloudBuf(bytes, "qso");
-	if (!r) return;
-	count("file-quasars", r.n);
-	CL.Q = r;
+function buildQso(bytes, big) {
 	qsoRaw = bytes;
-	cloudLabel("t-qso", "Quasars (" + (r.n / 1e3 | 0) + "k)");
+	upload("Q", bytes, "qso");
+	const n = bytes.length / 8 | 0;
+	count(big ? "file-quasarsbig" : "file-quasars", n);
+	cloudLabel("t-qso", "Quasars (" + kfmt(n) + ")");
 }
 function glRestoreClouds() {
 	if (!glOK) return;
+	for (const k in CL) CL[k] = null;
 	if (gaiaRaw) {
-		const r = buildCloudBuf(gaiaRaw, gaiaRange > 100 ? "gaiabig" : "gaia");
-		if (r) {
-			CL.G = r;
-			attachGaiaPm();
-			attachGaiaQ();
-		}
+		upload("G", gaiaRaw, gaiaRange > 100 ? "gaiabig" : "gaia");
+		attachGaiaPm();
+		attachGaiaQ();
 	}
-	if (beltRaw) {
-		const r = buildCloudBuf(beltRaw, "belt");
-		if (r) CL.B = r;
-	}
-	if (webRaw) {
-		const r = buildCloudBuf(webRaw, "web");
-		if (r) CL.W = r;
-	}
-	if (qsoRaw) {
-		const r = buildCloudBuf(qsoRaw, "qso");
-		if (r) CL.Q = r;
-	}
-	if (obRaw) {
-		const r = buildCloudBuf(obRaw, "ob");
-		if (r) CL.O = r;
-	}
-	if (varRaw) {
-		const r = buildCloudBuf(varRaw, "vars");
-		if (r) CL.V = r;
-	}
+	if (beltRaw) upload("B", beltRaw, "belt");
+	if (webRaw) upload("W", webRaw, "web");
+	if (qsoRaw) upload("Q", qsoRaw, "qso");
+	if (obRaw) upload("O", obRaw, "ob");
+	if (varRaw) upload("V", varRaw, "vars");
 }
-function loadExtragal() {
+var LITE = !!(navigator.connection && navigator.connection.saveData) || matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600;
+function bin(file, note, optional) {
+	return tfetch("file-" + file, {
+		name: file + ".bin" + (note ? " · " + note : ""),
+		group: "catalogue",
+		optional
+	}, "data/" + file + ".bin?b=20261228-2121").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => a && a.byteLength >= 8 ? new Uint8Array(a) : null).catch(() => null);
+}
+function embedded(name) {
+	const b = window[name];
+	if (typeof b !== "string" || !b.length) return null;
+	window[name] = null;
+	return b64ToBytes(b);
+}
+async function loadExtragal() {
 	if (!glOK) return;
-	try {
-		if (typeof window.__WEB_B64__ === "string" && window.__WEB_B64__.length) {
-			buildWeb(b64ToBytes(window.__WEB_B64__));
-			window.__WEB_B64__ = null;
-		} else tfetch("file-cosmicweb", {
-			name: "cosmicweb.bin",
-			group: "catalogue"
-		}, "data/cosmicweb.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a) buildWeb(new Uint8Array(a));
-		}).catch(() => {});
-		if (typeof window.__QSO_B64__ === "string" && window.__QSO_B64__.length) {
-			buildQso(b64ToBytes(window.__QSO_B64__));
-			window.__QSO_B64__ = null;
-		} else tfetch("file-quasars", {
-			name: "quasars.bin",
-			group: "catalogue"
-		}, "data/quasars.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a) buildQso(new Uint8Array(a));
-		}).catch(() => {});
-		tfetch("file-quasarsbig", {
-			name: "quasarsbig.bin",
-			group: "catalogue",
-			optional: true
-		}, "data/quasarsbig.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a) buildQso(new Uint8Array(a));
-		}).catch(() => {});
-		if (typeof window.__BELT_B64__ === "string" && window.__BELT_B64__.length) {
-			buildBelt(b64ToBytes(window.__BELT_B64__));
-			window.__BELT_B64__ = null;
-		} else tfetch("file-belt", {
-			name: "belt.bin",
-			group: "catalogue"
-		}, "data/belt.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a) buildBelt(new Uint8Array(a));
-		}).catch(() => {});
-		tfetch("file-gaiabig", {
-			name: "gaiabig.bin",
-			group: "catalogue",
-			optional: true
-		}, "data/gaiabig.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a) {
-				buildGaiaBig(new Uint8Array(a));
-				tfetch("file-gaiabig_pm", {
-					name: "gaiabig_pm.bin",
-					group: "catalogue",
-					optional: true
-				}, "data/gaiabig_pm.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((p) => {
-					if (p) {
-						gaiaPm = new Uint8Array(p);
-						if (CL.G) CL.G.pm = false;
-						attachGaiaPm();
-					}
-				}).catch(() => {});
-				tfetch("file-gaiabig_q", {
-					name: "gaiabig_q.bin · errors, RUWE, distances",
-					group: "catalogue",
-					optional: true
-				}, "data/gaiabig_q.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((p) => {
-					if (p) {
-						gaiaQ = new Uint8Array(p);
-						if (CL.G) CL.G.q = false;
-						attachGaiaQ();
-					}
-				}).catch(() => {});
-			}
-		}).catch(() => {});
-		if (typeof window.__OB_B64__ === "string" && window.__OB_B64__.length) {
-			buildOB(b64ToBytes(window.__OB_B64__));
-			window.__OB_B64__ = null;
-		} else tfetch("file-obstars", {
-			name: "obstars.bin",
-			group: "catalogue"
-		}, "data/obstars.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a) buildOB(new Uint8Array(a));
-		}).catch(() => {});
-		if (typeof window.__VAR_B64__ === "string" && window.__VAR_B64__.length) {
-			buildVars(b64ToBytes(window.__VAR_B64__));
-			window.__VAR_B64__ = null;
-		} else tfetch("file-variables", {
-			name: "variables.bin",
-			group: "catalogue"
-		}, "data/variables.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a) buildVars(new Uint8Array(a));
-		}).catch(() => {});
-	} catch (e) {}
+	const one = async (emb, file, build) => {
+		const b = embedded(emb) || await bin(file);
+		if (b) build(b);
+	};
+	one("__WEB_B64__", "cosmicweb", buildWeb);
+	one("__BELT_B64__", "belt", buildBelt);
+	one("__OB_B64__", "obstars", buildOB);
+	one("__VAR_B64__", "variables", buildVars);
+	const q = embedded("__QSO_B64__");
+	if (q) {
+		buildQso(q);
+		return;
+	}
+	const big = LITE ? null : await bin("quasarsbig", "", true);
+	if (big) buildQso(big, true);
+	else {
+		const b = await bin("quasars");
+		if (b) buildQso(b);
+	}
 }
 function b64ToBytes(b64) {
 	const bin = atob(b64), len = bin.length, u = new Uint8Array(len);
 	for (let i = 0; i < len; i++) u[i] = bin.charCodeAt(i);
 	return u;
 }
-function loadGaia() {
+async function loadGaia() {
 	if (!glOK) return;
-	try {
-		if (typeof window.__GAIA_B64__ === "string" && window.__GAIA_B64__.length) {
-			buildGaia(b64ToBytes(window.__GAIA_B64__));
-			window.__GAIA_B64__ = null;
-			return;
-		}
-		tfetch("file-gaia", {
-			name: "gaia.bin",
-			group: "catalogue"
-		}, "data/gaia.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a) buildGaia(new Uint8Array(a));
-		}).catch(() => {});
-		tfetch("file-gaia_pm", {
-			name: "gaia_pm.bin",
-			group: "catalogue",
-			optional: true
-		}, "data/gaia_pm.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a && (!gaiaPm || gaiaRange === 100)) {
-				gaiaPm = new Uint8Array(a);
-				attachGaiaPm();
-			}
-		}).catch(() => {});
-		tfetch("file-gaia_q", {
-			name: "gaia_q.bin · errors, RUWE, distances",
-			group: "catalogue",
-			optional: true
-		}, "data/gaia_q.bin?b=20261025-1157").then((r) => r.ok ? r.arrayBuffer() : null).then((a) => {
-			if (a && (!gaiaQ || gaiaRange === 100)) {
-				gaiaQ = new Uint8Array(a);
-				attachGaiaQ();
-			}
-		}).catch(() => {});
-	} catch (e) {}
+	const e = embedded("__GAIA_B64__");
+	if (e) {
+		buildGaia(e);
+		return;
+	}
+	const big = LITE ? null : await bin("gaiabig", "", true), b = big || await bin("gaia");
+	if (!b) return;
+	buildGaia(b, !!big);
+	const pm = await bin(big ? "gaiabig_pm" : "gaia_pm", "proper motions", true);
+	if (pm) {
+		gaiaPm = pm;
+		attachGaiaPm();
+	}
+}
+var _needQ = null;
+function needGaiaQ() {
+	if (_needQ || !gaiaRaw) return _needQ || Promise.resolve(null);
+	_needQ = bin(gaiaRange > 100 ? "gaiabig_q" : "gaia_q", "errors, RUWE, distances", true).then((q) => {
+		if (q) {
+			gaiaQ = q;
+			attachGaiaQ();
+		} else setTimeout(() => {
+			_needQ = null;
+		}, 3e4);
+		return q;
+	});
+	return _needQ;
 }
 function glShared(L) {
 	const gl = GL, foc = Math.min(W, H) * .62;
@@ -7846,7 +7710,7 @@ void main(){
 var skyBuf = null;
 var SKY_N = 4;
 function tileTexture(gl, t) {
-	if (t.tex) return t.tex;
+	if (t.tex && t.gen === glGen) return t.tex;
 	const tex = gl.createTexture();
 	gl.bindTexture(gl.TEXTURE_2D, tex);
 	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, t.img);
@@ -7856,6 +7720,7 @@ function tileTexture(gl, t) {
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 	t.tex = tex;
 	t.gl = gl;
+	t.gen = glGen;
 	return tex;
 }
 function drawSurveyTiles() {
@@ -7900,9 +7765,10 @@ function drawSurveyTiles() {
 		}
 		const fib = new Uint16Array(fidx);
 		gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, fib, gl.STREAM_DRAW);
-		if (!fits.tex) {
+		if (!fits.tex || fits.gen !== glGen) {
 			fits.tex = gl.createTexture();
 			fits.gl = gl;
+			fits.gen = glGen;
 			gl.bindTexture(gl.TEXTURE_2D, fits.tex);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, fits.canvas);
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -7958,6 +7824,7 @@ function glRender() {
 	gl.useProgram(progU.p);
 	glShared(progU.loc);
 	gl.uniform1f(progU.loc.u_pmYearsU, tSince(2016));
+	if (S.ruwe && !gaiaQ) needGaiaQ();
 	gl.uniform1f(progU.loc.u_ruweMax, S.ruwe && CL.G && CL.G.q ? 1.4 : 0);
 	const aPm = progU.attr.a_pm;
 	if (aPm >= 0) gl.vertexAttribI4i(aPm, 0, 0, 0, 0);
@@ -8043,11 +7910,15 @@ function glRender() {
 		gl.enable(gl.BLEND);
 	}
 }
-//#endregion
-//#region src/engine/deep.js
+// src/engine/deep.js
 var dsoProj = [];
 var pulsarProj = [];
 var cluProj = [];
+function hideDeep() {
+	dsoProj.length = 0;
+	pulsarProj.length = 0;
+	cluProj.length = 0;
+}
 function drawDSO() {
 	LBL.prio = 62;
 	dsoProj.length = 0;
@@ -8071,7 +7942,7 @@ function drawDSO() {
 		else {
 			ctx.drawImage(blobSprite(c[0], c[1], c[2], .62, .24), p.x - sz * 1.9, p.y - sz * 1.9, sz * 3.8, sz * 3.8);
 			if (o.t === "GW") {
-				V.gwOnScreen = true;
+				wake(70);
 				const ph = performance.now() / 2600 % 1;
 				for (let k = 0; k < 3; k++) {
 					const f = (ph + k / 3) % 1, rr = sz * (.9 + f * 3.6);
@@ -8193,7 +8064,7 @@ var S2EL = {
 	i: 134.567 * Math.PI / 180,
 	O: 228.171 * Math.PI / 180,
 	w: 66.263 * Math.PI / 180,
-	Pd: 16.0455 * 365.25,
+	Pd: 5860.618875,
 	Tp: 2458257.9
 };
 function s2XY(jd) {
@@ -8288,8 +8159,7 @@ function drawEdge() {
 		ctx.fillText("observable universe · CMB ~46 Gly", lp.x + 5, lp.y);
 	}
 }
-//#endregion
-//#region src/engine/galaxies.js
+// src/engine/galaxies.js
 var galProj = [];
 function projectGalaxies() {
 	galProj.length = 0;
@@ -8368,8 +8238,7 @@ function drawGalaxies(list) {
 	}
 }
 var LY_PC = 1 / PC2LY;
-//#endregion
-//#region src/engine/grids.js
+// src/engine/grids.js
 var RINGS = [
 	{
 		pc: 1 * AU_PC,
@@ -8483,7 +8352,7 @@ function drawGalGrid() {
 	]) {
 		pathBegin();
 		for (let k = 0; k <= 96; k++) {
-			const d = dir(k / 96 * 6.2832, b * D2R$5);
+			const d = dir(k / 96 * 6.2832, b * D2R$6);
 			pathPt(project(d[0] * R, d[1] * R, d[2] * R));
 		}
 		pathStroke(b === 0 ? "rgba(235,200,150,.32)" : "rgba(215,180,135,.14)", b === 0 ? 1.2 : 1, [1, 4]);
@@ -8491,7 +8360,7 @@ function drawGalGrid() {
 	for (let i = 0; i < 12; i++) {
 		pathBegin();
 		for (let k = 0; k <= 48; k++) {
-			const d = dir(i / 12 * 6.2832, (-90 + k / 48 * 180) * D2R$5);
+			const d = dir(i / 12 * 6.2832, (-90 + k / 48 * 180) * D2R$6);
 			pathPt(project(d[0] * R, d[1] * R, d[2] * R));
 		}
 		pathStroke("rgba(215,180,135,.12)", 1, [1, 4]);
@@ -8504,7 +8373,7 @@ function drawGalGrid() {
 		180,
 		270
 	]) {
-		const d = dir(l * D2R$5, .03), p = project(d[0] * R, d[1] * R, d[2] * R);
+		const d = dir(l * D2R$6, .03), p = project(d[0] * R, d[1] * R, d[2] * R);
 		if (p.depth > V.NEAR && !offscr(p)) ctx.fillText("l=" + l + "°", p.x + 3, p.y - 4);
 	}
 	const np = dir(0, Math.PI / 2), pp = project(np[0] * R, np[1] * R, np[2] * R);
@@ -8619,11 +8488,8 @@ function drawVeilSphere() {
 	}
 	ctx.restore();
 }
-//#endregion
-//#region src/engine/measure.js
-var measureMode = false;
-var measA = null;
-var measB = null;
+// src/engine/measure.js
+var measureMode = false, measA = null, measB = null;
 var MEAS = { log: [] };
 function measWorld(P) {
 	const r = Math.hypot(P[0], P[1], P[2]);
@@ -8742,10 +8608,13 @@ function angular(A, B) {
 var vantageText = () => Math.hypot(ctr.x, ctr.y, ctr.z) < 1e-9 ? "Sun" : `view centre (${ctr.x.toPrecision(4)}, ${ctr.y.toPrecision(4)}, ${ctr.z.toPrecision(4)} world)`;
 function angularText(A, B) {
 	const { sep, pa } = angular(A, B);
-	return `sep ${sep >= 1 ? `${Math.floor(sep)}°${String(Math.round((sep - Math.floor(sep)) * 60)).padStart(2, "0")}′` : sep * 60 >= 1 ? `${Math.floor(sep * 60)}′${String(Math.round((sep * 60 - Math.floor(sep * 60)) * 60)).padStart(2, "0")}″` : `${(sep * 3600).toFixed(1)}″`} · PA ${pa.toFixed(1)}°`;
+	const two = (v, big, small) => {
+		const n = Math.round(v * 60);
+		return `${Math.floor(n / 60)}${big}${String(n % 60).padStart(2, "0")}${small}`;
+	};
+	return `sep ${Math.round(sep * 3600) >= 3600 ? two(sep, "°", "′") : sep * 60 >= 1 ? two(sep * 60, "′", "″") : `${(sep * 3600).toFixed(1)}″`} · PA ${pa.toFixed(1)}°`;
 }
-//#endregion
-//#region src/engine/errors.js
+// src/engine/errors.js
 var ERRSTAT = {
 	bars: 0,
 	ellipses: 0
@@ -8829,14 +8698,13 @@ function drawErrors() {
 		if (sel && sel.gpick === "gaia" && sel.epm !== void 0 && sel._sx !== void 0) one(sel, tSince(2016), sel.epm, sel.epm);
 	}
 }
-//#endregion
-//#region src/engine/fielddiag.js
+// src/engine/fielddiag.js
 var FD = {
 	rows: [],
 	box: null,
 	members: []
 };
-var D2R$2 = Math.PI / 180;
+var D2R$3 = Math.PI / 180;
 function scanField() {
 	FD.rows = [];
 	FD.members = [];
@@ -8861,12 +8729,12 @@ function scanField() {
 	}
 	const dv = new DataView(gaiaRaw.buffer, gaiaRaw.byteOffset, gaiaRaw.byteLength), pv = new DataView(gaiaPm.buffer, gaiaPm.byteOffset, gaiaPm.byteLength);
 	const qv = gaiaQ && (gaiaQ.length / 12 | 0) === (gaiaRaw.length / 8 | 0) ? new DataView(gaiaQ.buffer, gaiaQ.byteOffset, gaiaQ.byteLength) : null;
-	const n = gaiaRaw.length / 8 | 0, half = fov * Math.hypot(W, H) / Math.max(W, H) * .5, cosLim = Math.cos(Math.min(89, half) * D2R$2), fx = camFwd[0], fy = camFwd[1], fz = camFwd[2], R = scale(1e4);
+	const n = gaiaRaw.length / 8 | 0, half = fov * Math.hypot(W, H) / Math.max(W, H) * .5, cosLim = Math.cos(Math.min(89, half) * D2R$3), fx = camFwd[0], fy = camFwd[1], fz = camFwd[2], R = scale(1e4);
 	const rows = [];
 	for (let i = 0; i < n; i++) {
-		const b = i * 8, dr = (dv.getUint16(b + 2, true) * (180 / 65535) - 90) * D2R$2, dz = Math.sin(dr);
+		const b = i * 8, dr = (dv.getUint16(b + 2, true) * (180 / 65535) - 90) * D2R$3, dz = Math.sin(dr);
 		if (dz * fz + Math.sqrt(1 - dz * dz) < cosLim) continue;
-		const rr = dv.getUint16(b, true) * (360 / 65535) * D2R$2, cd = Math.cos(dr), dx = cd * Math.cos(rr), dy = cd * Math.sin(rr);
+		const rr = dv.getUint16(b, true) * (360 / 65535) * D2R$3, cd = Math.cos(dr), dx = cd * Math.cos(rr), dy = cd * Math.sin(rr);
 		if (dx * fx + dy * fy + dz * fz < cosLim) continue;
 		projectInto(dx * R, dy * R, dz * R, _pj);
 		if (_pj.depth <= 0 || _pj.x < 0 || _pj.x > W || _pj.y < 0 || _pj.y > H) continue;
@@ -8889,6 +8757,9 @@ function scanField() {
 		if (rows.length >= 2e5) break;
 	}
 	FD.rows = rows;
+	if (!qv) needGaiaQ().then((q) => {
+		if (q && FD.rows === rows) for (const r of rows) r.ruwe = q[r.i * 12 + 4] / 20;
+	});
 	const step = Math.max(1, Math.floor(rows.length / 6e3));
 	fielddiag.set({
 		n: rows.length,
@@ -8936,7 +8807,7 @@ function selectBox(box) {
 function membersAsSet(name) {
 	if (!FD.members.length) return 0;
 	return importUser(["name,ra,dec,parallax,mag,pmra,pmdec,ruwe,bp_rp"].concat(FD.members.map((r, k) => {
-		const ra = (Math.atan2(r.dy, r.dx) / D2R$2 + 360) % 360, dec = Math.asin(r.dz) / D2R$2;
+		const ra = (Math.atan2(r.dy, r.dx) / D2R$3 + 360) % 360, dec = Math.asin(r.dz) / D2R$3;
 		return `member ${k + 1},${ra.toFixed(5)},${dec.toFixed(5)},${(1e3 / r.d).toFixed(3)},${r.g.toFixed(2)},${r.pr},${r.pd},${r.ruwe !== void 0 ? r.ruwe.toFixed(2) : ""},${r.bprp.toFixed(2)}`;
 	})).join("\n"), name || `VPD members · ${FD.members.length}`, {
 		src: "vpd",
@@ -8961,8 +8832,140 @@ Object.assign(api, {
 	selectBox,
 	membersAsSet
 });
-//#endregion
-//#region src/engine/solar-live.js
+// src/engine/stations.js
+var GM = 398600.4418, RE = 6371;
+var jdOfDate = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5 + 2440587.5;
+var nodeOf = (n) => {
+	let h = 0;
+	for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360;
+	return h * Math.PI / 180;
+};
+var STATIONS = (CAT.stations || []).map((s) => ({
+	...s,
+	station: true,
+	kind: "Space station",
+	jd0: jdOfDate(s.from),
+	jd1: s.to ? jdOfDate(s.to) + 1 : 1e400,
+	node: nodeOf(s.n),
+	_live: null,
+	_alt: s.alt
+}));
+function periodMin(st) {
+	const R = RE + (st._alt || st.alt);
+	return 2 * Math.PI * Math.sqrt(R * R * R / GM) / 60;
+}
+function inOrbitAt(st, jd) {
+	return jd >= st.jd0 && jd <= st.jd1;
+}
+var OBL = 23.43928 * Math.PI / 180, cO = Math.cos(OBL), sO = Math.sin(OBL);
+function schematic(st, jd) {
+	const R = RE + st.alt, u = Math.sqrt(GM / (R * R * R)) * (jd - st.jd0) * 86400, i = st.inc * Math.PI / 180, O = st.node;
+	const cu = Math.cos(u), su = Math.sin(u), ci = Math.cos(i), si = Math.sin(i), cN = Math.cos(O), sN = Math.sin(O);
+	const x = R * (cN * cu - sN * su * ci), y = R * (sN * cu + cN * su * ci), z = R * su * si;
+	return [
+		x,
+		y * cO + z * sO,
+		z * cO - y * sO
+	];
+}
+function liveRec(st) {
+	if (!st.norad) return null;
+	if (st._sats !== LIVE.sats) {
+		st._sats = LIVE.sats;
+		st._rec = LIVE.sats.find((x) => x.rec && +x.rec.satnum === st.norad) || null;
+	}
+	return st._rec;
+}
+function stationEcl(st, jd) {
+	if (!inOrbitAt(st, jd)) return null;
+	const s = liveRec(st);
+	if (s) {
+		const e = satEcl(s, jd);
+		if (e) {
+			st._live = s;
+			return e;
+		}
+	}
+	st._live = null;
+	return schematic(st, jd);
+}
+var orbitWake = (px) => Math.max(33, Math.min(1e3, 3185.5 / 7.6 * 1e3 / px));
+function drawStations(A) {
+	if (!STATIONS.length) return;
+	const earth = PLANETS.find((p) => p.n === "Earth");
+	if (!earth || !earth._e || !earth._p) return;
+	const ep = earth._p, px = bodyPx(earth.rk, ep.depth);
+	if (px < 10) return;
+	const jd = solarJD(), K = 1496e5;
+	const LOG_LO = Math.log10(6600), LOG_HI = Math.log10(5e4);
+	const place = (e) => {
+		const l = Math.hypot(e[0], e[1], e[2]);
+		if (S.realScale) {
+			const w = eclToWorld(earth._e[0] + e[0] / K, earth._e[1] + e[1] / K, earth._e[2] + e[2] / K);
+			const p = project(w[0], w[1], w[2]);
+			return p.depth > V.NEAR ? [p.x, p.y] : null;
+		}
+		const d2 = camDir2(eclDir(e[0] / l, e[1] / l, e[2] / l));
+		const t = Math.min(1.25, Math.max(0, (Math.log10(l) - LOG_LO) / (LOG_HI - LOG_LO))), sep = px + 5 + t * (px * 2 + 36);
+		return [ep.x + d2[0] * sep, ep.y + d2[1] * sep];
+	};
+	const g = Math.max(1, Math.min(2.6, px / 60));
+	let any = false;
+	for (const st of STATIONS) {
+		const was = st._live, e = stationEcl(st, jd);
+		if (!e) continue;
+		if (!!was !== !!st._live && st === S.pinned) V.lastInfo = void 0;
+		st._alt = Math.hypot(e[0], e[1], e[2]) - RE;
+		const xy = place(e);
+		if (!xy) continue;
+		const [x, y] = xy;
+		const P = periodMin(st) / 1440, N = 48, pts = [];
+		for (let k = 0; k <= N; k++) {
+			const q = st._live ? satEcl(st._live, jd + k / N * P) : schematic(st, jd + k / N * P);
+			const z = q && place(q);
+			if (!z) {
+				pts.length = 0;
+				break;
+			}
+			pts.push(z);
+		}
+		if (pts.length) {
+			ctx.beginPath();
+			pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+			ctx.strokeStyle = `rgba(255,222,150,${A * (st._live ? .3 : .2)})`;
+			ctx.lineWidth = .8;
+			ctx.setLineDash(st._live ? [] : [3, 4]);
+			ctx.stroke();
+			ctx.setLineDash([]);
+		}
+		const sel = st === S.hover || st === S.pinned;
+		ctx.fillStyle = `rgba(255,226,160,${A * .95})`;
+		ctx.fillRect(x - 6 * g, y - 1.1 * g, 12 * g, 2.2 * g);
+		ctx.fillStyle = `rgba(255,255,255,${A})`;
+		ctx.beginPath();
+		ctx.arc(x, y, 2.1 * g, 0, 6.2832);
+		ctx.fill();
+		if (sel) {
+			ctx.beginPath();
+			ctx.arc(x, y, 7 * g + 2, 0, 6.2832);
+			ctx.strokeStyle = "rgba(79,214,200,.9)";
+			ctx.lineWidth = 1.1;
+			ctx.stroke();
+		}
+		ctx.font = `${sel ? "10px" : "9px"} ui-monospace,monospace`;
+		ctx.fillStyle = `rgba(255,232,180,${A * .95})`;
+		ctx.fillText(st.n + (st._live ? ` · ${st._alt.toFixed(0)} km` : ""), x + 7 * g + 3, y - 3);
+		solarProj.push({
+			o: st,
+			x,
+			y,
+			px: Math.max(6, 4 * g)
+		});
+		any = true;
+	}
+	if (any) wake(orbitWake(px));
+}
+// src/engine/solar-live.js
 function cmeSolarMs() {
 	return (solarJD() - 2440587.5) * 864e5;
 }
@@ -8979,7 +8982,7 @@ function drawCME(A) {
 		const rAU = .1 + c.v * dt / 1496e5;
 		if (rAU > 2.6) continue;
 		const fade = Math.max(0, Math.min(1, (2.6 - rAU) / .7));
-		const la = c.lat * D2R$5, lo = c.lon * D2R$5, cb = Math.cos(la);
+		const la = c.lat * D2R$6, lo = c.lon * D2R$6, cb = Math.cos(la);
 		const hx = cb * Math.cos(lo), hy = cb * Math.sin(lo), hz = Math.sin(la);
 		const d = [
 			hx * cE - hy * sE,
@@ -9015,7 +9018,7 @@ function drawCME(A) {
 			200,
 			110
 		];
-		const H = Math.min(1.2, c.half * D2R$5), cH = Math.cos(H), sH = Math.sin(H);
+		const H = Math.min(1.2, c.half * D2R$6), cH = Math.cos(H), sH = Math.sin(H);
 		if (rAU < .11) continue;
 		const sunp = project(0, 0, 0);
 		const fw = eclToWorld(rAU * d[0], rAU * d[1], rAU * d[2]), fp = project(fw[0], fw[1], fw[2]);
@@ -9181,7 +9184,7 @@ function dirScreen(u) {
 	];
 }
 function stonyhurstEcl(latDeg, lonDeg, lamE) {
-	const la = latDeg * D2R$5, lo = lonDeg * D2R$5, cb = Math.cos(la);
+	const la = latDeg * D2R$6, lo = lonDeg * D2R$6, cb = Math.cos(la);
 	const hx = cb * Math.cos(lo), hy = cb * Math.sin(lo), hz = Math.sin(la);
 	const cE = Math.cos(lamE), sE = Math.sin(lamE);
 	return [
@@ -9248,7 +9251,7 @@ function drawSats(A) {
 	const ep = earth._p, px = bodyPx(earth.rk, ep.depth);
 	if (px < 10) return;
 	const jd = solarJD();
-	let drawn = 0, nSl = 0, nDeb = 0;
+	let drawn = 0, nSl = 0, nDeb = 0, waiting = false;
 	const LOG_LO = Math.log10(6600), LOG_HI = Math.log10(5e4);
 	const N = LIVE.sats.length, BUD = Math.min(N, 1500);
 	const cNamed = `rgba(150,235,255,${A})`, cDef = `rgba(140,215,250,${A * .7})`, cSl = `rgba(168,196,232,${A * .5})`, cOw = `rgba(196,176,232,${A * .55})`, cDeb = `rgba(160,158,168,${A * .38})`;
@@ -9259,7 +9262,10 @@ function drawSats(A) {
 			e = satEcl(s, jd);
 			s._e3 = e || null;
 		} else e = s._e3;
-		if (!e) continue;
+		if (!e) {
+			if (s._e3 === void 0) waiting = true;
+			continue;
+		}
 		const l = Math.hypot(e[0], e[1], e[2]);
 		if (!isFinite(l) || l < 6400) continue;
 		let x, y;
@@ -9271,11 +9277,7 @@ function drawSats(A) {
 			x = p.x;
 			y = p.y;
 		} else {
-			const d2 = camDir2([
-				e[0] / l,
-				e[2] / l,
-				e[1] / l
-			]);
+			const d2 = camDir2(eclDir(e[0] / l, e[1] / l, e[2] / l));
 			const t = Math.min(1.25, Math.max(0, (Math.log10(l) - LOG_LO) / (LOG_HI - LOG_LO)));
 			const sep = px + 5 + t * (px * 2 + 36);
 			x = ep.x + d2[0] * sep;
@@ -9324,7 +9326,7 @@ function drawSats(A) {
 			ctx.fillStyle = `rgba(140,215,250,${A * .55})`;
 			ctx.fillText(drawn.toLocaleString("en-US") + " satellites · live" + (nSl ? " · " + nSl.toLocaleString("en-US") + " Starlink" : "") + (nDeb ? " · " + nDeb.toLocaleString("en-US") + " debris" : ""), ep.x + px + 4, ep.y + 16);
 		}
-		V.dirty = true;
+		wake(waiting ? 30 : orbitWake(px));
 	}
 }
 function drawFireballs(A) {
@@ -9388,8 +9390,7 @@ api.liveNeoFocus = (id) => {
 	}
 	V.dirty = true;
 };
-//#endregion
-//#region src/engine/sky.js
+// src/engine/sky.js
 function skyAlpha() {
 	if (S.skyMode && camDist > 1e-4) return 0;
 	const d = camDist > 1e-9 ? invScale(camDist) : 0;
@@ -9443,12 +9444,10 @@ function drawShowers() {
 		ctx.fillText(`${s.n} · ZHR ${s.zhr}`, p.x + 9, p.y + 3);
 	}
 }
-//#endregion
-//#region src/engine/system.js
+// src/engine/system.js
 var sysProj = [];
 var _transitKey = "";
-var R_EARTH_AU = 42635e-9;
-var R_SUN_AU = .0046505;
+var R_EARTH_AU = 42635e-9, R_SUN_AU = .0046505;
 function publishTransits(s, jd) {
 	const key = s.h + "|" + jd.toFixed(2);
 	if (key === _transitKey) return;
@@ -9646,10 +9645,8 @@ function drawSystem(alpha) {
 	ctx.fillText(pls.length + " planet" + (pls.length !== 1 ? "s" : "") + " · " + fmt(s.d * PC2LY) + " ly", sp.x + 16, sp.y + 7);
 	ctx.globalAlpha = 1;
 }
-//#endregion
-//#region src/engine/transfer.js
-var MU_S = .00029591220828559093;
-var AUD2KMS = 1731.456;
+// src/engine/transfer.js
+var MU_S = .00029591220828559093, AUD2KMS = 1731.456;
 function stC(z) {
 	if (z > 1e-6) return (1 - Math.cos(Math.sqrt(z))) / z;
 	if (z < -1e-6) return (Math.cosh(Math.sqrt(-z)) - 1) / -z;
@@ -9960,18 +9957,14 @@ function drawRoute() {
 		} else R._sx = void 0;
 	} else R._sx = void 0;
 }
-//#endregion
-//#region src/engine/render.js
-var visSys = 0;
-var visPl = 0;
-var nearD = Infinity;
-var farD = 0;
+// src/engine/render.js
+var visSys = 0, visPl = 0, nearD = 1e400, farD = 0;
 var order = [];
 function render() {
 	V.cx = W / 2;
 	V.cy = H / 2;
 	V.foc = Math.min(W, H) * .62;
-	V.gwOnScreen = false;
+	V.nextMs = 1e400;
 	ctx.clearRect(0, 0, W, H);
 	lblReset();
 	if (surfUpdate()) {
@@ -9999,23 +9992,14 @@ function render() {
 	order.length = 0;
 	visSys = 0;
 	visPl = 0;
-	nearD = Infinity;
+	nearD = 1e400;
 	farD = 0;
-	const tMove = tNow();
+	placeStars();
 	for (let i = 0; i < STARS.length; i++) {
 		const s = STARS[i];
 		if (s.fy > S.year && s.fy !== 0) continue;
 		if (S.facHidden.has(s.fac)) continue;
-		let ddx = s._dx, ddy = s._dy, ddz = s._dz, dNow = s._r;
-		if (tMove) {
-			const q = hostPos(s, tMove);
-			dNow = Math.hypot(q[0], q[1], q[2]) || 1e-9;
-			ddx = q[0] / dNow;
-			ddy = q[1] / dNow;
-			ddz = q[2] / dNow;
-		}
-		const dr = compress(dNow);
-		const p = projectInto(ddx * dr, ddy * dr, ddz * dr, _pj);
+		const p = projectInto(s._wx, s._wy, s._wz, _pj);
 		if (p.depth <= V.NEAR) continue;
 		if (p.x < -90 || p.x > W + 90 || p.y < -90 || p.y > H + 90) continue;
 		s._sx = p.x;
@@ -10049,8 +10033,9 @@ function render() {
 	const sp = project(0, 0, 0);
 	const gpuH = glStars() && glBufH;
 	for (const s of order) {
-		const size = Math.max(.7, V.foc * .0075 / s._depth * radiusScale(s._sr));
-		const fade = Math.max(.12, Math.min(1, 1.9 - s._depth * .55));
+		const dz = lodDepth(s._depth);
+		const size = Math.min(20, Math.max(.7, V.foc * .0075 / dz * radiusScale(s._sr)));
+		const fade = S.skyMode ? .9 : Math.max(.12, Math.min(1, 1.9 - dz * .55));
 		const isNew = s.fy === S.year && s.fy !== 0;
 		const isSel = s === S.hover || s === S.pinned || s === S.focusStar;
 		let col = S.facColor ? (FAC[s.fac] || FAC.other).c : s._col, a = fade;
@@ -10123,6 +10108,9 @@ function render() {
 		drawMW();
 		drawS2();
 		if (S.edge) drawEdge();
+	} else {
+		hideDeep();
+		hideMW();
 	}
 	if (lensPar && lensPar.e > 12) {
 		ctx.beginPath();
@@ -10172,8 +10160,7 @@ var lastSun = {
 	y: 0,
 	depth: 0
 };
-//#endregion
-//#region src/engine/labels.js
+// src/engine/labels.js
 var _rawFillText = ctx.fillText.bind(ctx);
 var LBL = {
 	q: [],
@@ -10192,8 +10179,7 @@ var HALO_DX = [
 	1,
 	-1,
 	-1
-];
-var HALO_DY = [
+], HALO_DY = [
 	0,
 	0,
 	1,
@@ -10318,8 +10304,7 @@ function lblFlush() {
 	ctx.textBaseline = pb;
 	ctx.globalAlpha = pg;
 }
-//#endregion
-//#region src/engine/kinematics.js
+// src/engine/kinematics.js
 var KIN = {
 	star: null,
 	res: null,
@@ -10451,147 +10436,7 @@ Object.assign(api, {
 	kinematics: kinematicsOf,
 	clearKinematics
 });
-//#endregion
-//#region src/engine/stations.js
-var GM = 398600.4418;
-var RE = 6371;
-var jdOfDate = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5 + 2440587.5;
-var nodeOf = (n) => {
-	let h = 0;
-	for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360;
-	return h * Math.PI / 180;
-};
-var STATIONS = (CAT.stations || []).map((s) => ({
-	...s,
-	station: true,
-	kind: "Space station",
-	jd0: jdOfDate(s.from),
-	jd1: s.to ? jdOfDate(s.to) + 1 : Infinity,
-	node: nodeOf(s.n),
-	_live: null,
-	_alt: s.alt
-}));
-function periodMin(st) {
-	const R = RE + (st._alt || st.alt);
-	return 2 * Math.PI * Math.sqrt(R * R * R / GM) / 60;
-}
-function inOrbitAt(st, jd) {
-	return jd >= st.jd0 && jd <= st.jd1;
-}
-var OBL = 23.43928 * Math.PI / 180;
-var cO = Math.cos(OBL);
-var sO = Math.sin(OBL);
-function schematic(st, jd) {
-	const R = RE + st.alt, u = Math.sqrt(GM / (R * R * R)) * (jd - st.jd0) * 86400, i = st.inc * Math.PI / 180, O = st.node;
-	const cu = Math.cos(u), su = Math.sin(u), ci = Math.cos(i), si = Math.sin(i), cN = Math.cos(O), sN = Math.sin(O);
-	const x = R * (cN * cu - sN * su * ci), y = R * (sN * cu + cN * su * ci), z = R * su * si;
-	return [
-		x,
-		y * cO + z * sO,
-		z * cO - y * sO
-	];
-}
-function liveRec(st) {
-	if (!st.norad) return null;
-	if (st._sats !== LIVE.sats) {
-		st._sats = LIVE.sats;
-		st._rec = LIVE.sats.find((x) => x.rec && +x.rec.satnum === st.norad) || null;
-	}
-	return st._rec;
-}
-function stationEcl(st, jd) {
-	if (!inOrbitAt(st, jd)) return null;
-	const s = liveRec(st);
-	if (s) {
-		const e = satEcl(s, jd);
-		if (e) {
-			st._live = s;
-			return e;
-		}
-	}
-	st._live = null;
-	return schematic(st, jd);
-}
-function drawStations(A) {
-	if (!STATIONS.length) return;
-	const earth = PLANETS.find((p) => p.n === "Earth");
-	if (!earth || !earth._e || !earth._p) return;
-	const ep = earth._p, px = bodyPx(earth.rk, ep.depth);
-	if (px < 10) return;
-	const jd = solarJD(), K = 1496e5;
-	const LOG_LO = Math.log10(6600), LOG_HI = Math.log10(5e4);
-	const place = (e) => {
-		const l = Math.hypot(e[0], e[1], e[2]);
-		if (S.realScale) {
-			const w = eclToWorld(earth._e[0] + e[0] / K, earth._e[1] + e[1] / K, earth._e[2] + e[2] / K);
-			const p = project(w[0], w[1], w[2]);
-			return p.depth > V.NEAR ? [p.x, p.y] : null;
-		}
-		const d2 = camDir2([
-			e[0] / l,
-			e[2] / l,
-			e[1] / l
-		]);
-		const t = Math.min(1.25, Math.max(0, (Math.log10(l) - LOG_LO) / (LOG_HI - LOG_LO))), sep = px + 5 + t * (px * 2 + 36);
-		return [ep.x + d2[0] * sep, ep.y + d2[1] * sep];
-	};
-	const g = Math.max(1, Math.min(2.6, px / 60));
-	let any = false;
-	for (const st of STATIONS) {
-		const e = stationEcl(st, jd);
-		if (!e) continue;
-		st._alt = Math.hypot(e[0], e[1], e[2]) - RE;
-		const xy = place(e);
-		if (!xy) continue;
-		const [x, y] = xy;
-		const P = periodMin(st) / 1440, N = 48, pts = [];
-		for (let k = 0; k <= N; k++) {
-			const q = st._live ? satEcl(st._live, jd + k / N * P) : schematic(st, jd + k / N * P);
-			const z = q && place(q);
-			if (!z) {
-				pts.length = 0;
-				break;
-			}
-			pts.push(z);
-		}
-		if (pts.length) {
-			ctx.beginPath();
-			pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
-			ctx.strokeStyle = `rgba(255,222,150,${A * (st._live ? .3 : .2)})`;
-			ctx.lineWidth = .8;
-			ctx.setLineDash(st._live ? [] : [3, 4]);
-			ctx.stroke();
-			ctx.setLineDash([]);
-		}
-		const sel = st === S.hover || st === S.pinned;
-		ctx.fillStyle = `rgba(255,226,160,${A * .95})`;
-		ctx.fillRect(x - 6 * g, y - 1.1 * g, 12 * g, 2.2 * g);
-		ctx.fillStyle = `rgba(255,255,255,${A})`;
-		ctx.beginPath();
-		ctx.arc(x, y, 2.1 * g, 0, 6.2832);
-		ctx.fill();
-		if (sel) {
-			ctx.beginPath();
-			ctx.arc(x, y, 7 * g + 2, 0, 6.2832);
-			ctx.strokeStyle = "rgba(79,214,200,.9)";
-			ctx.lineWidth = 1.1;
-			ctx.stroke();
-		}
-		ctx.font = `${sel ? "10px" : "9px"} ui-monospace,monospace`;
-		ctx.fillStyle = `rgba(255,232,180,${A * .95})`;
-		ctx.fillText(st.n + (st._live ? ` · ${st._alt.toFixed(0)} km` : ""), x + 7 * g + 3, y - 3);
-		solarProj.push({
-			o: st,
-			x,
-			y,
-			px: Math.max(6, 4 * g)
-		});
-		any = true;
-	}
-	if (any) V.dirty = true;
-}
-//#endregion
-//#region src/engine/entity.js
+// src/engine/entity.js
 var jdOfDay = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5 + 2440587.5;
 var GTYPE = {
 	Sp: "Spiral galaxy",
@@ -10815,17 +10660,6 @@ function radec(dx, dy, dz) {
 	if (ra < 0) ra += 360;
 	const dec = Math.asin(Math.max(-1, Math.min(1, dz))) * 57.29578;
 	return [ra, dec];
-}
-function hmsOf(ra, secDigits = 1) {
-	ra = (ra % 360 + 360) % 360;
-	const h = ra / 15, hh = Math.floor(h), m = (h - hh) * 60, mm = Math.floor(m);
-	let ss = ((m - mm) * 60).toFixed(secDigits);
-	if (+ss >= 60) ss = 0 .toFixed(secDigits);
-	return `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}m${ss.padStart(secDigits ? 3 + secDigits : 2, "0")}s`;
-}
-function dmsOf(dec, secDigits = 0) {
-	const sg = dec < 0 ? "−" : "+", a = Math.abs(dec), dd = Math.floor(a), m = (a - dd) * 60, mm = Math.floor(m), s = (m - mm) * 60;
-	return `${sg}${String(dd).padStart(2, "0")}°${String(mm).padStart(2, "0")}′${s.toFixed(secDigits).padStart(secDigits ? 3 + secDigits : 2, "0")}″`;
 }
 var GAL_M = [
 	[
@@ -11263,9 +11097,25 @@ var PROV = {
 };
 function provOf(o, k) {
 	const f = PROV[k];
-	return `${f ? f(o) : "catalogue"} · catalogue build ${META$1.built || "?"} · app 20261025-1157`;
+	return `${f ? f(o) : "catalogue"} · catalogue build ${META$1.built || "?"} · app 20261228-2121`;
 }
+var NO_PLACE = /* @__PURE__ */ new Set([
+	"station",
+	"satellite",
+	"fireball",
+	"spot",
+	"cme",
+	"lagrange",
+	"route",
+	"transfer"
+]);
 function dirForObserver(o, k) {
+	if (NO_PLACE.has(k) || o.n === "Earth" && k === "planet") return null;
+	if (k === "moon") {
+		const a = ephemApparent(o.parent === "Earth" ? "Moon" : o.parent, jdNow());
+		if (a) return icrsOfDate(a.dir, jdNow());
+		if (o.parent === "Earth") return null;
+	}
 	if (k === "sun" || k === "planet" || k === "dwarf" || k === "moon" || k === "tno" || k === "probe" || k === "comet" || k === "asteroid" || k === "iso" || k === "neo") {
 		if (k === "planet" || k === "dwarf") {
 			const a = ephemApparent(o.n, jdNow());
@@ -11299,8 +11149,7 @@ function dirForObserver(o, k) {
 		p[2] / l
 	];
 }
-//#endregion
-//#region src/engine/crossmatch.js
+// src/engine/crossmatch.js
 var XM = "https://cdsxmatch.u-strasbg.fr/xmatch/api/v1/sync";
 var META = {
 	name: "CDS X-Match · cross-identification",
@@ -11319,9 +11168,7 @@ var REMOTE = {
 		epoch: 2e3
 	}
 };
-var D2R$1 = Math.PI / 180;
-var MAS = 4.84813681e-9;
-var COARSE = 40;
+var D2R$2 = Math.PI / 180, MAS = 4.84813681e-9, COARSE = 40;
 function dirAt(o, epoch) {
 	let dx = o.dx, dy = o.dy, dz = o.dz;
 	const t = epoch - (o.ep || 2e3);
@@ -11352,8 +11199,8 @@ function gridOf(n, raOf, decOf) {
 	};
 	const cnt = /* @__PURE__ */ new Int32Array(64801);
 	for (let i = 0; i < n; i++) cnt[cellOf(i) + 1]++;
-	for (let c = 0; c < 180 * 360; c++) cnt[c + 1] += cnt[c];
-	const idx = new Int32Array(n), fill = cnt.slice(0, 180 * 360);
+	for (let c = 0; c < 64800; c++) cnt[c + 1] += cnt[c];
+	const idx = new Int32Array(n), fill = cnt.slice(0, 64800);
 	for (let i = 0; i < n; i++) {
 		const c = cellOf(i);
 		idx[fill[c]++] = i;
@@ -11373,14 +11220,10 @@ function gridOf(n, raOf, decOf) {
 		}
 	};
 }
-var _hygGrid = null;
-var _gaiaGrid = null;
-var _gaiaN = 0;
-var _gRa = null;
-var _gDec = null;
+var _hygGrid = null, _gaiaGrid = null, _gaiaN = 0, _gRa = null, _gDec = null;
 function hygGrid() {
 	if (_hygGrid) return _hygGrid;
-	return _hygGrid = gridOf(HYG.length, (i) => Math.atan2(HYG[i].dy, HYG[i].dx) / D2R$1, (i) => Math.asin(HYG[i].dz) / D2R$1);
+	return _hygGrid = gridOf(HYG.length, (i) => Math.atan2(HYG[i].dy, HYG[i].dx) / D2R$2, (i) => Math.asin(HYG[i].dz) / D2R$2);
 }
 function gaiaGrid() {
 	if (!gaiaRaw) return null;
@@ -11398,7 +11241,7 @@ function gaiaGrid() {
 }
 function gaiaStar(i, epoch) {
 	const dv = new DataView(gaiaRaw.buffer, gaiaRaw.byteOffset, gaiaRaw.byteLength), b = i * 8;
-	const rr = _gRa[i] * D2R$1, dr = _gDec[i] * D2R$1, cd = Math.cos(dr);
+	const rr = _gRa[i] * D2R$2, dr = _gDec[i] * D2R$2, cd = Math.cos(dr);
 	let dx = cd * Math.cos(rr), dy = cd * Math.sin(rr), dz = Math.sin(dr);
 	let pr = 0, pd = 0;
 	if (gaiaPm && (gaiaPm.length / 4 | 0) === _gaiaN) {
@@ -11436,7 +11279,7 @@ function matchLocal(k, radius) {
 	let known = 0;
 	for (const o of st.rows) {
 		let best = null;
-		const dH = dirAt(o, 2e3), raH = Math.atan2(dH[1], dH[0]) / D2R$1, deH = Math.asin(dH[2]) / D2R$1;
+		const dH = dirAt(o, 2e3), raH = Math.atan2(dH[1], dH[0]) / D2R$2, deH = Math.asin(dH[2]) / D2R$2;
 		hg.each(raH, deH, (i) => {
 			const s = HYG[i], q = hygPos(s, (o.ep || 2e3) - 2e3 + 0), L = Math.hypot(q[0], q[1], q[2]) || 1;
 			const sep = sepArcsec(o.pr || o.pd ? dH : [
@@ -11464,7 +11307,7 @@ function matchLocal(k, radius) {
 			};
 		});
 		if (gg && !best) {
-			const dG = dirAt(o, 2016), raG = Math.atan2(dG[1], dG[0]) / D2R$1, deG = Math.asin(dG[2]) / D2R$1, rc = Math.max(radius, COARSE);
+			const dG = dirAt(o, 2016), raG = Math.atan2(dG[1], dG[0]) / D2R$2, deG = Math.asin(dG[2]) / D2R$2, rc = Math.max(radius, COARSE);
 			gg.each(raG, deG, (i) => {
 				const g = gaiaStar(i, o.pr || o.pd ? 2016 : o.ep || 2e3);
 				const sep = sepArcsec(o.pr || o.pd ? dG : [
@@ -11519,7 +11362,7 @@ async function matchRemote(k, which, radius) {
 			const part = rows.slice(c, c + 5e3);
 			const csv = ["id,ra,dec"].concat(part.map((o) => {
 				const d = dirAt(o, R.epoch);
-				return `${o.i},${(Math.atan2(d[1], d[0]) / D2R$1 + 360) % 360},${Math.asin(d[2]) / D2R$1}`;
+				return `${o.i},${(Math.atan2(d[1], d[0]) / D2R$2 + 360) % 360},${Math.asin(d[2]) / D2R$2}`;
 			})).join("\n");
 			const fd = new FormData();
 			fd.append("request", "xmatch");
@@ -11664,8 +11507,7 @@ async function crossmatch(k, opts = {}) {
 	if (!USER.sets[k].xm) matchLocal(k, radius);
 	return matchRemote(k, opts.remote, radius);
 }
-//#endregion
-//#region src/lib/export.js
+// src/lib/export.js
 var esc$1 = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 var cell = (v) => v === void 0 || v === null || typeof v === "number" && !isFinite(v) ? "" : String(v);
 var quote = (s) => /[",\r\n]/.test(s) ? "\"" + s.replace(/"/g, "\"\"") + "\"" : s;
@@ -11706,9 +11548,8 @@ function download(name, text, mime = "text/plain") {
 	}, 1500);
 }
 var safeName = (s) => String(s || "table").replace(/[^\w.-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "table";
-//#endregion
-//#region src/engine/exports.js
-var D2R = Math.PI / 180;
+// src/engine/exports.js
+var D2R$1 = Math.PI / 180;
 var POS = [{
 	k: "ra",
 	n: "ra",
@@ -12048,8 +11889,8 @@ function exportTable(kind, fmt = "csv", k = 0, opts = {}) {
 	} else if (kind === "movers") {
 		rows = MOVERS.map((m) => ({
 			name: m.name,
-			ra: (Math.atan2(m.o.dy, m.o.dx) / D2R + 360) % 360,
-			dec: Math.asin(m.o.dz) / D2R,
+			ra: (Math.atan2(m.o.dy, m.o.dx) / D2R$1 + 360) % 360,
+			dec: Math.asin(m.o.dz) / D2R$1,
 			pm: m.pm,
 			jump: m.jump,
 			ejump: m.ejump,
@@ -12078,8 +11919,7 @@ function exportTable(kind, fmt = "csv", k = 0, opts = {}) {
 	return text;
 }
 api.exportTable = exportTable;
-//#endregion
-//#region src/engine/fieldquery.js
+// src/engine/fieldquery.js
 var ASU = "https://vizier.cds.unistra.fr/viz-bin/asu-tsv";
 var SIM = "https://simbad.cds.unistra.fr/simbad/sim-tap/sync";
 var SOURCES = {
@@ -12199,8 +12039,7 @@ async function queryField(src) {
 		_busy = null;
 	}
 }
-//#endregion
-//#region src/engine/pick.js
+// src/engine/pick.js
 function pick(mx, my) {
 	if (SURF.on) return null;
 	if (V.ROUTE && V.ROUTE._sx !== void 0) {
@@ -12297,77 +12136,143 @@ function pick(mx, my) {
 	}
 	return best;
 }
+var D2R = Math.PI / 180, U16 = 65536;
+var TRIG = null;
+function trigTables() {
+	if (!TRIG) {
+		TRIG = {
+			cr: new Float64Array(U16),
+			sr: new Float64Array(U16),
+			cd: new Float64Array(U16),
+			sd: new Float64Array(U16)
+		};
+		for (let i = 0; i < U16; i++) {
+			const r = i * (360 / 65535) * D2R, d = (i * (180 / 65535) - 90) * D2R;
+			TRIG.cr[i] = Math.cos(r);
+			TRIG.sr[i] = Math.sin(r);
+			TRIG.cd[i] = Math.cos(d);
+			TRIG.sd[i] = Math.sin(d);
+		}
+	}
+	return TRIG;
+}
+var KP = [
+	0,
+	-.39777716,
+	.91748206
+];
 function gpuPick(mx, my) {
 	if (SURF.on || !glOK || !S.gpu) return null;
 	const layers = [];
-	if (gaiaRaw && S.gaia) layers.push(["gaia", gaiaRaw]);
+	if (gaiaRaw && S.gaia) layers.push([
+		"gaia",
+		gaiaRaw,
+		gaiaRange
+	]);
 	if (V.solarA < .5) {
-		if (webRaw && S.web) layers.push(["web", webRaw]);
-		if (qsoRaw && S.qso) layers.push(["qso", qsoRaw]);
+		if (webRaw && S.web) layers.push([
+			"web",
+			webRaw,
+			6e8
+		]);
+		if (qsoRaw && S.qso) layers.push([
+			"qso",
+			qsoRaw,
+			13e9
+		]);
 	}
-	if (V.solarA > .05 && beltRaw && S.belt) layers.push(["belt", beltRaw]);
-	const D2R = Math.PI / 180;
+	if (V.solarA > .05 && beltRaw && S.belt) layers.push([
+		"belt",
+		beltRaw,
+		120 * AU_PC
+	]);
+	const { cr, sr, cd, sd } = trigTables(), R = new Float64Array(U16), dir = [
+		0,
+		0,
+		0
+	], bdir = [
+		0,
+		0,
+		0
+	];
+	camBasis();
+	const [r0, r1, r2] = camRight, [u0, u1, u2] = camUp, [f0, f1, f2] = camFwd, foc = V.foc * V.fovK, camZ = S.camZ, near = V.NEAR, ox = mx - V.cx, oy = V.cy - my;
 	let best = null, bd = 81;
-	for (const [type, bytes] of layers) {
-		const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), n = bytes.length / 8 | 0;
+	for (const [type, bytes, range] of layers) {
+		const rec = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), n = bytes.length / 8 | 0;
+		for (let i = 0; i < U16; i++) R[i] = scale(i / 65535 * range);
+		const pm = type === "gaia" && gaiaPm && (gaiaPm.length / 4 | 0) === n ? new DataView(gaiaPm.buffer, gaiaPm.byteOffset, gaiaPm.byteLength) : null;
+		const q = type === "gaia" && S.ruwe && gaiaQ && (gaiaQ.length / 12 | 0) === n ? gaiaQ : null;
+		const k = tSince(2016) * 4.84813681e-9, drift = type === "belt" && beltEpoch ? solarJD() - beltEpoch : 0;
 		for (let i = 0; i < n; i++) {
 			const b = i * 8;
-			const u = dv.getUint16(b + 4, true) / 65535;
-			const dist = type === "gaia" ? u * gaiaRange : type === "web" ? u * 6e8 : type === "qso" ? u * 13e9 : u * 120 * 484814e-11;
-			const rr = dv.getUint16(b, true) * (360 / 65535) * D2R, dr = (dv.getUint16(b + 2, true) * (180 / 65535) - 90) * D2R;
-			const cd = Math.cos(dr), R = scale(dist);
-			const p = project(cd * Math.cos(rr) * R, cd * Math.sin(rr) * R, Math.sin(dr) * R);
-			if (p.depth <= V.NEAR) continue;
-			const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+			if (q && q[i * 12 + 4] > 28) continue;
+			const ir = rec.getUint16(b, true), id = rec.getUint16(b + 2, true), iu = rec.getUint16(b + 4, true), c = cd[id];
+			let x = c * cr[ir], y = c * sr[ir], z = sd[id];
+			if (pm) {
+				const pr = pm.getInt16(i * 4, true) * k, pd = pm.getInt16(i * 4 + 2, true) * k, th = Math.sqrt(pr * pr + pd * pd);
+				if (th > 1e-9) {
+					const ct = Math.cos(th), st = Math.sin(th) / th;
+					const ex = -sr[ir] * pr - z * cr[ir] * pd, ey = cr[ir] * pr - z * sr[ir] * pd, ez = c * pd;
+					x = x * ct + ex * st;
+					y = y * ct + ey * st;
+					z = z * ct + ez * st;
+				}
+			}
+			if (drift) {
+				const a = .0172021242 / Math.pow(Math.max(.05, iu / 65535 * 120), 1.5) * drift, ca = Math.cos(a), sa = Math.sin(a), kd = (KP[1] * y + KP[2] * z) * (1 - ca);
+				const cx = KP[1] * z - KP[2] * y, cy = KP[2] * x, cz = -KP[1] * x;
+				x = x * ca + cx * sa;
+				y = y * ca + cy * sa + KP[1] * kd;
+				z = z * ca + cz * sa + KP[2] * kd;
+			}
+			const r = R[iu], X = x * r - ctr.x, Y = y * r - ctr.y, Z = z * r - ctr.z, depth = camZ + X * f0 + Y * f1 + Z * f2;
+			if (depth <= near) continue;
+			const dx = foc * (X * r0 + Y * r1 + Z * r2) / depth - ox, dy = foc * (X * u0 + Y * u1 + Z * u2) / depth - oy, d2 = dx * dx + dy * dy;
 			if (d2 < bd) {
 				bd = d2;
 				best = {
 					type,
-					b,
-					rr,
-					dr,
-					dist,
-					bytes
+					rec,
+					i,
+					n,
+					dist: iu / 65535 * range
 				};
+				bdir[0] = x;
+				bdir[1] = y;
+				bdir[2] = z;
+				dir[0] = c * cr[ir];
+				dir[1] = c * sr[ir];
+				dir[2] = sd[id];
 			}
 		}
 	}
 	if (!best) return null;
-	const dv = new DataView(best.bytes.buffer, best.bytes.byteOffset, best.bytes.byteLength);
-	const b6 = dv.getUint8(best.b + 6), b7 = dv.getUint8(best.b + 7), cd = Math.cos(best.dr);
+	const { type, rec, i, n } = best, b6 = rec.getUint8(i * 8 + 6), b7 = rec.getUint8(i * 8 + 7);
 	const o = {
-		gpick: best.type,
-		_dir: [
-			cd * Math.cos(best.rr),
-			cd * Math.sin(best.rr),
-			Math.sin(best.dr)
-		],
+		gpick: type,
+		_dir: type === "belt" ? bdir : dir,
 		d: best.dist
 	};
-	if (best.type === "gaia") {
+	if (type === "gaia") {
 		o.n = "Gaia DR3 star";
 		o.mag = b6 / 255 * 28 - 2;
 		o.bprp = b7 / 255 * 6 - 1;
-		if (gaiaPm && (gaiaPm.length / 4 | 0) === (best.bytes.length / 8 | 0)) {
-			const pv = new DataView(gaiaPm.buffer, gaiaPm.byteOffset, gaiaPm.byteLength), i = best.b / 8;
+		if (gaiaPm && (gaiaPm.length / 4 | 0) === n) {
+			const pv = new DataView(gaiaPm.buffer, gaiaPm.byteOffset, gaiaPm.byteLength);
 			o.pr = pv.getInt16(i * 4, true);
 			o.pd = pv.getInt16(i * 4 + 2, true);
 		}
-		if (gaiaQ && (gaiaQ.length / 12 | 0) === (best.bytes.length / 8 | 0)) {
-			const qv = new DataView(gaiaQ.buffer, gaiaQ.byteOffset, gaiaQ.byteLength), i = best.b / 8 * 12;
-			o.eplx = qv.getUint16(i, true) / 100;
-			o.epm = qv.getUint16(i + 2, true) / 100;
-			o.ruwe = qv.getUint8(i + 4) / 20;
-			const fl = qv.getUint8(i + 5);
-			o.dlo = qv.getUint16(i + 6, true) / 65535 * gaiaRange;
-			o.dhi = qv.getUint16(i + 8, true) / 65535 * gaiaRange;
-			o.bj = !!(fl & 1);
-			if (fl & 2) o.rv = qv.getInt16(i + 10, true) / 10;
-		}
-	} else if (best.type === "web") {
+		if (gaiaQ) gaiaQuality(o, i, n);
+		else needGaiaQ().then(() => {
+			gaiaQuality(o, i, n);
+			V.lastInfo = void 0;
+			V.dirty = true;
+		});
+	} else if (type === "web") {
 		o.n = "2MRS galaxy";
 		o.kmag = b6 / 255 * 16;
-	} else if (best.type === "qso") {
+	} else if (type === "qso") {
 		o.n = "Quasar";
 		o.z = b6 / 20;
 	} else {
@@ -12378,26 +12283,33 @@ function gpuPick(mx, my) {
 			"Trans-Neptunian object"
 		][b7] || "Asteroid";
 		o.H = b6 / 10;
-		o.rAU = best.dist / 484814e-11;
+		o.rAU = best.dist / AU_PC;
 	}
 	return o;
 }
-//#endregion
-//#region src/engine/interact.js
-var dragging = false;
-var panning = false;
-var lx = 0;
-var ly = 0;
-var moved = 0;
+function gaiaQuality(o, i, n) {
+	if (!gaiaQ || (gaiaQ.length / 12 | 0) !== n) return;
+	const qv = new DataView(gaiaQ.buffer, gaiaQ.byteOffset, gaiaQ.byteLength), b = i * 12, fl = qv.getUint8(b + 5);
+	o.eplx = qv.getUint16(b, true) / 100;
+	o.epm = qv.getUint16(b + 2, true) / 100;
+	o.ruwe = qv.getUint8(b + 4) / 20;
+	o.dlo = qv.getUint16(b + 6, true) / 65535 * gaiaRange;
+	o.dhi = qv.getUint16(b + 8, true) / 65535 * gaiaRange;
+	o.bj = !!(fl & 1);
+	if (fl & 2) o.rv = qv.getInt16(b + 10, true) / 10;
+}
+// src/engine/interact.js
+var dragging = false, panning = false, lx = 0, ly = 0, moved = 0;
 cv.addEventListener("contextmenu", (e) => e.preventDefault());
 var ptrs = /* @__PURE__ */ new Map();
-var pinching = false;
-var pinchD = 0;
+var pinching = false, pinchD = 0;
 cv.addEventListener("pointerdown", (e) => {
 	ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-	if (ptrs.size === 2) {
+	if (ptrs.size >= 2) {
 		pinching = true;
 		dragging = false;
+		moved = 1e400;
+		if (ptrs.size > 2) return;
 		const p2 = [...ptrs.values()];
 		pinchD = Math.hypot(p2[0][0] - p2[1][0], p2[0][1] - p2[1][1]);
 		return;
@@ -12514,8 +12426,7 @@ var lastTap = {
 	t: 0,
 	x: 0,
 	y: 0
-};
-var lastTapFocusT = 0;
+}, lastTapFocusT = 0;
 cv.addEventListener("pointerup", (e) => {
 	ptrs.delete(e.pointerId);
 	if (ptrs.size < 2) {
@@ -12581,8 +12492,9 @@ function frameSelection() {
 	V.dirty = true;
 }
 addEventListener("keydown", (e) => {
+	if (e.ctrlKey || e.metaKey || e.altKey) return;
 	const ae = document.activeElement;
-	if (ae && ae.tagName === "INPUT") return;
+	if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return;
 	const k = e.key.toLowerCase();
 	if ("wasdrf".includes(k) || e.key.startsWith("Arrow")) {
 		keys.add(k === "arrowup" ? "w" : k === "arrowdown" ? "s" : k === "arrowleft" ? "a" : k === "arrowright" ? "d" : k);
@@ -12605,6 +12517,9 @@ addEventListener("keyup", (e) => {
 	const k = e.key.toLowerCase();
 	keys.delete(k);
 	keys.delete(k === "arrowup" ? "w" : k === "arrowdown" ? "s" : k === "arrowleft" ? "a" : k === "arrowright" ? "d" : k);
+});
+addEventListener("blur", () => {
+	keys.clear();
 });
 function zoomAt(mx, my, delta, deltaMode) {
 	let d = delta === true ? -100 : delta === false ? 100 : delta * (deltaMode === 1 ? 33 : deltaMode === 2 ? 400 : 1);
@@ -12708,10 +12623,8 @@ cv.addEventListener("wheel", (e) => {
 	capture: true,
 	passive: true
 }));
-//#endregion
-//#region src/engine/timeline.js
-var _v = 0;
-var _timer = null;
+// src/engine/timeline.js
+var _v = 0, _timer = null;
 var SPAN = 2e6;
 var yearsOf = (v) => Math.sign(v) * Math.pow(Math.abs(v) / 1e3, 3) * SPAN;
 var sliderOf = (t) => Math.sign(t) * 1e3 * Math.cbrt(Math.min(1, Math.abs(t) / SPAN));
@@ -12767,8 +12680,7 @@ api.timeline = {
 	play,
 	now
 };
-//#endregion
-//#region src/engine/actions.js
+// src/engine/actions.js
 var _lastMsg = "";
 function msg(t) {
 	_lastMsg = t || "";
@@ -12789,7 +12701,7 @@ function lockToggle() {
 	if (V.FOLLOW === b) V.FOLLOW = null;
 	else {
 		const w = worldPos(b);
-		if (w) {
+		if (w && isFinite(w[0] + w[1] + w[2])) {
 			tgtCtr.x = w[0];
 			tgtCtr.y = w[1];
 			tgtCtr.z = w[2];
@@ -12845,14 +12757,16 @@ function transferToggle() {
 	} else computeTransfer(b);
 }
 function enterSolar() {
+	if (S.skyMode) skyView(false);
 	S.pinned = null;
 	S.hover = null;
+	V.FOLLOW = null;
 	V.tgtCamZ = camSolar();
 	V.tgtPitch = -.5;
 	tgtCtr.x = tgtCtr.y = tgtCtr.z = 0;
 }
 function toggleSolar() {
-	if (V.solarA > .5) {
+	if (!S.skyMode && V.solarA > .5) {
 		V.FOLLOW = null;
 		V.focusSys = null;
 		V.tgtPitch = -.35;
@@ -12873,8 +12787,10 @@ function resetView() {
 	V.navTarget = null;
 	V.ROUTE = null;
 	V.TRANSFER = null;
-	tgtCtr.x = tgtCtr.y = tgtCtr.z = 0;
+	if (S.skyMode) skyView(false);
 	if (!S.realScale) clickToggle("t-real");
+	V.FOLLOW = null;
+	tgtCtr.x = tgtCtr.y = tgtCtr.z = 0;
 	V.tgtCamZ = camSolar();
 	S.autorot = false;
 	syncToggle("t-rot", false);
@@ -12883,6 +12799,7 @@ function resetView() {
 }
 function flyToScale(pc) {
 	if (!(pc > 0)) return;
+	if (S.skyMode) skyView(false);
 	const zr = zoomRange();
 	V.FOLLOW = null;
 	V.tgtCamZ = Math.max(zr[0], Math.min(zr[1], scale(pc)));
@@ -12908,6 +12825,10 @@ function toggleFac(k) {
 	V.dirty = true;
 	return S.facHidden.has(k);
 }
+var findMoon = (f) => {
+	for (const b of SOLAR_BODIES) for (const m of b.moons || []) if (f(m.n)) return m;
+	return null;
+};
 function findByName(q) {
 	q = (q || "").trim().toLowerCase();
 	if (!q) return null;
@@ -12920,6 +12841,7 @@ function findByName(q) {
 	push("user", USER.rows.find((o) => eq(o.n)));
 	push("station", STATIONS.find((s) => eq(s.n) || eq(s.full) || (s.alias || []).some(eq)));
 	push("iso", ISO.find((o) => eq(o.n)));
+	push("moon", findMoon(eq));
 	push("small", SMALL.find((o) => eq(o.n)));
 	push("dso", DSO.find((o) => eq(o.n)));
 	push("hyg", HYG.find((s) => eq(s.n)));
@@ -12939,6 +12861,7 @@ function findByName(q) {
 	push("gal", GAL.find((g) => has(g.n) || has(g.id)));
 	push("star", STARS.find((s) => s._search.includes(q)));
 	push("body", SOLAR_BODIES.find((b) => has(b.n)));
+	push("moon", findMoon(has));
 	push("probe", PROBES.find((p) => has(p.n)));
 	push("tno2", TNOS.find((t2) => has(t2.n)));
 	push("psr", PULSARS.find((o) => has(o.n)));
@@ -12982,15 +12905,18 @@ function doSearch(q) {
 		gotoStation(o);
 		return;
 	}
+	if (t === "moon") {
+		msg("→ " + o.n + " · moon of " + o.parent);
+		gotoMoon(o);
+		return;
+	}
 	if (t === "iso") {
 		msg("→ " + o.n + " (interstellar)");
 		if (!S.iso) {
 			S.iso = true;
 			syncToggle("t-iso", true);
 		}
-		V.focusSys = null;
-		enterSolar();
-		S.pinned = o;
+		toSolarBody(o);
 		return;
 	}
 	if (t === "small") {
@@ -12999,16 +12925,12 @@ function doSearch(q) {
 			S.ast = true;
 			syncToggle("t-ast", true);
 		}
-		V.focusSys = null;
-		enterSolar();
-		S.pinned = o;
+		toSolarBody(o);
 		return;
 	}
 	if (t === "body") {
 		msg("→ " + o.n + " (" + (o.kind || "") + ")");
-		V.focusSys = null;
-		enterSolar();
-		S.pinned = o;
+		toSolarBody(o);
 		return;
 	}
 	if (t === "probe" || t === "tno2") {
@@ -13021,9 +12943,7 @@ function doSearch(q) {
 			S.tno = true;
 			syncToggle("t-tno", true);
 		}
-		V.focusSys = null;
-		enterSolar();
-		S.pinned = o;
+		toSolarBody(o);
 		return;
 	}
 	if (t === "psr" || t === "clu") {
@@ -13063,11 +12983,25 @@ function doSearch(q) {
 		focusOn(o);
 	}
 }
+function toSolarBody(o) {
+	V.focusSys = null;
+	if (S.skyMode) {
+		placeBody(o);
+		const p = physPos(o);
+		if (p) turnTo([
+			p[0] - ctr.x,
+			p[1] - ctr.y,
+			p[2] - ctr.z
+		]);
+	} else enterSolar();
+	S.pinned = o;
+}
+var KM_PC$1 = 32408e-18;
 function gotoStation(st) {
 	const jd = solarJD();
 	let when = "";
 	if (!inOrbitAt(st, jd)) {
-		const mid = (st.jd0 + Math.min(st.jd1, st.jd0 + 365.25 * 40)) / 2;
+		const mid = (st.jd0 + Math.min(st.jd1, st.jd0 + 14610)) / 2;
 		setTime(sliderOf((mid - jd) / 365.25));
 		when = " · the date is set to " + dateStr(mid) + " — it is not in orbit today";
 	}
@@ -13075,26 +13009,43 @@ function gotoStation(st) {
 		S.stations = true;
 		syncToggle("t-stations", true);
 	}
+	lockOnto("Earth", (foc) => S.realScale ? foc * 6371 * KM_PC$1 / 150 : 9.6 * foc / 84e3);
+	S.pinned = st;
+	msg("→ " + st.n + (st.to ? ` · in orbit ${st.from.slice(0, 4)}–${st.to.slice(0, 4)}` : ` · in orbit since ${st.from.slice(0, 4)}`) + when);
+}
+function gotoMoon(m) {
+	const b = SOLAR_BODIES.find((x) => x.n === m.parent);
+	if (!b) return;
+	if (S.skyMode) toSolarBody(b);
+	else lockOnto(b.n, (foc) => S.realScale ? foc * m.am * 1e3 * KM_PC$1 / (Math.min(W, H) * .3) : 9.6 * foc / 84e3);
+	S.pinned = m;
+}
+function lockOnto(name, camZ) {
 	if (!S.solar) {
 		S.solar = true;
 		syncToggle("t-solar", true);
 	}
 	enterSolar();
 	updateSolarPositions(solarJD());
-	const earth = SOLAR_BODIES.find((b) => b.n === "Earth"), w = earth && earth._e && eclToWorld(earth._e[0], earth._e[1], earth._e[2]);
+	const b = SOLAR_BODIES.find((x) => x.n === name), w = b && b._e && eclToWorld(b._e[0], b._e[1], b._e[2]);
 	if (w) {
 		ctr.x = tgtCtr.x = w[0];
 		ctr.y = tgtCtr.y = w[1];
 		ctr.z = tgtCtr.z = w[2];
-		V.FOLLOW = earth;
+		V.FOLLOW = b;
 	}
-	const foc = Math.min(W, H) * .62;
-	V.tgtCamZ = S.realScale ? foc * 6371 * 32408e-18 / 150 : 9.6 * foc / (560 * 150);
-	S.pinned = st;
-	msg("→ " + st.n + (st.to ? ` · in orbit ${st.from.slice(0, 4)}–${st.to.slice(0, 4)}` : ` · in orbit since ${st.from.slice(0, 4)}`) + when);
+	V.tgtCamZ = camZ(Math.min(W, H) * .62);
 }
 function aim(x, y, z, margin) {
 	if (!isFinite(x + y + z + margin)) return;
+	if (S.skyMode) {
+		turnTo([
+			x - ctr.x,
+			y - ctr.y,
+			z - ctr.z
+		]);
+		return;
+	}
 	V.FOLLOW = null;
 	tgtCtr.x = x;
 	tgtCtr.y = y;
@@ -13125,11 +13076,14 @@ function objWorld(o) {
 		o._y,
 		o._z
 	];
-	if (o.mpc !== void 0) return [
-		o._x,
-		o._y,
-		o._z
-	];
+	if (o.mpc !== void 0) {
+		const R = scale(o.mpc * 1e6);
+		return [
+			o.dx * R,
+			o.dy * R,
+			o.dz * R
+		];
+	}
 	const t = tNow();
 	if (o.p && o._dx !== void 0) {
 		if (t) {
@@ -13223,8 +13177,8 @@ function focusOnHyg(s) {
 		flyTo(s);
 		return;
 	}
-	const dr = compress(s.d);
-	aim(s.dx * dr, s.dy * dr, s.dz * dr, scale(s.d * .2));
+	const w = objWorld(s);
+	aim(w[0], w[1], w[2], scale(s.d * .2));
 }
 var _skySaved = null;
 function skyView(on, from) {
@@ -13278,11 +13232,12 @@ function skyView(on, from) {
 		V.fovK = 1;
 		V.skyFrom = null;
 		if (_skySaved) {
+			if (S.realScale !== _skySaved.real) clickToggle("t-real");
 			V.tgtCamZ = _skySaved.tgt;
 			S.camZ = _skySaved.camZ;
-			tgtCtr.x = _skySaved.ctr[0];
-			tgtCtr.y = _skySaved.ctr[1];
-			tgtCtr.z = _skySaved.ctr[2];
+			V.FOLLOW = _skySaved.follow;
+			[ctr.x, ctr.y, ctr.z] = [tgtCtr.x, tgtCtr.y, tgtCtr.z] = _skySaved.ctr;
+			_skySaved = null;
 		} else V.tgtCamZ = camSolar();
 	}
 	V.lastInfo = void 0;
@@ -13369,16 +13324,14 @@ Object.assign(api, {
 	facList: () => facList,
 	msgText
 });
-//#endregion
-//#region src/engine/controls.js
+// src/engine/controls.js
 function syncToggle(id, on) {
 	toggleState.update((m) => ({
 		...m,
 		[id]: on
 	}));
 }
-var TOGGLE_REG = {};
-var TOGGLE_ACT = {};
+var TOGGLE_REG = {}, TOGGLE_ACT = {};
 function bindToggle(id, key, fn) {
 	TOGGLE_REG[key] = id;
 	TOGGLE_ACT[id] = {
@@ -13473,18 +13426,14 @@ bindToggle("t-pm", "pm", () => {
 	if (!S.pm) S.pmYears = 0;
 });
 bindToggle("t-mw", "mw");
-//#endregion
-//#region src/engine/view.js
-var W = 0;
-var H = 0;
-var DPR = 1;
+// src/engine/view.js
+var W = 0, H = 0, DPR = 1;
 function camDir2(v) {
 	camTrig();
 	const x1 = v[0] * _cyw + v[2] * _syw, z1 = -v[0] * _syw + v[2] * _cyw, y2 = v[1] * _cp2 - z1 * _sp2;
 	return [x1 * _cr - y2 * _sr, -(x1 * _sr + y2 * _cr)];
 }
-var _d2x = 0;
-var _d2y = 0;
+var _d2x = 0, _d2y = 0;
 function camDir2i(vx, vy, vz) {
 	const x1 = vx * _cyw + vz * _syw, z1 = -vx * _syw + vz * _cyw, y2 = vy * _cp2 - z1 * _sp2;
 	_d2x = x1 * _cr - y2 * _sr;
@@ -13511,8 +13460,7 @@ var ctr = {
 	x: 0,
 	y: 0,
 	z: 0
-};
-var tgtCtr = {
+}, tgtCtr = {
 	x: 0,
 	y: 0,
 	z: 0
@@ -13521,33 +13469,21 @@ var camRight = [
 	1,
 	0,
 	0
-];
-var camUp = [
+], camUp = [
 	0,
 	1,
 	0
-];
-var camFwd = [
+], camFwd = [
 	0,
 	0,
 	1
-];
-var camDist = 0;
-var camPos = [
+], camDist = 0, camPos = [
 	0,
 	0,
 	0
 ];
 var keys = /* @__PURE__ */ new Set();
-var _cyw = 1;
-var _syw = 0;
-var _cp2 = 1;
-var _sp2 = 0;
-var _cr = 1;
-var _sr = 0;
-var _trigY = NaN;
-var _trigP = NaN;
-var _trigS = null;
+var _cyw = 1, _syw = 0, _cp2 = 1, _sp2 = 0, _cr = 1, _sr = 0, _trigY = NaN, _trigP = NaN, _trigS = null;
 function rollOf(c, s, sp) {
 	return S.skyMode ? Math.atan2(s, -c * sp) : 0;
 }
@@ -13624,6 +13560,9 @@ if (window.ResizeObserver) try {
 	}).observe(cv, { box: "device-pixel-content-box" });
 } catch (_) {}
 resize();
+function lodDepth(d) {
+	return S.realScale ? d / S.camZ * 3.2 : d;
+}
 function compress(r) {
 	return scale(r);
 }
@@ -13673,8 +13612,7 @@ function screenDir(mx, my) {
 		d[2] / l
 	];
 }
-//#endregion
-//#region src/engine/draw.js
+// src/engine/draw.js
 var _sprites = {};
 function blobSprite(r, g, b, a0, a1) {
 	const k = r + "," + g + "," + b + "," + a0 + "," + a1;
@@ -13826,8 +13764,7 @@ api.prof = (on) => {
 		ms: Object.fromEntries(Object.entries(PROF.t).map(([k, v]) => [k, +(v / f).toFixed(2)]).sort((a, b) => b[1] - a[1]))
 	};
 };
-//#endregion
-//#region src/engine/lagrange.js
+// src/engine/lagrange.js
 var MASS_RATIO = {
 	Mercury: 166e-9,
 	Venus: 2447e-9,
@@ -13952,18 +13889,12 @@ function drawLagrange(A) {
 		if (q === S.pinned || q === S.hover || !nearSun(p.x, p.y)) ctx.fillText(q.L + (q.pl === "Jupiter" ? " · Jupiter" : ""), p.x + r + 3, p.y + 3);
 	}
 }
-//#endregion
-//#region src/engine/solar.js
+// src/engine/solar.js
 var solarProj = [];
 function orbitR(a) {
 	return scale(a * AU_PC);
 }
-var SYM_PX = 3;
-var SYM_K = .35;
-var SYM_MIN = 1.3;
-var SYM_RKMAX = 335e3;
-var MOON_MIN = 2;
-var KM_PC = 32408e-18;
+var SYM_PX = 3, SYM_K = .35, SYM_MIN = 1.3, SYM_RKMAX = 335e3, MOON_MIN = 2, KM_PC = 32408e-18;
 function symPx(rk, de) {
 	return Math.max(SYM_MIN, SYM_PX * Math.pow(Math.min(rk, SYM_RKMAX) / 6371, SYM_K) * (3.2 / de) * (V.foc / 560));
 }
@@ -14028,7 +13959,7 @@ function ballFill(x, y, r, c, A) {
 			ly = 0;
 		}
 	}
-	const hi = c.map((v) => Math.min(255, Math.round(v * .62 + 255 * .38)));
+	const hi = c.map((v) => Math.min(255, Math.round(v * .62 + 96.9)));
 	const lo = c.map((v) => Math.round(v * .16));
 	const g = ctx.createRadialGradient(x + lx * r * .48, y + ly * r * .48, r * .08, x + lx * r * .14, y + ly * r * .14, r * 1.12);
 	g.addColorStop(0, `rgba(${hi[0]},${hi[1]},${hi[2]},${A})`);
@@ -14042,16 +13973,22 @@ function orbitRing(r, style, dash) {
 	pathBegin();
 	for (let k = 0; k <= 96; k++) {
 		const th = k / 96 * 6.2832;
-		pathPt(project(Math.cos(th) * r, 0, Math.sin(th) * r));
+		const d = eclDir(Math.cos(th) * r, Math.sin(th) * r, 0);
+		pathPt(projectInto(d[0], d[1], d[2], _pj));
 	}
 	pathStroke(style, 1, dash);
 }
 function drawOrbitEllipse(el, style) {
-	pathBegin();
-	for (let j = 0; j <= 120; j++) {
-		const q = orbPoint(el, j / 120 * 6.2832), w = eclToWorld(q[0], q[1], q[2]);
-		pathPt(project(w[0], w[1], w[2]));
+	if (!el._w || el._real !== S.realScale) {
+		el._real = S.realScale;
+		el._w = /* @__PURE__ */ new Float64Array(363);
+		for (let j = 0; j <= 120; j++) {
+			const q = orbPoint(el, j / 120 * 6.2832);
+			el._w.set(eclToWorld(q[0], q[1], q[2]), j * 3);
+		}
 	}
+	pathBegin();
+	for (let j = 0; j < 363; j += 3) pathPt(projectInto(el._w[j], el._w[j + 1], el._w[j + 2], _pj));
 	pathStroke(style, 1);
 }
 var _suvi = {
@@ -14066,7 +14003,7 @@ declare("suvi", {
 	group: "live"
 });
 function suviImage() {
-	if (!_suvi.loading && Date.now() - _suvi.t > 10 * 6e4) {
+	if (!_suvi.loading && Date.now() - _suvi.t > 6e5) {
 		_suvi.loading = true;
 		const im = new Image();
 		im.crossOrigin = "anonymous";
@@ -14511,7 +14448,7 @@ function isoEcl(o, jd) {
 	}
 	const nu = 2 * Math.atan(Math.sqrt((o.e + 1) / (o.e - 1)) * Math.tanh(H / 2)), r = a * (1 - o.e * Math.cosh(H));
 	const xw = r * Math.cos(nu), yw = r * Math.sin(nu);
-	const cw = Math.cos(o.w * D2R$5), sw = Math.sin(o.w * D2R$5), ci = Math.cos(o.i * D2R$5), si = Math.sin(o.i * D2R$5), cO = Math.cos(o.om * D2R$5), sO = Math.sin(o.om * D2R$5);
+	const cw = Math.cos(o.w * D2R$6), sw = Math.sin(o.w * D2R$6), ci = Math.cos(o.i * D2R$6), si = Math.sin(o.i * D2R$6), cO = Math.cos(o.om * D2R$6), sO = Math.sin(o.om * D2R$6);
 	return [
 		(cO * cw - sO * sw * ci) * xw + (-cO * sw - sO * cw * ci) * yw,
 		(sO * cw + cO * sw * ci) * xw + (-sO * sw + cO * cw * ci) * yw,
@@ -14568,13 +14505,13 @@ function drawISO(A) {
 		if (sel || !nearSun(p.x, p.y)) ctx.fillText(o.n + " · interstellar", p.x + sz + 4, p.y + 3);
 	}
 }
+var _smallAt = -1;
 function drawSmall(A, jd) {
 	LBL.prio = 40;
-	const sun = project(0, 0, 0);
+	const sun = project(0, 0, 0), sec = Math.round(jd * 86400), move = sec !== _smallAt;
+	_smallAt = sec;
 	for (const o of SMALL) {
-		o._el = keplerSB(o.kd, jd);
-		o._e = orbPoint(o._el, o._el.E);
-		o._r = Math.hypot(o._e[0], o._e[1], o._e[2]);
+		if (move || !o._e) placeBody(o, jd);
 		const com = o.t === "COM", bulk = o.t === "COM2";
 		if (!bulk || o === S.hover || o === S.pinned) drawOrbitEllipse(o._el, com || bulk ? `rgba(120,210,228,${A * (bulk ? .3 : .26)})` : `rgba(172,166,150,${A * .18})`);
 	}
@@ -14642,12 +14579,21 @@ function drawSmall(A, jd) {
 		}
 	}
 }
+function placeBody(o, jd = solarJD()) {
+	if (o.iso) {
+		o._e = isoEcl(o, jd);
+		o._r = Math.hypot(o._e[0], o._e[1], o._e[2]);
+	} else if (SMALL.includes(o)) {
+		o._el = keplerSB(o.kd, jd);
+		o._e = orbPoint(o._el, o._el.E);
+		o._r = Math.hypot(o._e[0], o._e[1], o._e[2]);
+	} else updateSolarPositions(jd);
+}
 function bodyWorld(n) {
 	const b = SOLAR_BODIES.find((b) => b.n === n);
 	return b && b._w ? b._w.slice() : null;
 }
-//#endregion
-//#region src/engine/samp.js
+// src/engine/samp.js
 var HUB = "http://localhost:21012/";
 var SAMP = {
 	key: null,
@@ -14798,7 +14744,7 @@ async function handle(cb) {
 		SAMP.key = null;
 		publish$1("off", "the hub shut down");
 		return;
-	} else if (mt === "samp.app.ping") {}
+	}
 	if (msgId) await call("samp.webhub.reply", [
 		SAMP.key,
 		msgId,
@@ -14846,15 +14792,14 @@ Object.assign(api, {
 	sampPointAt,
 	sampSendSet
 });
-//#endregion
-//#region src/lib/periodogram.js
+// src/lib/periodogram.js
 function lombScargle(t, y, { fmin, fmax, ofac = 5, w = null, nmax = 2e4 } = {}) {
 	const n = t.length;
 	if (n < 4) return {
 		f: [],
 		p: []
 	};
-	let tmin = Infinity, tmax = -Infinity;
+	let tmin = 1e400, tmax = -1e400;
 	for (let i = 0; i < n; i++) {
 		if (t[i] < tmin) tmin = t[i];
 		if (t[i] > tmax) tmax = t[i];
@@ -14862,9 +14807,9 @@ function lombScargle(t, y, { fmin, fmax, ofac = 5, w = null, nmax = 2e4 } = {}) 
 	const base = Math.max(tmax - tmin, 1e-9);
 	if (fmin === void 0) fmin = 1 / base;
 	if (fmax === void 0) {
-		let dt = Infinity;
+		let dt = 1e400;
 		const s = Array.from(t).sort((a, b) => a - b);
-		for (let i = 1; i < n; i++) dt = Math.min(dt, s[i] - s[i - 1] || Infinity);
+		for (let i = 1; i < n; i++) dt = Math.min(dt, s[i] - s[i - 1] || 1e400);
 		fmax = Math.min(.5 / Math.max(dt, 1e-6), 50 / base * n / 2);
 	}
 	const df = 1 / (ofac * base);
@@ -14882,22 +14827,34 @@ function lombScargle(t, y, { fmin, fmax, ofac = 5, w = null, nmax = 2e4 } = {}) 
 	for (let i = 0; i < n; i++) Y += W[i] * y[i];
 	let YY = 0;
 	for (let i = 0; i < n; i++) YY += W[i] * (y[i] - Y) * (y[i] - Y);
-	const f = new Float64Array(nf), p = new Float64Array(nf), tc = new Float64Array(n);
-	for (let i = 0; i < n; i++) tc[i] = t[i] - tmin;
+	const f = new Float64Array(nf), p = new Float64Array(nf);
+	const wy = new Float64Array(n), c = new Float64Array(n), s = new Float64Array(n), rc = new Float64Array(n), rs = new Float64Array(n);
+	for (let i = 0; i < n; i++) {
+		const a = 2 * Math.PI * dff * (t[i] - tmin);
+		rc[i] = Math.cos(a);
+		rs[i] = Math.sin(a);
+		wy[i] = W[i] * (y[i] - Y);
+	}
 	for (let k = 0; k < nf; k++) {
-		const fr = fmin + k * dff, om = 2 * Math.PI * fr;
-		let C = 0, S = 0, CC = 0, SS = 0, CS = 0, YC = 0, YS = 0;
-		for (let i = 0; i < n; i++) {
-			const a = om * tc[i], c = Math.cos(a), s = Math.sin(a), wi = W[i], yi = y[i] - Y;
-			C += wi * c;
-			S += wi * s;
-			CC += wi * c * c;
-			SS += wi * s * s;
-			CS += wi * c * s;
-			YC += wi * yi * c;
-			YS += wi * yi * s;
+		const fr = fmin + k * dff;
+		let C = 0, S = 0, CC = 0, CS = 0, YC = 0, YS = 0;
+		if (k % 200 === 0) for (let i = 0; i < n; i++) {
+			const a = 2 * Math.PI * fr * (t[i] - tmin);
+			c[i] = Math.cos(a);
+			s[i] = Math.sin(a);
 		}
-		const cc = CC - C * C, ss = SS - S * S, cs = CS - C * S, D = cc * ss - cs * cs;
+		for (let i = 0; i < n; i++) {
+			const ci = c[i], si = s[i], wc = W[i] * ci;
+			C += wc;
+			S += W[i] * si;
+			CC += wc * ci;
+			CS += wc * si;
+			YC += wy[i] * ci;
+			YS += wy[i] * si;
+			c[i] = ci * rc[i] - si * rs[i];
+			s[i] = si * rc[i] + ci * rs[i];
+		}
+		const cc = CC - C * C, ss = 1 - CC - S * S, cs = CS - C * S, D = cc * ss - cs * cs;
 		f[k] = fr;
 		p[k] = D > 0 ? (ss * YC * YC + cc * YS * YS - 2 * cs * YC * YS) / (YY * D) : 0;
 	}
@@ -14961,7 +14918,7 @@ function bls(t, y, { pmin = .5, pmax, nP = 2e3, qs = [
 ], nPhase = 200 } = {}) {
 	const n = t.length;
 	if (n < 10) return null;
-	let tmin = Infinity, tmax = -Infinity;
+	let tmin = 1e400, tmax = -1e400;
 	for (let i = 0; i < n; i++) {
 		if (t[i] < tmin) tmin = t[i];
 		if (t[i] > tmax) tmax = t[i];
@@ -14975,18 +14932,18 @@ function bls(t, y, { pmin = .5, pmax, nP = 2e3, qs = [
 	const yc = new Float64Array(n);
 	for (let i = 0; i < n; i++) yc[i] = y[i] - mean;
 	let best = null;
-	const periods = new Float64Array(nP), sr = new Float64Array(nP);
-	for (let k = 0; k < nP; k++) {
-		const P = 1 / (1 / pmin + (1 / pmax - 1 / pmin) * k / (nP - 1));
-		periods[k] = P;
-		const s = new Float64Array(nPhase), c = new Int32Array(nPhase);
+	const periods = new Float64Array(nP), sr = new Float64Array(nP), tc = new Float64Array(n);
+	for (let i = 0; i < n; i++) tc[i] = t[i] - tmin;
+	const s = new Float64Array(nPhase), c = new Float64Array(nPhase), f0 = 1 / pmin, df = (1 / pmax - 1 / pmin) / (nP - 1);
+	const trial = (f) => {
+		s.fill(0);
+		c.fill(0);
+		let bp = 0;
 		for (let i = 0; i < n; i++) {
-			let q = (t[i] - tmin) / P % 1;
-			const b = Math.floor(q * nPhase);
+			const q = tc[i] * f, b = (q - Math.floor(q)) * nPhase | 0;
 			s[b] += yc[i];
 			c[b]++;
 		}
-		let bp = 0;
 		for (const q of qs) {
 			const nb = Math.max(1, Math.round(q * nPhase));
 			let ss = 0, cc = 0;
@@ -14996,13 +14953,13 @@ function bls(t, y, { pmin = .5, pmax, nP = 2e3, qs = [
 			}
 			for (let i0 = 0; i0 < nPhase; i0++) {
 				const r = cc / n;
-				if (cc > 0 && r < 1) {
+				if (cc > 0 && r < 1 && ss < 0) {
 					const v = ss * ss / (cc * (1 - r));
-					if (v > bp && ss < 0) {
+					if (v > bp) {
 						bp = v;
 						if (!best || v > best.v) best = {
 							v,
-							P,
+							P: 1 / f,
 							phase: i0 / nPhase,
 							q,
 							depth: -ss / cc,
@@ -15015,7 +14972,26 @@ function bls(t, y, { pmin = .5, pmax, nP = 2e3, qs = [
 				cc += c[out] - c[i0];
 			}
 		}
-		sr[k] = Math.sqrt(bp / n);
+		return bp;
+	};
+	for (let k = 0; k < nP; k++) {
+		const f = f0 + df * k;
+		periods[k] = 1 / f;
+		sr[k] = Math.sqrt(trial(f) / n);
+	}
+	if (best) {
+		const f = 1 / best.P;
+		for (const m of [
+			1,
+			.5,
+			1 / 3,
+			2,
+			3
+		]) {
+			const g = f * m;
+			if (g < 1 / pmax || g > 1 / pmin) continue;
+			for (let j = -40; j <= 40; j++) trial(g + df * j / 40);
+		}
 	}
 	if (!best) return null;
 	return {
@@ -15029,8 +15005,85 @@ function bls(t, y, { pmin = .5, pmax, nP = 2e3, qs = [
 		t0: tmin + best.phase * best.P
 	};
 }
-//#endregion
-//#region src/engine/lightcurve.js
+// src/lib/lcsearch.js
+function searchPeriods({ t, y, baseline, cadenceMin }, opts = {}) {
+	const n = t.length;
+	const pmax = Math.max(opts.pmax || 0, baseline / 2), pmin = opts.pmin || Math.max(.05, 4 * cadenceMin / 1440);
+	const ls = lombScargle(t, y, {
+		fmin: 1 / pmax,
+		fmax: 1 / pmin,
+		ofac: 5,
+		nmax: 4e4
+	}), pk = bestPeak(ls.f, ls.p);
+	const bmin = Math.max(opts.pmin || (baseline > 200 ? .5 : .3), pmin);
+	const nP = Math.round(Math.min(15e4, Math.max(500, baseline * 120 * Math.min(1, 200 / baseline), 20 * baseline * (1 / bmin - 1 / pmax))));
+	const B = bls(t, y, {
+		pmin: bmin,
+		pmax,
+		nP,
+		nPhase: 400,
+		qs: [
+			.0025,
+			.005,
+			.0075,
+			.01,
+			.02,
+			.03,
+			.05,
+			.08
+		]
+	});
+	const A = {
+		ls: pk ? {
+			period: pk.period,
+			power: pk.power,
+			fap: fap(pk.power, n, ls.n),
+			nf: ls.n
+		} : null,
+		bls: B ? {
+			period: B.period,
+			depth: B.depth,
+			duration: B.duration,
+			t0: B.t0,
+			nIn: B.nIn,
+			nP
+		} : null,
+		pg: {
+			f: ls.f,
+			p: ls.p
+		},
+		blsSr: B ? {
+			periods: B.periods,
+			sr: B.sr
+		} : null
+	};
+	if (B) {
+		const ph = fold(t, y, B.period, B.t0 + B.duration / 2);
+		A.fold = {
+			ph,
+			bins: binned(ph, y, 120)
+		};
+	}
+	return A;
+}
+// src/lib/lcsearch.worker.js?worker&inline
+var jsContent = "(function() {\n	// src/lib/periodogram.js\n	function lombScargle(t, y, { fmin, fmax, ofac = 5, w = null, nmax = 2e4 } = {}) {\n		const n = t.length;\n		if (n < 4) return {\n			f: [],\n			p: []\n		};\n		let tmin = 1e400, tmax = -1e400;\n		for (let i = 0; i < n; i++) {\n			if (t[i] < tmin) tmin = t[i];\n			if (t[i] > tmax) tmax = t[i];\n		}\n		const base = Math.max(tmax - tmin, 1e-9);\n		if (fmin === void 0) fmin = 1 / base;\n		if (fmax === void 0) {\n			let dt = 1e400;\n			const s = Array.from(t).sort((a, b) => a - b);\n			for (let i = 1; i < n; i++) dt = Math.min(dt, s[i] - s[i - 1] || 1e400);\n			fmax = Math.min(.5 / Math.max(dt, 1e-6), 50 / base * n / 2);\n		}\n		const df = 1 / (ofac * base);\n		let nf = Math.floor((fmax - fmin) / df) + 1;\n		if (nf > nmax) nf = nmax;\n		const dff = (fmax - fmin) / Math.max(nf - 1, 1);\n		const W = new Float64Array(n);\n		let ws = 0;\n		for (let i = 0; i < n; i++) {\n			W[i] = w ? w[i] : 1;\n			ws += W[i];\n		}\n		for (let i = 0; i < n; i++) W[i] /= ws;\n		let Y = 0;\n		for (let i = 0; i < n; i++) Y += W[i] * y[i];\n		let YY = 0;\n		for (let i = 0; i < n; i++) YY += W[i] * (y[i] - Y) * (y[i] - Y);\n		const f = new Float64Array(nf), p = new Float64Array(nf);\n		const wy = new Float64Array(n), c = new Float64Array(n), s = new Float64Array(n), rc = new Float64Array(n), rs = new Float64Array(n);\n		for (let i = 0; i < n; i++) {\n			const a = 2 * Math.PI * dff * (t[i] - tmin);\n			rc[i] = Math.cos(a);\n			rs[i] = Math.sin(a);\n			wy[i] = W[i] * (y[i] - Y);\n		}\n		for (let k = 0; k < nf; k++) {\n			const fr = fmin + k * dff;\n			let C = 0, S = 0, CC = 0, CS = 0, YC = 0, YS = 0;\n			if (k % 200 === 0) for (let i = 0; i < n; i++) {\n				const a = 2 * Math.PI * fr * (t[i] - tmin);\n				c[i] = Math.cos(a);\n				s[i] = Math.sin(a);\n			}\n			for (let i = 0; i < n; i++) {\n				const ci = c[i], si = s[i], wc = W[i] * ci;\n				C += wc;\n				S += W[i] * si;\n				CC += wc * ci;\n				CS += wc * si;\n				YC += wy[i] * ci;\n				YS += wy[i] * si;\n				c[i] = ci * rc[i] - si * rs[i];\n				s[i] = si * rc[i] + ci * rs[i];\n			}\n			const cc = CC - C * C, ss = 1 - CC - S * S, cs = CS - C * S, D = cc * ss - cs * cs;\n			f[k] = fr;\n			p[k] = D > 0 ? (ss * YC * YC + cc * YS * YS - 2 * cs * YC * YS) / (YY * D) : 0;\n		}\n		return {\n			f,\n			p,\n			fmin,\n			fmax,\n			n: nf\n		};\n	}\n	function bestPeak(f, p, skip = 0) {\n		let k = -1, best = -1;\n		for (let i = skip; i < p.length; i++) if (p[i] > best) {\n			best = p[i];\n			k = i;\n		}\n		if (k < 0) return null;\n		let fr = f[k];\n		if (k > 0 && k < p.length - 1) {\n			const d = (p[k - 1] - p[k + 1]) / (2 * (p[k - 1] - 2 * p[k] + p[k + 1]));\n			if (isFinite(d) && Math.abs(d) < 1) fr = f[k] + d * (f[k + 1] - f[k]);\n		}\n		return {\n			f: fr,\n			period: 1 / fr,\n			power: best,\n			k\n		};\n	}\n	function fap(power, nPoints, nFreq) {\n		const z = power, N = nPoints;\n		if (N < 4) return 1;\n		const pf = Math.pow(Math.max(0, 1 - z), (N - 3) / 2);\n		return Math.min(1, 1 - Math.pow(1 - pf, Math.max(1, nFreq)));\n	}\n	function fold(t, y, period, t0 = 0) {\n		const ph = new Float64Array(t.length);\n		for (let i = 0; i < t.length; i++) {\n			let q = (t[i] - t0) / period % 1;\n			if (q < 0) q += 1;\n			ph[i] = q;\n		}\n		return ph;\n	}\n	function binned(ph, y, nb = 100) {\n		const s = new Float64Array(nb), c = new Int32Array(nb);\n		for (let i = 0; i < ph.length; i++) {\n			const b = Math.min(nb - 1, Math.floor(ph[i] * nb));\n			s[b] += y[i];\n			c[b]++;\n		}\n		return Array.from(s, (v, i) => c[i] ? v / c[i] : NaN);\n	}\n	function bls(t, y, { pmin = .5, pmax, nP = 2e3, qs = [\n		.01,\n		.02,\n		.03,\n		.05,\n		.08\n	], nPhase = 200 } = {}) {\n		const n = t.length;\n		if (n < 10) return null;\n		let tmin = 1e400, tmax = -1e400;\n		for (let i = 0; i < n; i++) {\n			if (t[i] < tmin) tmin = t[i];\n			if (t[i] > tmax) tmax = t[i];\n		}\n		const base = tmax - tmin;\n		if (pmax === void 0) pmax = base / 2;\n		if (pmax <= pmin) return null;\n		let mean = 0;\n		for (let i = 0; i < n; i++) mean += y[i];\n		mean /= n;\n		const yc = new Float64Array(n);\n		for (let i = 0; i < n; i++) yc[i] = y[i] - mean;\n		let best = null;\n		const periods = new Float64Array(nP), sr = new Float64Array(nP), tc = new Float64Array(n);\n		for (let i = 0; i < n; i++) tc[i] = t[i] - tmin;\n		const s = new Float64Array(nPhase), c = new Float64Array(nPhase), f0 = 1 / pmin, df = (1 / pmax - 1 / pmin) / (nP - 1);\n		const trial = (f) => {\n			s.fill(0);\n			c.fill(0);\n			let bp = 0;\n			for (let i = 0; i < n; i++) {\n				const q = tc[i] * f, b = (q - Math.floor(q)) * nPhase | 0;\n				s[b] += yc[i];\n				c[b]++;\n			}\n			for (const q of qs) {\n				const nb = Math.max(1, Math.round(q * nPhase));\n				let ss = 0, cc = 0;\n				for (let b = 0; b < nb; b++) {\n					ss += s[b];\n					cc += c[b];\n				}\n				for (let i0 = 0; i0 < nPhase; i0++) {\n					const r = cc / n;\n					if (cc > 0 && r < 1 && ss < 0) {\n						const v = ss * ss / (cc * (1 - r));\n						if (v > bp) {\n							bp = v;\n							if (!best || v > best.v) best = {\n								v,\n								P: 1 / f,\n								phase: i0 / nPhase,\n								q,\n								depth: -ss / cc,\n								nIn: cc\n							};\n						}\n					}\n					const out = (i0 + nb) % nPhase;\n					ss += s[out] - s[i0];\n					cc += c[out] - c[i0];\n				}\n			}\n			return bp;\n		};\n		for (let k = 0; k < nP; k++) {\n			const f = f0 + df * k;\n			periods[k] = 1 / f;\n			sr[k] = Math.sqrt(trial(f) / n);\n		}\n		if (best) {\n			const f = 1 / best.P;\n			for (const m of [\n				1,\n				.5,\n				1 / 3,\n				2,\n				3\n			]) {\n				const g = f * m;\n				if (g < 1 / pmax || g > 1 / pmin) continue;\n				for (let j = -40; j <= 40; j++) trial(g + df * j / 40);\n			}\n		}\n		if (!best) return null;\n		return {\n			period: best.P,\n			phase: best.phase,\n			duration: best.q * best.P,\n			depth: best.depth,\n			nIn: best.nIn,\n			periods,\n			sr,\n			t0: tmin + best.phase * best.P\n		};\n	}\n	// src/lib/lcsearch.js\n	function searchPeriods({ t, y, baseline, cadenceMin }, opts = {}) {\n		const n = t.length;\n		const pmax = Math.max(opts.pmax || 0, baseline / 2), pmin = opts.pmin || Math.max(.05, 4 * cadenceMin / 1440);\n		const ls = lombScargle(t, y, {\n			fmin: 1 / pmax,\n			fmax: 1 / pmin,\n			ofac: 5,\n			nmax: 4e4\n		}), pk = bestPeak(ls.f, ls.p);\n		const bmin = Math.max(opts.pmin || (baseline > 200 ? .5 : .3), pmin);\n		const nP = Math.round(Math.min(15e4, Math.max(500, baseline * 120 * Math.min(1, 200 / baseline), 20 * baseline * (1 / bmin - 1 / pmax))));\n		const B = bls(t, y, {\n			pmin: bmin,\n			pmax,\n			nP,\n			nPhase: 400,\n			qs: [\n				.0025,\n				.005,\n				.0075,\n				.01,\n				.02,\n				.03,\n				.05,\n				.08\n			]\n		});\n		const A = {\n			ls: pk ? {\n				period: pk.period,\n				power: pk.power,\n				fap: fap(pk.power, n, ls.n),\n				nf: ls.n\n			} : null,\n			bls: B ? {\n				period: B.period,\n				depth: B.depth,\n				duration: B.duration,\n				t0: B.t0,\n				nIn: B.nIn,\n				nP\n			} : null,\n			pg: {\n				f: ls.f,\n				p: ls.p\n			},\n			blsSr: B ? {\n				periods: B.periods,\n				sr: B.sr\n			} : null\n		};\n		if (B) {\n			const ph = fold(t, y, B.period, B.t0 + B.duration / 2);\n			A.fold = {\n				ph,\n				bins: binned(ph, y, 120)\n			};\n		}\n		return A;\n	}\n	// src/lib/lcsearch.worker.js\n	onmessage = (e) => {\n		postMessage(searchPeriods(e.data.series, e.data.opts));\n	};\n})();\n";
+var blob = typeof self !== "undefined" && self.Blob && new Blob(["(self.URL || self.webkitURL).revokeObjectURL(self.location.href);", jsContent], { type: "text/javascript;charset=utf-8" });
+function WorkerWrapper(options) {
+	let objURL;
+	try {
+		objURL = blob && (self.URL || self.webkitURL).createObjectURL(blob);
+		if (!objURL) throw "";
+		const worker = new Worker(objURL, { name: options?.name });
+		worker.addEventListener("error", () => {
+			(self.URL || self.webkitURL).revokeObjectURL(objURL);
+		});
+		return worker;
+	} catch (e) {
+		return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(jsContent), { name: options?.name });
+	}
+}
+// src/engine/lightcurve.js
 var S3 = "https://stpubdata.s3.us-east-1.amazonaws.com/";
 var META_Q = {
 	name: "MAST · observation search (TESS, Kepler)",
@@ -15249,64 +15302,67 @@ async function lcLoad(k) {
 		return null;
 	}
 }
-function lcAnalyse(opts = {}) {
+var _worker = null;
+function runSearch(series, opts) {
+	if (_worker) {
+		_worker.terminate();
+		_worker = null;
+	}
+	return new Promise((res) => {
+		const here = () => res(searchPeriods(series, opts));
+		try {
+			const w = _worker = new WorkerWrapper();
+			w.onmessage = (e) => {
+				w.terminate();
+				if (_worker === w) _worker = null;
+				res(e.data);
+			};
+			w.onerror = () => {
+				w.terminate();
+				if (_worker === w) _worker = null;
+				here();
+			};
+			w.postMessage({
+				series,
+				opts
+			});
+		} catch (e) {
+			here();
+		}
+	});
+}
+var thin = (a) => {
+	const k = Math.max(1, Math.floor(a.length / 1200));
+	return Array.from(a).filter((_, i) => i % k === 0);
+};
+async function lcAnalyse(opts = {}) {
 	const d = LC.data;
 	if (!d || d.n < 20) return null;
-	const pmax = Math.max(opts.pmax || 0, d.baseline / 2), pmin = opts.pmin || Math.max(.05, 4 * d.cadenceMin / 1440);
-	const ls = lombScargle(d.t, d.y, {
-		fmin: 1 / pmax,
-		fmax: 1 / pmin,
-		ofac: 5,
-		nmax: 12e3
-	}), pk = bestPeak(ls.f, ls.p);
-	const B = bls(d.t, d.y, {
-		pmin: Math.max(.3, pmin),
-		pmax,
-		nP: Math.min(4e3, Math.max(500, Math.round(d.baseline * 120)))
+	publish({
+		busy: "search",
+		msg: `searching ${d.n.toLocaleString("en-US")} points for periods and transits…`
 	});
-	const A = {
-		ls: pk ? {
-			period: pk.period,
-			power: pk.power,
-			fap: fap(pk.power, d.n, ls.n),
-			nf: ls.n
-		} : null,
-		bls: B ? {
-			period: B.period,
-			depth: B.depth,
-			duration: B.duration,
-			t0: B.t0,
-			nIn: B.nIn
-		} : null,
-		pg: {
-			f: Array.from(ls.f),
-			p: Array.from(ls.p)
-		},
-		blsSr: B ? {
-			periods: Array.from(B.periods),
-			sr: Array.from(B.sr)
-		} : null
-	};
-	if (B) {
-		const ph = fold(d.t, d.y, B.period, B.t0 + B.duration / 2);
-		A.fold = {
-			ph: Array.from(ph),
-			bins: binned(ph, d.y, 120)
-		};
-	}
+	const A = await runSearch({
+		t: Float64Array.from(d.t),
+		y: Float64Array.from(d.y),
+		baseline: d.baseline,
+		cadenceMin: d.cadenceMin
+	}, opts);
+	if (LC.data !== d) return null;
 	LC.analysis = A;
 	publish({
+		busy: null,
 		analysis: {
 			ls: A.ls,
 			bls: A.bls,
 			fold: A.fold ? { bins: A.fold.bins } : null,
 			pg: {
-				f: A.pg.f.filter((_, i) => i % Math.max(1, Math.floor(A.pg.f.length / 1200)) === 0),
-				p: A.pg.p.filter((_, i) => i % Math.max(1, Math.floor(A.pg.p.length / 1200)) === 0)
+				f: thin(A.pg.f),
+				p: thin(A.pg.p)
 			},
 			blsSr: A.blsSr ? {
-				periods: A.blsSr.periods.filter((_, i) => i % Math.max(1, Math.floor(A.blsSr.periods.length / 1200)) === 0),
-				sr: A.blsSr.sr.filter((_, i) => i % Math.max(1, Math.floor(A.blsSr.sr.length / 1200)) === 0)
+				periods: thin(A.blsSr.periods),
+				sr: thin(A.blsSr.sr)
 			} : null
 		},
 		msg: `Lomb–Scargle: ${A.ls ? A.ls.period.toFixed(4) + " d (power " + A.ls.power.toFixed(3) + ", FAP " + (A.ls.fap < 1e-4 ? A.ls.fap.toExponential(1) : A.ls.fap.toFixed(3)) + ")" : "—"} · BLS transit: ${A.bls ? A.bls.period.toFixed(4) + " d, depth " + (A.bls.depth * 100).toFixed(3) + " %, " + (A.bls.duration * 24).toFixed(1) + " h" : "—"}`
@@ -15360,8 +15416,7 @@ Object.assign(api, {
 	lcExport,
 	lcSamples
 });
-//#endregion
-//#region src/engine/svgexport.js
+// src/engine/svgexport.js
 var esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 var num = (v) => (Math.round(v * 100) / 100).toString();
 var SvgCtx = class {
@@ -15756,20 +15811,20 @@ function exportSvg(opts = {}) {
 	return opts.text ? text : stats;
 }
 api.exportSvg = exportSvg;
-//#endregion
-//#region src/engine/loop.js
-var last = 0;
-var lastGw = 0;
+// src/engine/loop.js
+var last = 0, lastDraw = 0;
+var ease = (k, n) => 1 - Math.pow(1 - k, n);
 function frame(t) {
 	const dt = Math.min(.05, (t - last) / 1e3 || 0);
 	last = t;
+	const n60 = dt * 60;
 	if (V.FOLLOW) {
 		const w = V.FOLLOW === SUN ? [
 			0,
 			0,
 			0
 		] : navWorld(V.FOLLOW);
-		if (w) {
+		if (w && isFinite(w[0] + w[1] + w[2])) {
 			tgtCtr.x = w[0];
 			tgtCtr.y = w[1];
 			tgtCtr.z = w[2];
@@ -15777,9 +15832,9 @@ function frame(t) {
 	}
 	if (S.autorot && !dragging) V.tgtYaw += dt * .1;
 	if (keys.size) {
-		if (S.realScale) V.flySpeed = Math.min(V.flySpeed * 1.06 + .06, 150);
+		if (S.realScale) V.flySpeed = Math.min(V.flySpeed * Math.pow(1.06, n60) + .06 * n60, 150);
 		else V.flySpeed = 1;
-		const step = (S.realScale ? S.camZ * V.flySpeed : Math.max(S.camZ, camDist)) * .06;
+		const step = (S.realScale ? S.camZ * V.flySpeed : Math.max(S.camZ, camDist)) * .06 * n60;
 		let mx = 0, my = 0, mz = 0;
 		if (keys.has("w")) {
 			mx += camFwd[0];
@@ -15818,19 +15873,19 @@ function frame(t) {
 		S.pinned = null;
 		V.FOLLOW = null;
 	} else V.flySpeed = 1;
-	if (V.gwOnScreen && t - lastGw > 70) {
-		lastGw = t;
-		V.dirty = true;
-	}
-	const cs = Math.abs(ctr.x) + Math.abs(ctr.y) + Math.abs(ctr.z) + 1;
-	const anim = S.autorot && !dragging || dragging || keys.size > 0 || Math.abs(V.tgtYaw - S.yaw) > 1e-4 || Math.abs(V.tgtPitch - S.pitch) > 1e-4 || Math.abs(V.tgtCamZ - S.camZ) > S.camZ * 2e-4 + 1e-12 || Math.abs(tgtCtr.x - ctr.x) + Math.abs(tgtCtr.y - ctr.y) + Math.abs(tgtCtr.z - ctr.z) > cs * 1e-5;
+	if (t - lastDraw >= V.nextMs) V.dirty = true;
+	const near = Math.max(S.camZ * 1e-4, (Math.abs(ctr.x) + Math.abs(ctr.y) + Math.abs(ctr.z)) * 1e-14);
+	const anim = S.autorot && !dragging || dragging || keys.size > 0 || Math.abs(V.tgtYaw - S.yaw) > 1e-4 || Math.abs(V.tgtPitch - S.pitch) > 1e-4 || Math.abs(V.tgtCamZ - S.camZ) > S.camZ * 2e-4 + 1e-12 || Math.abs(tgtCtr.x - ctr.x) + Math.abs(tgtCtr.y - ctr.y) + Math.abs(tgtCtr.z - ctr.z) > near;
 	if (V.dirty || anim) {
-		ctr.x += (tgtCtr.x - ctr.x) * .18;
-		ctr.y += (tgtCtr.y - ctr.y) * .18;
-		ctr.z += (tgtCtr.z - ctr.z) * .18;
-		S.yaw += (V.tgtYaw - S.yaw) * .12;
-		S.pitch += (V.tgtPitch - S.pitch) * .12;
-		S.camZ = S.camZ > 0 && V.tgtCamZ > 0 ? S.camZ * Math.pow(V.tgtCamZ / S.camZ, .12) : S.camZ + (V.tgtCamZ - S.camZ) * .12;
+		const kc = ease(.18, n60), kv = ease(.12, n60);
+		ctr.x += (tgtCtr.x - ctr.x) * kc;
+		ctr.y += (tgtCtr.y - ctr.y) * kc;
+		ctr.z += (tgtCtr.z - ctr.z) * kc;
+		S.yaw += (V.tgtYaw - S.yaw) * kv;
+		S.pitch += (V.tgtPitch - S.pitch) * kv;
+		S.camZ = S.camZ > 0 && V.tgtCamZ > 0 ? S.camZ * Math.pow(V.tgtCamZ / S.camZ, kv) : S.camZ + (V.tgtCamZ - S.camZ) * kv;
+		V.dirty = false;
+		lastDraw = t;
 		try {
 			render();
 		} catch (err) {
@@ -15839,12 +15894,10 @@ function frame(t) {
 				console.error("render error:", err);
 			}
 		}
-		V.dirty = false;
 	}
 	requestAnimationFrame(frame);
 }
-//#endregion
-//#region src/engine/search.js
+// src/engine/search.js
 var _sugIdx = null;
 function sugIndex() {
 	if (_sugIdx) return _sugIdx;
@@ -15887,8 +15940,7 @@ function suggestList(q) {
 	}
 	return out;
 }
-//#endregion
-//#region src/engine/share.js
+// src/engine/share.js
 var HASH_KEYS = [
 	"ast",
 	"autorot",
@@ -15925,8 +15977,17 @@ var HASH_KEYS = [
 	"bubble",
 	"grid",
 	"ggrid",
-	"stations"
+	"stations",
+	"user",
+	"ruwe",
+	"labels",
+	"cme",
+	"neo",
+	"sat",
+	"sunAR",
+	"met"
 ];
+var OLD_KEYS = 36;
 function viewHash() {
 	let m = 0n;
 	HASH_KEYS.forEach((k, i) => {
@@ -15936,16 +15997,29 @@ function viewHash() {
 		S.yaw.toFixed(4),
 		S.pitch.toFixed(4),
 		S.camZ.toExponential(4),
-		ctr.x.toExponential(4),
-		ctr.y.toExponential(4),
-		ctr.z.toExponential(4),
+		ctr.x.toExponential(9),
+		ctr.y.toExponential(9),
+		ctr.z.toExponential(9),
 		S.realScale ? 1 : 0,
-		Math.round(S.tOffsetDays),
+		+S.tOffsetDays.toFixed(3),
 		m.toString(36)
 	];
 	parts.push(S.skyMode ? "s" + V.fovK.toPrecision(4) + "-" + (ST.on ? ST.id : "0") + "-" + (ST.blink ? ST.blinkWith : "0") : "x");
-	parts.push("b20261025-1157");
+	parts.push("k" + HASH_KEYS.length);
+	if (S.pm && Math.abs(S.pmYears) > 100) parts.push("t" + S.pmYears);
+	const f = followName();
+	if (f) parts.push("f" + f);
+	parts.push("b20261228-2121");
 	return "v1_" + parts.join("_");
+}
+var _fo = null, _fn = "";
+function followName() {
+	if (V.FOLLOW !== _fo) {
+		_fo = V.FOLLOW;
+		const n = nameOf(_fo), hit = _fo && findByName(n);
+		_fn = hit && hit[1] === _fo ? encodeURIComponent(n).replace(/_/g, "%5F") : "";
+	}
+	return _fn;
 }
 function parse36(s) {
 	let m = 0n;
@@ -15962,18 +16036,27 @@ function applyHash() {
 		if (!h.startsWith("v1_")) return;
 		const p = h.split("_");
 		if (p.length < 10) return;
-		S.yaw = V.tgtYaw = +p[1];
-		S.pitch = V.tgtPitch = +p[2];
-		S.camZ = V.tgtCamZ = +p[3];
-		ctr.x = tgtCtr.x = +p[4];
-		ctr.y = tgtCtr.y = +p[5];
-		ctr.z = tgtCtr.z = +p[6];
+		const num = p.slice(1, 7).map(Number);
+		if (num.some((x) => !isFinite(x)) || !(num[2] > 0)) return;
 		S.realScale = p[7] === "1";
 		syncToggle("t-real", S.realScale);
-		S.tOffsetDays = +p[8] || 0;
+		const zr = zoomRange();
+		S.yaw = V.tgtYaw = num[0];
+		S.pitch = V.tgtPitch = Math.max(-1.57, Math.min(1.57, num[1]));
+		S.camZ = V.tgtCamZ = Math.max(zr[0], Math.min(zr[1], num[2]));
+		ctr.x = tgtCtr.x = num[3];
+		ctr.y = tgtCtr.y = num[4];
+		ctr.z = tgtCtr.z = num[5];
+		const part = (c) => {
+			const x = p.find((q, i) => i >= 10 && q[0] === c);
+			return x && x.slice(1);
+		};
+		const years = part("t") !== void 0 ? +part("t") : +p[8] / 365.25;
+		if (years) setTime(sliderOf(years));
 		const m = parse36(p[9]);
+		const known = +part("k") || OLD_KEYS;
 		HASH_KEYS.forEach((k, i) => {
-			if (!TOGGLE_REG[k]) return;
+			if (!TOGGLE_REG[k] || i >= known) return;
 			const v = !!(m & 1n << BigInt(i));
 			S[k] = v;
 			syncToggle(TOGGLE_REG[k], v);
@@ -15985,10 +16068,15 @@ function applyHash() {
 			setSurvey(q[1] && q[1] !== "0" ? q[1] : null);
 			if (q[2] && q[2] !== "0") setBlink(true, q[2]);
 		}
+		const f = part("f"), hit = f && findByName(decodeURIComponent(f));
+		if (hit) {
+			if (isSolar(hit[1])) placeBody(hit[1]);
+			V.FOLLOW = hit[1];
+		}
 		const b = p.find((x, i) => i >= 10 && x[0] === "b" && x.length > 6);
-		if (b && b.slice(1) !== "20261025-1157") {
+		if (b && b.slice(1) !== "20261228-2121") {
 			linkBuild = b.slice(1);
-			setTimeout(() => msg(`This link was made on data build ${linkBuild}; this is 20261025-1157 — the catalogues may have moved since`), 1500);
+			setTimeout(() => msg(`This link was made on data build ${linkBuild}; this is 20261228-2121 — the catalogues may have moved since`), 1500);
 		}
 		V.dirty = true;
 	} catch (e) {}
@@ -16015,8 +16103,7 @@ function share() {
 	return u;
 }
 api.share = share;
-//#endregion
-//#region src/engine/tour.js
+// src/engine/tour.js
 var TOUR = [
 	{
 		t: "1 · Earth — home",
@@ -16145,8 +16232,7 @@ api.tour = {
 	},
 	end: tourEnd
 };
-//#endregion
-//#region src/engine/index.js
+// src/engine/index.js
 api.clickToggle = clickToggle;
 api.suggest = suggestList;
 api.getS = () => S;
@@ -16222,6 +16308,7 @@ window.__ku = {
 	get gaiaRaw() {
 		return gaiaRaw;
 	},
+	needGaiaQ,
 	get gaiaQ() {
 		return gaiaQ;
 	},
@@ -16259,4 +16346,3 @@ loadEphem();
 loadGaia();
 loadExtragal();
 requestAnimationFrame(frame);
-//#endregion

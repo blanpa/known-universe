@@ -47,10 +47,12 @@ threading.Thread(target=live_loop, daemon=True).start()
 import refresh_data
 
 while True:
+    wait = INTERVAL
     try:
         print("update running…", flush=True)
         refresh_data.refresh(WORK, DST, "/app")
         print("update done ->", DST, flush=True)
     except Exception as e:
         print("update failed:", repr(e), flush=True)
-    time.sleep(INTERVAL)
+        wait = min(INTERVAL, 6 * 3600)             # a source was down: not another week
+    time.sleep(wait)

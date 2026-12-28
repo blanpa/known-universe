@@ -4,7 +4,7 @@ import { LIVE } from '../lib/live.js';
 import { ctx } from './canvas.js';
 import { LBL, P_HUD } from './labels.js';
 import { D2R, PLANETS, eclDir, solarJD } from './solar-data.js';
-import { S, V } from './state.js';
+import { S, V, wake } from './state.js';
 import { H, W } from './view.js';
 // ---- EPIC: today's photo of Earth as the glyph texture (lazy, CORS image) ----
 let _epicImg=null,_epicState=0;
@@ -334,7 +334,7 @@ export function drawSurface(){ LBL.prio=P_HUD;
   ctx.fillText(`Earth surface · ${SURF.lat.toFixed(2)}°, ${SURF.lon.toFixed(2)}° · ${mpp<1000?Math.round(mpp)+' m':(mpp/1000).toFixed(1)+' km'}/px`, 16, H-46);
   ctx.fillStyle='rgba(150,165,195,0.6)';
   ctx.fillText(`NASA GIBS · VIIRS true color · ${surfDate()} — drag to pan · scroll out to leave`, 16, H-32);
-  V.dirty=SURF.cache.size<4?true:V.dirty;                 // keep painting while first tiles arrive
+  if(SURF.cache.size<4) wake(100);                        // keep painting while first tiles arrive
 }
 export function surfPan(dx,dy){
   const mpp=surfMpp(), latR=SURF.lat*D2R;

@@ -67,6 +67,8 @@ export function angular(A,B){
 const vantageText=()=> (Math.hypot(ctr.x,ctr.y,ctr.z)<1e-9) ? 'Sun' : `view centre (${ctr.x.toPrecision(4)}, ${ctr.y.toPrecision(4)}, ${ctr.z.toPrecision(4)} world)`;
 export function angularText(A,B){
   const { sep, pa }=angular(A,B);
-  const sepT = sep>=1 ? `${Math.floor(sep)}°${String(Math.round((sep-Math.floor(sep))*60)).padStart(2,'0')}′` : sep*60>=1 ? `${Math.floor(sep*60)}′${String(Math.round((sep*60-Math.floor(sep*60))*60)).padStart(2,'0')}″` : `${(sep*3600).toFixed(1)}″`;
+  // rounded once in the smaller unit, so that 59.99′ becomes 1°00′ and not 0°60′
+  const two=(v,big,small)=>{ const n=Math.round(v*60); return `${Math.floor(n/60)}${big}${String(n%60).padStart(2,'0')}${small}`; };
+  const sepT = Math.round(sep*3600)>=3600 ? two(sep,'°','′') : sep*60>=1 ? two(sep*60,'′','″') : `${(sep*3600).toFixed(1)}″`;
   return `sep ${sepT} · PA ${pa.toFixed(1)}°`;
 }

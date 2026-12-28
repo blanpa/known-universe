@@ -2,6 +2,7 @@
   // The telescope: the sky as photographed. Park at the Sun, pick a survey, zoom the field
   // of view with the wheel. Blink two epochs and whatever hops between them is a star that
   // moves — the way Pluto and most brown dwarfs were found.
+  import { sexa } from '../lib/sexagesimal.js';
   import { api } from '../lib/api.js';
   import { camera, crossmatch, fieldQuery, measureLog, movers, observer, samp, selection, survey, userLayer } from '../lib/stores.js';
   import Icon from './Icon.svelte';
@@ -12,8 +13,7 @@
     { id: 'ps1',   n: 'Pan-STARRS', sub: 'DR1, 2010–2014',                 band: 'g·r·z' },
   ];
   const fovText = f => f >= 1 ? `${f.toFixed(f < 10 ? 1 : 0)}°` : f >= 1 / 60 ? `${(f * 60).toFixed(1)}′` : `${(f * 3600).toFixed(0)}″`;
-  const hms = ra => { const h = ra / 15, hh = Math.floor(h), m = (h - hh) * 60, mm = Math.floor(m);
-    return `${hh}h ${String(mm).padStart(2, '0')}m ${((m - mm) * 60).toFixed(0).padStart(2, '0')}s`; };
+  const hms = ra => { const [h, m, s] = sexa(ra / 15, 0); return `${h % 24}h ${m}m ${s}s`; };
   const dms = d => { const s = d < 0 ? '−' : '+', a = Math.abs(d), dd = Math.floor(a), m = (a - dd) * 60;
     return `${s}${dd}° ${String(Math.floor(m)).padStart(2, '0')}′`; };
   let other = $derived($survey.blinkWith === $survey.id ? ($survey.id === 'dss' ? 'ps1' : 'dss') : $survey.blinkWith);

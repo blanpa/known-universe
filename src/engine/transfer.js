@@ -6,7 +6,7 @@ import { pathBegin, pathPt, pathStroke } from './draw.js';
 import { fmt } from './hud.js';
 import { LBL, P_PROBE, P_SEL } from './labels.js';
 import { navPhys, navWorld } from './nav.js';
-import { PLANETS, dateStr, eclToWorld, elementsAt, keplerEcl, keplerSB, orbPoint, solarJD } from './solar-data.js';
+import { PLANETS, dateStr, eclToWorld, elementsAt, orbPoint, solarJD } from './solar-data.js';
 import { solarProj } from './solar.js';
 import { S, V } from './state.js';
 import { project, scale } from './view.js';

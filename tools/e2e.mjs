@@ -77,7 +77,7 @@ async function open(vp, mobile, hash) {
   const page = await ctx.newPage();
   const errs = [], glErrs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message.slice(0, 160)));
-  page.on('console', m => { if (m.type() === 'error' && !/404|429|403|Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 160));
+  page.on('console', m => { if (m.type() === 'error' && !/404|429|403|Failed to load resource|blocked by CORS policy/.test(m.text())) errs.push(m.text().slice(0, 160));
     if (/GL_INVALID|WebGL: INVALID/.test(m.text())) glErrs.push(m.text().replace(/^\[[^\]]*\] /, '').slice(0, 120)); });   // a rejected draw call = a layer silently missing
   await page.goto(BASE + '?r=' + (n++) + (hash ? '#' + hash : ''), { waitUntil: 'load' });
   await page.waitForFunction(() => window.__kuapi && location.hash.includes('v1_'), null, { timeout: 40000 });
@@ -201,7 +201,7 @@ async function open(vp, mobile, hash) {
   await page.waitForTimeout(600);
   await page.evaluate(() => { window.__kuapi.skyView(true, 'selection'); window.__kuapi.lookAt(39.9, 60.8); window.__kuapi.setFov(10); });
   await page.waitForTimeout(1200);
-  const vantage = await page.evaluate(() => { const p = window.__ku.projDir(-0.0000001, 0, 0); const sun = window.__ku.sunScreen ? window.__ku.sunScreen() : null;
+  const vantage = await page.evaluate(() => { const sun = window.__ku.sunScreen ? window.__ku.sunScreen() : null;
     return { band: document.querySelector('#hud-head .ctx-band')?.textContent, sun, cx: innerWidth / 2, cy: innerHeight / 2 }; });
   ok(/^Sky from/.test(vantage.band || ''), 'telescope stands at another star (' + vantage.band + ')');
   ok(vantage.sun && Math.hypot(vantage.sun.x - vantage.cx, vantage.sun.y - vantage.cy) < 40, `from Alpha Centauri the Sun sits at RA 39.9° Dec +60.8° (${vantage.sun ? Math.round(vantage.sun.x - vantage.cx) + ',' + Math.round(vantage.sun.y - vantage.cy) + ' px off centre' : 'not projected'})`);
@@ -307,7 +307,7 @@ async function open(vp, mobile, hash) {
   }
   // a Gaia star picked in the telescope carries its quality record: Bailer-Jones distance range, errors, RUWE
   {
-    const pk = await page.evaluate(async () => { const api = window.__kuapi, raw = window.__ku.gaiaRaw, q = window.__ku.gaiaQ; if (!raw || !q) return { err: 'no gaia_q.bin' };
+    const pk = await page.evaluate(async () => { const api = window.__kuapi, raw = window.__ku.gaiaRaw; if (!raw) return { err: 'no Gaia cloud' };
       const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), n = raw.length / 8 | 0; let best = null;
       for (let i = 0; i < n; i++) { const ra = dv.getUint16(i * 8, true) * (360 / 65535), de = dv.getUint16(i * 8 + 2, true) * (180 / 65535) - 90, g = dv.getUint8(i * 8 + 6) / 255 * 28 - 2;
         if (Math.abs(ra - 217.406) < 0.004 && Math.abs(de + 62.671) < 0.004 && g > 19) best = { i, ra, de, g }; }   // the faint G≈21 star an arcminute from Proxima
@@ -317,7 +317,8 @@ async function open(vp, mobile, hash) {
       const d = best.de * Math.PI / 180, r = best.ra * Math.PI / 180, p = window.__ku.projDir(Math.cos(d) * Math.cos(r), Math.cos(d) * Math.sin(r), Math.sin(d));
       const c = window.__ku.fieldCentre(); return { x: p.x, y: p.y, g: best.g, centre: [+c[0].toFixed(3), +c[1].toFixed(3)], target: [+best.ra.toFixed(3), +best.de.toFixed(3)], band: document.querySelector('#hud-head .ctx-band')?.textContent, where: document.querySelector('#hud-head .ctx-where')?.textContent }; });
     if (pk.err) ok(false, 'Gaia quality record: ' + pk.err);
-    else { await page.mouse.click(pk.x, pk.y); await page.waitForTimeout(1200);
+    else { await page.mouse.click(pk.x, pk.y);   // the quality file is fetched for the first card: wait for the card, not for a time
+      await page.waitForFunction(() => /Gaia DR3/.test(document.getElementById('info')?.textContent || '') && /RUWE/.test(document.getElementById('info').textContent), null, { timeout: 30000 }).catch(() => {});
       const card = await page.evaluate(() => document.getElementById('info')?.textContent.replace(/\s+/g, ' ') || '');
       ok(/Gaia DR3/.test(card) && /Bailer-Jones geometric 16–84 %/.test(card) && /Parallax error± /.test(card) && /RUWE/.test(card), `a picked Gaia star shows its Bailer-Jones range, parallax error and RUWE (${card.slice(0, 90)}… | clicked ${pk.x.toFixed(0)},${pk.y.toFixed(0)} centre ${pk.centre} target ${pk.target} ${pk.band} ${pk.where})`);
       await page.evaluate(() => { window.__kuapi.deselect?.(); window.__kuapi.skyView(false); }); }
@@ -327,7 +328,9 @@ async function open(vp, mobile, hash) {
     const ob = await page.evaluate(async () => { const api = window.__kuapi; api.skyView(false); api.setObserver({ lat: 48.137, lon: 11.575, elev: 520, name: 'Munich' });
       api.doSearch('Polaris'); await new Promise(r => setTimeout(r, 2000)); const pol = document.getElementById('info')?.textContent.replace(/\s+/g, ' ') || '';
       api.doSearch('Mars'); await new Promise(r => setTimeout(r, 2000)); const mars = document.getElementById('info')?.textContent.replace(/\s+/g, ' ') || '';
-      api.skyView(true); api.lookAt(0, 48); api.setFov(60); api.setInstrument({ preset: 2 }); api.setObserver({ frame: 'date' }); await new Promise(r => setTimeout(r, 2500));
+      // 10° above the southern horizon, whatever the hour: on the meridian, so RA = the local sidereal time
+      const lst = (280.46061837 + 360.98564736629 * (Date.now() / 86400000 + 2440587.5 - 2451545) + 11.575) % 360;
+      api.skyView(true); api.lookAt(lst, 48.137 - 80); api.setFov(60); api.setInstrument({ preset: 2 }); api.setObserver({ frame: 'date' }); await new Promise(r => setTimeout(r, 2500));
       const st = document.getElementById('skystatus')?.textContent.replace(/\s+/g, ' ') || '', stat = { ...window.__ku.obsStat }, chart = api.finderChart('e2e');
       api.setObserver({ on: false, frame: 'icrs' }); api.setInstrument({ frameOn: false }); api.skyView(false); api.deselect?.();
       const alt = +(pol.match(/alt (-?[\d.]+)°/) || [])[1], az = +(pol.match(/az ([\d.]+)°/) || [])[1];
@@ -361,7 +364,7 @@ async function open(vp, mobile, hash) {
       try { const n = await api.lcSearch(); if (!n) return { skip: 'no light curves listed' };
         const chips = [...document.querySelectorAll('#hud-analysis .lc-obs .chip')]; let k = chips.findIndex(c => /TESS s89/.test(c.textContent)); if (k < 0) k = chips.findIndex(c => /TESS/.test(c.textContent));
         const d = await api.lcLoad(k); if (!d) return { skip: 'load failed: ' + document.querySelector('#hud-analysis .hint')?.textContent };
-        const a = api.lcAnalyse(); const csv = api.lcExport({ text: true }); api.deselect?.();
+        const a = await api.lcAnalyse(); const csv = api.lcExport({ text: true }); api.deselect?.();
         return { n: d.n, sector: d.sector, bls: a && a.bls, ls: a && a.ls, csvRows: csv.split('\n').length }; } catch (e) { return { skip: String(e) }; } });
     if (lc.skip) notes.push('skip light curve (network): ' + lc.skip);
     else { ok(lc.n > 10000 && lc.bls && Math.abs(lc.bls.period - 6.268) < 0.05 && lc.bls.depth > 0.0001 && lc.bls.depth < 0.0006, `TESS sector ${lc.sector}: ${lc.n} points, BLS finds pi Men c at ${lc.bls?.period.toFixed(4)} d, depth ${(lc.bls?.depth * 100).toFixed(3)} % (published 6.2679 d, 0.03 %)`);

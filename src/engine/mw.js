@@ -27,6 +27,7 @@ export function calcLens(){
 }
 // ---- Milky Way: galactic plane band + Sgr A* ----
 export let sgraScreen=null;
+export function hideMW(){ sgraScreen=null; }
 // ---- Milky Way structural model (data-informed schematic: Reid+ 2019 arm geometry) ----
 const MW_R0=8178;                              // Sun -> galactic centre (pc)
 function mwWorld(r,th){                        // galactocentric polar -> world position

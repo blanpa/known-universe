@@ -7,9 +7,9 @@
 import { LIVE, satEcl } from '../lib/live.js';
 import { ctx } from './canvas.js';
 import { CAT } from './data.js';
-import { PLANETS, eclToWorld, solarJD } from './solar-data.js';
+import { PLANETS, eclDir, eclToWorld, solarJD } from './solar-data.js';
 import { bodyPx, solarProj } from './solar.js';
-import { S, V } from './state.js';
+import { S, V, wake } from './state.js';
 import { camDir2, project } from './view.js';
 
 const GM=398600.4418, RE=6371;                                 // km³/s², km
@@ -38,6 +38,8 @@ export function stationEcl(st,jd){
   if(s){ const e=satEcl(s,jd); if(e){ st._live=s; return e; } }
   st._live=null; return schematic(st,jd);
 }
+// ms until a low orbit (7.6 km/s) has moved half a pixel, with the Earth drawn px in radius
+export const orbitWake=px=>Math.max(33,Math.min(1000,0.5*6371/7.6*1000/px));
 export function drawStations(A){
   if(!STATIONS.length) return;
   const earth=PLANETS.find(p=>p.n==='Earth'); if(!earth||!earth._e||!earth._p) return;
@@ -48,14 +50,15 @@ export function drawStations(A){
     const l=Math.hypot(e[0],e[1],e[2]);
     if(S.realScale){ const w=eclToWorld(earth._e[0]+e[0]/K, earth._e[1]+e[1]/K, earth._e[2]+e[2]/K);
       const p=project(w[0],w[1],w[2]); return p.depth>V.NEAR?[p.x,p.y]:null; }
-    const u=[e[0]/l,e[2]/l,e[1]/l], d2=camDir2(u);              // compact: exploded shells by log(orbit radius)
+    const d2=camDir2(eclDir(e[0]/l,e[1]/l,e[2]/l));             // compact: exploded shells by log(orbit radius)
     const t=Math.min(1.25,Math.max(0,(Math.log10(l)-LOG_LO)/(LOG_HI-LOG_LO))), sep=px+5+t*(px*2.0+36);
     return [ep.x+d2[0]*sep, ep.y+d2[1]*sep];
   };
   const g=Math.max(1,Math.min(2.6,px/60));                     // the glyph grows a little with the Earth
   let any=false;
   for(const st of STATIONS){
-    const e=stationEcl(st,jd); if(!e) continue;
+    const was=st._live, e=stationEcl(st,jd); if(!e) continue;
+    if(!!was!==!!st._live&&st===S.pinned) V.lastInfo=undefined;   // the card was written before the elements were looked up
     st._alt=Math.hypot(e[0],e[1],e[2])-RE;
     const xy=place(e); if(!xy) continue; const [x,y]=xy;
     // one revolution of its orbit, from the same source as the point
@@ -74,5 +77,5 @@ export function drawStations(A){
     solarProj.push({o:st,x,y,px:Math.max(6,4*g)});
     any=true;
   }
-  if(any) V.dirty=true;                                        // they move — keep animating while visible
+  if(any) wake(orbitWake(px));                                 // they move — keep animating while visible
 }

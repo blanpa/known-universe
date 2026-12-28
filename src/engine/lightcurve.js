@@ -5,7 +5,8 @@
 import { api } from '../lib/api.js';
 import { csvOf, download } from '../lib/export.js';
 import { parseFITSTables } from '../lib/fits.js';
-import { bestPeak, binned, bls, fap, fold, lombScargle } from '../lib/periodogram.js';
+import { searchPeriods } from '../lib/lcsearch.js';
+import SearchWorker from '../lib/lcsearch.worker.js?worker&inline';
 import { count, tfetch } from '../lib/sources.js';
 import { lightcurve as store } from '../lib/stores.js';
 import { nameOf, physPos } from './entity.js';
@@ -73,16 +74,26 @@ export async function lcLoad(k){
     return LC.data;
   }catch(e){ publish({ busy:null, msg:'load failed: '+(e.name==='AbortError'?'timeout':e.message) }); return null; }
 }
-export function lcAnalyse(opts={}){
+// the search itself, in a worker: it used to hold the page for half a minute on a Kepler star
+let _worker=null;
+function runSearch(series,opts){
+  if(_worker){ _worker.terminate(); _worker=null; }                    // a new question: the old answer is not wanted
+  return new Promise(res=>{
+    const here=()=>res(searchPeriods(series,opts));
+    try{ const w=_worker=new SearchWorker();
+      w.onmessage=e=>{ w.terminate(); if(_worker===w) _worker=null; res(e.data); };
+      w.onerror=()=>{ w.terminate(); if(_worker===w) _worker=null; here(); };   // workers may be forbidden (an embedded page): slower, but it works
+      w.postMessage({ series, opts }); }
+    catch(e){ here(); } });
+}
+const thin=a=>{ const k=Math.max(1,Math.floor(a.length/1200)); return Array.from(a).filter((_,i)=>i%k===0); };   // enough for the plot
+export async function lcAnalyse(opts={}){
   const d=LC.data; if(!d||d.n<20) return null;
-  const pmax=Math.max(opts.pmax||0, d.baseline/2), pmin=opts.pmin||Math.max(0.05, 4*d.cadenceMin/1440);
-  const ls=lombScargle(d.t,d.y,{ fmin:1/pmax, fmax:1/pmin, ofac:5, nmax:12000 }), pk=bestPeak(ls.f,ls.p);
-  const B=bls(d.t,d.y,{ pmin:Math.max(0.3,pmin), pmax, nP:Math.min(4000,Math.max(500,Math.round(d.baseline*120))) });
-  const A={ ls:pk?{ period:pk.period, power:pk.power, fap:fap(pk.power,d.n,ls.n), nf:ls.n }:null, bls:B?{ period:B.period, depth:B.depth, duration:B.duration, t0:B.t0, nIn:B.nIn }:null,
-    pg:{ f:Array.from(ls.f), p:Array.from(ls.p) }, blsSr:B?{ periods:Array.from(B.periods), sr:Array.from(B.sr) }:null };
-  if(B){ const ph=fold(d.t,d.y,B.period,B.t0+B.duration/2); A.fold={ ph:Array.from(ph), bins:binned(ph,d.y,120) }; }
+  publish({ busy:'search', msg:`searching ${d.n.toLocaleString('en-US')} points for periods and transits…` });
+  const A=await runSearch({ t:Float64Array.from(d.t), y:Float64Array.from(d.y), baseline:d.baseline, cadenceMin:d.cadenceMin }, opts);
+  if(LC.data!==d) return null;                                         // another curve was loaded meanwhile
   LC.analysis=A;
-  publish({ analysis:{ ls:A.ls, bls:A.bls, fold:A.fold?{ bins:A.fold.bins }:null, pg:{ f:A.pg.f.filter((_,i)=>i%Math.max(1,Math.floor(A.pg.f.length/1200))===0), p:A.pg.p.filter((_,i)=>i%Math.max(1,Math.floor(A.pg.p.length/1200))===0) }, blsSr:A.blsSr?{ periods:A.blsSr.periods.filter((_,i)=>i%Math.max(1,Math.floor(A.blsSr.periods.length/1200))===0), sr:A.blsSr.sr.filter((_,i)=>i%Math.max(1,Math.floor(A.blsSr.sr.length/1200))===0) }:null },
+  publish({ busy:null, analysis:{ ls:A.ls, bls:A.bls, fold:A.fold?{ bins:A.fold.bins }:null, pg:{ f:thin(A.pg.f), p:thin(A.pg.p) }, blsSr:A.blsSr?{ periods:thin(A.blsSr.periods), sr:thin(A.blsSr.sr) }:null },
     msg:`Lomb–Scargle: ${A.ls?A.ls.period.toFixed(4)+' d (power '+A.ls.power.toFixed(3)+', FAP '+(A.ls.fap<1e-4?A.ls.fap.toExponential(1):A.ls.fap.toFixed(3))+')':'—'} · BLS transit: ${A.bls?A.bls.period.toFixed(4)+' d, depth '+(A.bls.depth*100).toFixed(3)+' %, '+(A.bls.duration*24).toFixed(1)+' h':'—'}` });
   return A;
 }

@@ -8,6 +8,7 @@ import { airmass, altaz, apparentOf, dateOfICRS, fmtHM, icrsOfDate, jdOf, radec,
 import { observer as store } from '../lib/stores.js';
 import { ctx, cv } from './canvas.js';
 import { pathBegin, pathPt, pathStroke } from './draw.js';
+import { dmsOf, hmsOf } from './entity.js';
 import { glcv } from './gl.js';
 import { LBL, P_GRID, P_HUD } from './labels.js';
 import { SKY_R_PC, fovDeg } from './survey.js';
@@ -61,12 +62,11 @@ export function skyOf(dirICRS, jd=jdNow()){                   // everything an o
   return out;
 }
 export const compass=az=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(az/22.5)%16];
-const hms=ra=>{ ra=((ra%360)+360)%360; const h=ra/15, hh=Math.floor(h), m=(h-hh)*60, mm=Math.floor(m), s=(m-mm)*60; return `${String(hh).padStart(2,'0')}h${String(mm).padStart(2,'0')}m${s.toFixed(1).padStart(4,'0')}s`; };
-const dms=d=>{ const sg=d<0?'−':'+', a=Math.abs(d), dd=Math.floor(a), m=(a-dd)*60, mm=Math.floor(m), s=(m-mm)*60; return `${sg}${String(dd).padStart(2,'0')}°${String(mm).padStart(2,'0')}′${s.toFixed(0).padStart(2,'0')}″`; };
 // card rows for an ICRS direction: apparent place, and with an observer alt/az, airmass, rise/transit/set
 export function observeRows(dirICRS){
+  if(Math.abs(S.pmYears)>100) return [];                       // the solar clock stops at ±100 yr, and so do precession and sidereal time here
   const jd=jdNow(), sk=skyOf(dirICRS,jd), rows=[];
-  rows.push(['Apparent place',`${hms(sk.ra)} ${dms(sk.dec)} · equinox of date, aberration applied · ${new Date((jd-2440587.5)*86400000).toISOString().slice(0,16).replace('T',' ')} UT`]);
+  rows.push(['Apparent place',`${hmsOf(sk.ra)} ${dmsOf(sk.dec)} · equinox of date, aberration applied · ${new Date((jd-2440587.5)*86400000).toISOString().slice(0,16).replace('T',' ')} UT`]);
   if(!OBS.on) return rows;
   const up=sk.altRef>0;
   rows.push([`From ${OBS.name||OBS.lat.toFixed(2)+'°, '+OBS.lon.toFixed(2)+'°'}`, `${up?'up':'below the horizon'} · alt ${sk.altRef.toFixed(1)}° · az ${sk.az.toFixed(1)}° (${compass(sk.az)})${up?` · airmass ${sk.airmass.toFixed(2)}`:''} · HA ${sk.ha>=0?'+':'−'}${Math.abs(sk.ha).toFixed(2)}h`]);
@@ -123,7 +123,7 @@ export function finderChart(title){
   const jd=jdNow(), f=[Math.atan2(camFwd[1],camFwd[0])*57.29578, Math.asin(Math.max(-1,Math.min(1,camFwd[2])))*57.29578], ap=radec(dateOfICRS(camFwd,jd)), k=W2/W;
   c.fillStyle='#0b0e16'; c.fillRect(0,H2,W2,leg); c.fillStyle='#e9edfa'; c.font=`${Math.round(13*k)}px ui-monospace,monospace`;
   const fov=fovDeg(), ft=v=>v>=1?v.toFixed(2)+'°':(v*60).toFixed(1)+'′';
-  c.fillText(`${title||'Field'} · centre α ${hms((f[0]+360)%360)} δ ${dms(f[1])} (ICRS)  ·  of date α ${hms(ap[0])} δ ${dms(ap[1])}`, 12*k, H2+22*k);
+  c.fillText(`${title||'Field'} · centre α ${hmsOf((f[0]+360)%360)} δ ${dmsOf(f[1])} (ICRS)  ·  of date α ${hmsOf(ap[0])} δ ${dmsOf(ap[1])}`, 12*k, H2+22*k);
   c.fillText(`field ${ft(fov)} across the long side · ${(fov*3600/Math.max(W,H)).toFixed(2)}″/px · ${new Date((jd-2440587.5)*86400000).toISOString().slice(0,16).replace('T',' ')} UT${OBS.on?` · observer ${OBS.name||OBS.lat.toFixed(3)+'°, '+OBS.lon.toFixed(3)+'°'}`:''}${OBS.frameOn?` · frame ${OBS.instr||OBS.fl+' mm'}`:''}`, 12*k, H2+44*k);
   c.fillText('north up · east left · Known Universe', 12*k, H2+64*k);
   // N/E arrows

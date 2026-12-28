@@ -8,12 +8,14 @@ import { tNow } from './motion.js';
 import { sgraScreen } from './mw.js';
 import { CLUSTERS, CLU_T, DSO, DSO_T, PULSARS, SGRA } from './sky-data.js';
 import { solarJD } from './solar-data.js';
-import { S, V } from './state.js';
+import { S, V, wake } from './state.js';
 import { H, W, camDir2, camPos, lodA, project, scale } from './view.js';
 // ---- deep-sky objects (nebulae & clusters) ----
 export let dsoProj=[];
 export let pulsarProj=[];
 export let cluProj=[];
+// the layer is not drawn in this view: nothing of it may be picked from an earlier frame's list
+export function hideDeep(){ dsoProj.length=0; pulsarProj.length=0; cluProj.length=0; }
 // a GW event is visible → frame loop keeps the ripples moving
 export function drawDSO(){ LBL.prio=P_DEEP;
   dsoProj.length=0; if(!S.dso) return;
@@ -34,7 +36,7 @@ export function drawDSO(){ LBL.prio=P_DEEP;
     else{
     ctx.drawImage(blobSprite(c[0],c[1],c[2],0.62,0.24), p.x-sz*1.9, p.y-sz*1.9, sz*3.8, sz*3.8);
     if(o.t==='GW'){                              // spacetime ripples spreading from the merger
-      V.gwOnScreen=true;
+      wake(70);                                  // ~14 fps are enough for the ripples
       const ph=(performance.now()/2600)%1;
       for(let k=0;k<3;k++){ const f=(ph+k/3)%1, rr=sz*(0.9+f*3.6);
         ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,6.2832);

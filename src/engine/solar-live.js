@@ -7,7 +7,8 @@ import { offscr, pathBegin, pathPt, pathStroke } from './draw.js';
 import { LBL, P_SMALL } from './labels.js';
 import { D2R, PLANETS, eclDir, eclToWorld, keplerSB, orbPoint, solarJD } from './solar-data.js';
 import { bodyPx, drawOrbitEllipse, solarProj } from './solar.js';
-import { S, V } from './state.js';
+import { S, V, wake } from './state.js';
+import { orbitWake } from './stations.js';
 import { AU_PC, camDir2, project, scale } from './view.js';
 // ---- live layer: CME fronts (NASA DONKI) + upcoming NEO flybys (NASA NeoWs) ----
 // CME direction: DONKI lat/lon are Stonyhurst (Earth at lon 0, west positive).
@@ -162,7 +163,7 @@ export function drawSats(A){ LBL.prio=P_SMALL;
   if(!earth||!earth._e||!earth._p) return;
   const ep=earth._p, px=bodyPx(earth.rk,ep.depth);
   if(px<10) return;
-  const jd=solarJD(); let drawn=0, nSl=0, nDeb=0;
+  const jd=solarJD(); let drawn=0, nSl=0, nDeb=0, waiting=false;
   const LOG_LO=Math.log10(6600), LOG_HI=Math.log10(50000);
   // SGP4 for the full catalogue (Starlink!) is too hot for every frame — propagate a
   // rotating batch and draw the rest from last frame's position (full refresh ≲0.1 s)
@@ -175,7 +176,7 @@ export function drawSats(A){ LBL.prio=P_SMALL;
     let e;
     if(((k-SATCUR+N)%N)<BUD){ e=satEcl(s,jd); s._e3=e||null; }
     else e=s._e3;                               // outside the batch: cached, or wait for it
-    if(!e) continue;
+    if(!e){ if(s._e3===undefined) waiting=true; continue; }
     const l=Math.hypot(e[0],e[1],e[2]); if(!isFinite(l)||l<6400) continue;
     let x,y;
     if(S.realScale){
@@ -184,7 +185,7 @@ export function drawSats(A){ LBL.prio=P_SMALL;
       const p=project(w[0],w[1],w[2]); if(p.depth<=V.NEAR) continue;
       x=p.x; y=p.y;
     } else {                                           // exploded shells by log(orbit radius), like the moons
-      const u=[e[0]/l,e[2]/l,e[1]/l], d2=camDir2(u);
+      const d2=camDir2(eclDir(e[0]/l,e[1]/l,e[2]/l));
       const t=Math.min(1.25,Math.max(0,(Math.log10(l)-LOG_LO)/(LOG_HI-LOG_LO)));
       const sep=px+5+t*(px*2.0+36);
       x=ep.x+d2[0]*sep; y=ep.y+d2[1]*sep;
@@ -207,7 +208,9 @@ export function drawSats(A){ LBL.prio=P_SMALL;
       ctx.fillText(drawn.toLocaleString('en-US')+' satellites · live'
         +(nSl?' · '+nSl.toLocaleString('en-US')+' Starlink':'')
         +(nDeb?' · '+nDeb.toLocaleString('en-US')+' debris':''), ep.x+px+4, ep.y+16); }
-    V.dirty=true;                                        // they really move — keep animating while visible
+    // They really move: at 7.6 km/s, so the next frame is due when that is a visible fraction
+    // of a pixel — or at once while the rotating batch has not placed them all yet.
+    wake(waiting ? 30 : orbitWake(px));
   }
 }
 // ---- fireballs: recent atmospheric impacts (JPL, via live-extra proxy) on the Earth glyph ----

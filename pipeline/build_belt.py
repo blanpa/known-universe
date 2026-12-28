@@ -90,7 +90,8 @@ def main():
                 cls)
             n_ok += 1
         counts[fn] = n_ok
-    open(DST, "wb").write(buf)
+    with open(DST + ".tmp", "wb") as f: f.write(buf)
+    os.replace(DST + ".tmp", DST)
     total = (len(buf) - 8) // 8
     print("belt.bin: %d objects (%s), %.0f KB" %
           (total, ", ".join("%s=%d" % (k.replace('sb_', '').replace('.json', ''), v)

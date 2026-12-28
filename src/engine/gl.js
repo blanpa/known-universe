@@ -12,6 +12,7 @@ import { SKY_R_PC, activeId, activeSurvey, bestTile, chooseOrder, surveyAlpha, t
 import { AU_PC, H, KDEC, LOG0, REALK, W, camDist, ctr, exactPx, invScale, scale } from './view.js';
 export let glOK=false, GL=null, glcv=null;
 let progF=null, progU=null, progT=null, progS=null;   // float layout · raw-byte layout · tonemap · sky tiles
+let glGen=0;                                          // counts contexts: a texture made before a GPU reset is dead
 let hdrOK=false, hdrFB=null, hdrTex=null, glMaxPt=64;
 export let glBuf=null, glBufH=null, glBufP=null, glBufC=null;   // float-layout VAO handles {vao,n}
 const CL={G:null,B:null,W:null,Q:null,O:null,V:null};    // raw-byte cloud handles {vao,n,key}
@@ -217,7 +218,7 @@ export function initGL(){
     const gl=glcv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,
       powerPreference:'high-performance'});
     if(!gl) return;                                      // no WebGL 2 -> Canvas-2D star renderer
-    GL=gl;
+    GL=gl; glGen++;
     if(!glcv.__loss){ glcv.__loss=1;                     // recover from GPU resets / evicted contexts
       glcv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); glOK=false; V.dirty=true; });
       glcv.addEventListener('webglcontextrestored',()=>{ initGL(); glRestoreClouds(); V.dirty=true; });
@@ -274,7 +275,7 @@ export function initGL(){
     gl.clearColor(0,0,0,1);                            // space is black, not navy
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);    // premultiplied additive
     glOK=true; glResize();
-  }catch(e){ glOK=false; }
+  }catch(e){ glOK=false; console.warn('WebGL 2 star field off, drawing in 2D:',e); }
 }
 export function glResize(){
   if(!glOK||!glcv) return;
@@ -304,7 +305,6 @@ const CLOUD_DEC={                    // dist: pc per unit u16 · mag: [scale,off
   qso:    {dist:13000e6,        mag:[0,5.0],   mode:0, fix:[212,150,255]},
 };
 function buildCloudBuf(bytes,key){   // raw bytes -> GPU verbatim (uvec4 attribute, stride 8)
-  if(!glOK||!bytes||bytes.length<8) return null;
   const gl=GL, n=(bytes.length/8)|0;
   const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
@@ -312,95 +312,97 @@ function buildCloudBuf(bytes,key){   // raw bytes -> GPU verbatim (uvec4 attribu
   const a=progU.attr.a_rec;
   gl.enableVertexAttribArray(a); gl.vertexAttribIPointer(a,4,gl.UNSIGNED_SHORT,8,0);
   gl.bindVertexArray(null);
-  V.dirty=true; return {vao,n,key};
+  V.dirty=true; return {vao,n,key,bufs:[buf]};
 }
+// put a catalogue on the GPU in its slot, replacing what was there. While the context is lost
+// this does nothing: the bytes are kept by the caller and glRestoreClouds() uploads them.
+function upload(slot,bytes,key){
+  if(!glOK) return;
+  const old=CL[slot]; CL[slot]=buildCloudBuf(bytes,key);
+  if(old){ GL.deleteVertexArray(old.vao); for(const b of old.bufs) GL.deleteBuffer(b); }
+}
+// a side file as one more integer attribute of the Gaia cloud: same star count, same order
+function attachGaia(flag,bytes,recLen,bind){
+  const h=CL.G; if(!glOK||!h||!bytes||h[flag]||(bytes.length/recLen|0)!==h.n) return;
+  const gl=GL; gl.bindVertexArray(h.vao);
+  const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
+  bind(gl); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER,null);
+  h.bufs.push(buf); h[flag]=true; V.dirty=true;
+}
+// gaia_pm.bin: int16 pmRA*, pmDec per star
+function attachGaiaPm(){ const a=progU.attr.a_pm; if(a===undefined||a<0) return;
+  attachGaia('pm',gaiaPm,4,gl=>{ gl.enableVertexAttribArray(a); gl.vertexAttribIPointer(a,2,gl.SHORT,4,0); }); }
+// gaia_q.bin: 12-byte quality records; the RUWE byte (offset 4) feeds the shader's filter
+function attachGaiaQ(){ const a=progU.attr.a_q; if(a===undefined||a<0) return;
+  attachGaia('q',gaiaQ,12,gl=>{ gl.enableVertexAttribArray(a); gl.vertexAttribIPointer(a,1,gl.UNSIGNED_BYTE,12,4); }); }
 function cloudLabel(id,txt){ labels.update(m => ({ ...m, [id]: txt })); }
-function buildGaia(bytes){ const r=buildCloudBuf(bytes,'gaia'); if(!r) return; count('file-gaia', r.n);
-  CL.G=r; gaiaRaw=bytes; gaiaRange=100; attachGaiaPm(); attachGaiaQ();
-  cloudLabel('t-gaia','Gaia stars ('+(r.n>=1000?((r.n/1000)|0)+'k':r.n)+' <100 pc)'); }
-// gaia_pm.bin: int16 pmRA*, pmDec per star in gaia.bin's order — a second attribute on its VAO
-function attachGaiaPm(){
-  if(!glOK||!CL.G||!gaiaPm||CL.G.pm) return;
-  const gl=GL, a=progU.attr.a_pm; if(a===undefined||a<0) return;
-  if((gaiaPm.length/4|0)!==CL.G.n) return;                                // the side file belongs to one catalogue: same count, same order
-  gl.bindVertexArray(CL.G.vao);
-  const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,gaiaPm,gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(a); gl.vertexAttribIPointer(a,2,gl.SHORT,4,0);
-  gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER,null);
-  CL.G.pm=true; V.dirty=true;
-}
-// gaia_q.bin: 12-byte quality records in gaia.bin's order; the RUWE byte (offset 4) feeds the shader's filter
-function attachGaiaQ(){
-  if(!glOK||!CL.G||!gaiaQ||CL.G.q) return;
-  const gl=GL, a=progU.attr.a_q; if(a===undefined||a<0) return;
-  if((gaiaQ.length/12|0)!==CL.G.n) return;
-  gl.bindVertexArray(CL.G.vao);
-  const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,gaiaQ,gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(a); gl.vertexAttribIPointer(a,1,gl.UNSIGNED_BYTE,12,4);
-  gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER,null);
-  CL.G.q=true; V.dirty=true;
-}
-function buildGaiaBig(bytes){ const r=buildCloudBuf(bytes,'gaiabig'); if(!r) return; count('file-gaiabig', r.n);
-  CL.G=r; gaiaRaw=bytes; gaiaRange=150;
-  cloudLabel('t-gaia','Gaia stars ('+(r.n/1e6).toFixed(1)+'M <150 pc)'); }
+const kfmt=n=>n>=1000?((n/1000)|0)+'k':String(n);
+function buildGaia(bytes,big){ const n=(bytes.length/8)|0; if(!n) return;
+  gaiaRaw=bytes; gaiaRange=big?150:100; gaiaPm=gaiaQ=null; upload('G',bytes,big?'gaiabig':'gaia');
+  count(big?'file-gaiabig':'file-gaia', n);
+  cloudLabel('t-gaia','Gaia stars ('+(n>=1e6?(n/1e6).toFixed(1)+'M':kfmt(n))+' <'+gaiaRange+' pc)'); }
 function buildBelt(bytes){
-  if(!bytes||bytes.length<16) return;
+  if(bytes.length<16) return;
   beltEpoch=new DataView(bytes.buffer,bytes.byteOffset,8).getFloat64(0,true)||0;
-  bytes=bytes.subarray(8);
-  const r=buildCloudBuf(bytes,'belt'); if(!r) return; count('file-belt', r.n);
-  CL.B=r; beltRaw=bytes;
-  cloudLabel('t-belt','Asteroid field ('+((r.n/1000)|0)+'k)'); }
-function buildVars(bytes){ const r=buildCloudBuf(bytes,'vars'); if(!r) return; count('file-variables', r.n); CL.V=r; varRaw=bytes;
-  cloudLabel('t-var','Variable stars ('+((r.n/1000)|0)+'k Cepheids·RR Lyr)'); }
-function buildOB(bytes){ const r=buildCloudBuf(bytes,'ob'); if(!r) return; count('file-obstars', r.n); CL.O=r; obRaw=bytes;
-  cloudLabel('t-ob','OB stars ('+((r.n/1000)|0)+'k arm tracers)'); }
-function buildWeb(bytes){ const r=buildCloudBuf(bytes,'web'); if(!r) return; count('file-cosmicweb', r.n); CL.W=r; webRaw=bytes;
-  cloudLabel('t-web','Cosmic web ('+((r.n/1000)|0)+'k galaxies)'); }
-function buildQso(bytes){ if(bytes && CL.Q && (bytes.length/8)<=CL.Q.n) return;
-  const r=buildCloudBuf(bytes,'qso'); if(!r) return; count('file-quasars', r.n); CL.Q=r; qsoRaw=bytes;
-  cloudLabel('t-qso','Quasars ('+((r.n/1000)|0)+'k)'); }
+  beltRaw=bytes.subarray(8); upload('B',beltRaw,'belt'); const n=(beltRaw.length/8)|0;
+  count('file-belt', n); cloudLabel('t-belt','Asteroid field ('+kfmt(n)+')'); }
+function buildVars(bytes){ varRaw=bytes; upload('V',bytes,'vars'); const n=(bytes.length/8)|0;
+  count('file-variables', n); cloudLabel('t-var','Variable stars ('+kfmt(n)+' Cepheids·RR Lyr)'); }
+function buildOB(bytes){ obRaw=bytes; upload('O',bytes,'ob'); const n=(bytes.length/8)|0;
+  count('file-obstars', n); cloudLabel('t-ob','OB stars ('+kfmt(n)+' arm tracers)'); }
+function buildWeb(bytes){ webRaw=bytes; upload('W',bytes,'web'); const n=(bytes.length/8)|0;
+  count('file-cosmicweb', n); cloudLabel('t-web','Cosmic web ('+kfmt(n)+' galaxies)'); }
+function buildQso(bytes,big){ qsoRaw=bytes; upload('Q',bytes,'qso'); const n=(bytes.length/8)|0;
+  count(big?'file-quasarsbig':'file-quasars', n); cloudLabel('t-qso','Quasars ('+kfmt(n)+')'); }
 function glRestoreClouds(){          // re-upload retained raw bytes after a context restore
   if(!glOK) return;
-  if(gaiaRaw){ const r=buildCloudBuf(gaiaRaw,gaiaRange>100?'gaiabig':'gaia'); if(r){ CL.G=r; attachGaiaPm(); attachGaiaQ(); } }
-  if(beltRaw){ const r=buildCloudBuf(beltRaw,'belt'); if(r) CL.B=r; }
-  if(webRaw){ const r=buildCloudBuf(webRaw,'web'); if(r) CL.W=r; }
-  if(qsoRaw){ const r=buildCloudBuf(qsoRaw,'qso'); if(r) CL.Q=r; }
-  if(obRaw){ const r=buildCloudBuf(obRaw,'ob'); if(r) CL.O=r; }
-  if(varRaw){ const r=buildCloudBuf(varRaw,'vars'); if(r) CL.V=r; }
+  for(const k in CL) CL[k]=null;                       // those handles died with the old context
+  if(gaiaRaw){ upload('G',gaiaRaw,gaiaRange>100?'gaiabig':'gaia'); attachGaiaPm(); attachGaiaQ(); }
+  if(beltRaw) upload('B',beltRaw,'belt');
+  if(webRaw) upload('W',webRaw,'web');
+  if(qsoRaw) upload('Q',qsoRaw,'qso');
+  if(obRaw) upload('O',obRaw,'ob');
+  if(varRaw) upload('V',varRaw,'vars');
 }
-export function loadExtragal(){
+// ---- catalogue files -------------------------------------------------------------
+// Each cloud comes in one set: the big one, or the small one where the big file is absent (or
+// not wanted). They used to be fetched both, one after the other: 12 MB for a picture that was
+// replaced a moment later. A phone, or a browser that asks to save data, takes the small sets.
+const LITE=!!(navigator.connection&&navigator.connection.saveData) ||
+  (matchMedia('(pointer: coarse)').matches && Math.min(screen.width,screen.height)<=600);
+// a file of site/data as bytes, or null when it is not there
+function bin(file,note,optional){
+  return tfetch('file-'+file,{name:file+'.bin'+(note?' · '+note:''),group:'catalogue',optional},'data/'+file+'.bin?b='+__BUILD__)
+    .then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&a.byteLength>=8?new Uint8Array(a):null).catch(()=>null);
+}
+function embedded(name){ const b=window[name]; if(typeof b!=='string'||!b.length) return null; window[name]=null; return b64ToBytes(b); }   // the single-file build carries its data
+export async function loadExtragal(){
   if(!glOK) return;
-  try{
-    if(typeof window.__WEB_B64__==='string' && window.__WEB_B64__.length){ buildWeb(b64ToBytes(window.__WEB_B64__)); window.__WEB_B64__=null; }
-    else tfetch('file-cosmicweb',{name:'cosmicweb.bin',group:'catalogue'},'data/cosmicweb.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null).then(a=>{ if(a) buildWeb(new Uint8Array(a)); }).catch(()=>{});
-    if(typeof window.__QSO_B64__==='string' && window.__QSO_B64__.length){ buildQso(b64ToBytes(window.__QSO_B64__)); window.__QSO_B64__=null; }
-    else tfetch('file-quasars',{name:'quasars.bin',group:'catalogue'},'data/quasars.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null).then(a=>{ if(a) buildQso(new Uint8Array(a)); }).catch(()=>{});
-    tfetch('file-quasarsbig',{name:'quasarsbig.bin',group:'catalogue',optional:true},'data/quasarsbig.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null).then(a=>{ if(a) buildQso(new Uint8Array(a)); }).catch(()=>{});
-    if(typeof window.__BELT_B64__==='string' && window.__BELT_B64__.length){ buildBelt(b64ToBytes(window.__BELT_B64__)); window.__BELT_B64__=null; }
-    else tfetch('file-belt',{name:'belt.bin',group:'catalogue'},'data/belt.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null).then(a=>{ if(a) buildBelt(new Uint8Array(a)); }).catch(()=>{});
-    tfetch('file-gaiabig',{name:'gaiabig.bin',group:'catalogue',optional:true},'data/gaiabig.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null).then(a=>{ if(a){ buildGaiaBig(new Uint8Array(a));
-      tfetch('file-gaiabig_pm',{name:'gaiabig_pm.bin',group:'catalogue',optional:true},'data/gaiabig_pm.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null).then(p=>{ if(p){ gaiaPm=new Uint8Array(p); if(CL.G) CL.G.pm=false; attachGaiaPm(); } }).catch(()=>{});
-      tfetch('file-gaiabig_q',{name:'gaiabig_q.bin · errors, RUWE, distances',group:'catalogue',optional:true},'data/gaiabig_q.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null).then(p=>{ if(p){ gaiaQ=new Uint8Array(p); if(CL.G) CL.G.q=false; attachGaiaQ(); } }).catch(()=>{}); } }).catch(()=>{});
-    if(typeof window.__OB_B64__==='string' && window.__OB_B64__.length){ buildOB(b64ToBytes(window.__OB_B64__)); window.__OB_B64__=null; }
-    else tfetch('file-obstars',{name:'obstars.bin',group:'catalogue'},'data/obstars.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null).then(a=>{ if(a) buildOB(new Uint8Array(a)); }).catch(()=>{});
-    if(typeof window.__VAR_B64__==='string' && window.__VAR_B64__.length){ buildVars(b64ToBytes(window.__VAR_B64__)); window.__VAR_B64__=null; }
-    else tfetch('file-variables',{name:'variables.bin',group:'catalogue'},'data/variables.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null).then(a=>{ if(a) buildVars(new Uint8Array(a)); }).catch(()=>{});
-  }catch(e){}
+  const one=async (emb,file,build)=>{ const b=embedded(emb)||await bin(file); if(b) build(b); };
+  one('__WEB_B64__','cosmicweb',buildWeb); one('__BELT_B64__','belt',buildBelt);
+  one('__OB_B64__','obstars',buildOB); one('__VAR_B64__','variables',buildVars);
+  const q=embedded('__QSO_B64__'); if(q){ buildQso(q); return; }
+  const big=LITE?null:await bin('quasarsbig','',true);
+  if(big) buildQso(big,true); else { const b=await bin('quasars'); if(b) buildQso(b); }
 }
 function b64ToBytes(b64){ const bin=atob(b64), len=bin.length, u=new Uint8Array(len);
   for(let i=0;i<len;i++) u[i]=bin.charCodeAt(i); return u; }
-export function loadGaia(){
+export async function loadGaia(){
   if(!glOK) return;
-  try{
-    if(typeof window.__GAIA_B64__==='string' && window.__GAIA_B64__.length){
-      buildGaia(b64ToBytes(window.__GAIA_B64__)); window.__GAIA_B64__=null; return; }
-    tfetch('file-gaia',{name:'gaia.bin',group:'catalogue'},'data/gaia.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null)
-      .then(a=>{ if(a) buildGaia(new Uint8Array(a)); }).catch(()=>{});
-    tfetch('file-gaia_pm',{name:'gaia_pm.bin',group:'catalogue',optional:true},'data/gaia_pm.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null)
-      .then(a=>{ if(a&&(!gaiaPm||gaiaRange===100)){ gaiaPm=new Uint8Array(a); attachGaiaPm(); } }).catch(()=>{});
-    tfetch('file-gaia_q',{name:'gaia_q.bin · errors, RUWE, distances',group:'catalogue',optional:true},'data/gaia_q.bin?b='+__BUILD__).then(r=>r.ok?r.arrayBuffer():null)
-      .then(a=>{ if(a&&(!gaiaQ||gaiaRange===100)){ gaiaQ=new Uint8Array(a); attachGaiaQ(); } }).catch(()=>{});
-  }catch(e){}
+  const e=embedded('__GAIA_B64__'); if(e){ buildGaia(e); return; }
+  const big=LITE?null:await bin('gaiabig','',true), b=big||await bin('gaia'); if(!b) return;
+  buildGaia(b,!!big);
+  const pm=await bin(big?'gaiabig_pm':'gaia_pm','proper motions',true); if(pm){ gaiaPm=pm; attachGaiaPm(); }
+}
+// Errors, RUWE and distance ranges are the largest file (19 MB) and only a card, the RUWE filter
+// and the field diagrams read them: fetched the first time one of them asks.
+let _needQ=null;
+export function needGaiaQ(){
+  if(_needQ||!gaiaRaw) return _needQ||Promise.resolve(null);
+  _needQ=bin(gaiaRange>100?'gaiabig_q':'gaia_q','errors, RUWE, distances',true).then(q=>{
+    if(q){ gaiaQ=q; attachGaiaQ(); } else setTimeout(()=>{ _needQ=null; },30000);      // no answer: the next request may try again
+    return q; });
+  return _needQ;
 }
 function glShared(L){                // per-frame camera/scale uniforms, per program
   const gl=GL, foc=Math.min(W,H)*0.62;
@@ -462,12 +464,12 @@ void main(){
 let skyBuf=null;
 const SKY_N=4;                                           // grid per tile → 32 triangles
 function tileTexture(gl,t){
-  if(t.tex) return t.tex;
+  if(t.tex&&t.gen===glGen) return t.tex;
   const tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,t.img);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  t.tex=tex; t.gl=gl; return tex;
+  t.tex=tex; t.gl=gl; t.gen=glGen; return tex;
 }
 function drawSurveyTiles(){
   const sv=activeSurvey(), a=surveyAlpha(), fits=activeId()==='fits'?FITS.img:null; if((!sv&&!fits)||a<=0.01||!progS) return;
@@ -489,7 +491,7 @@ function drawSurveyTiles(){
     const M=24, m=fitsMesh(M), fidx=[];
     for(let j=0;j<M;j++) for(let i=0;i<M;i++){ const k=j*(M+1)+i; fidx.push(k,k+1,k+M+1, k+1,k+M+2,k+M+1); }
     const fib=new Uint16Array(fidx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,fib,gl.STREAM_DRAW);
-    if(!fits.tex){ fits.tex=gl.createTexture(); fits.gl=gl; gl.bindTexture(gl.TEXTURE_2D,fits.tex);
+    if(!fits.tex||fits.gen!==glGen){ fits.tex=gl.createTexture(); fits.gl=gl; fits.gen=glGen; gl.bindTexture(gl.TEXTURE_2D,fits.tex);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,fits.canvas);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); }
@@ -522,6 +524,7 @@ export function glRender(){
   // raw-byte catalogue layers (decoded in the vertex shader)
   gl.useProgram(progU.p); glShared(progU.loc);
   gl.uniform1f(progU.loc.u_pmYearsU,tSince(2016));           // Gaia DR3 epoch 2016.0 → the displayed date
+  if(S.ruwe&&!gaiaQ) needGaiaQ();
   gl.uniform1f(progU.loc.u_ruweMax,(S.ruwe&&CL.G&&CL.G.q)?1.4:0);   // hide suspect astrometry (RUWE > 1.4) when asked
   // a_pm is an integer attribute that only the Gaia VAO enables. Where it is disabled the
   // shader reads the generic attribute value, and Chrome rejects the whole draw call when

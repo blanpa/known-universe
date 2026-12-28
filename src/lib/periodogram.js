@@ -11,10 +11,17 @@ export function lombScargle(t, y, { fmin, fmax, ofac=5, w=null, nmax=20000 }={})
   // weights normalised to 1
   const W=new Float64Array(n); let ws=0; for(let i=0;i<n;i++){ W[i]=w?w[i]:1; ws+=W[i]; } for(let i=0;i<n;i++) W[i]/=ws;
   let Y=0; for(let i=0;i<n;i++) Y+=W[i]*y[i]; let YY=0; for(let i=0;i<n;i++) YY+=W[i]*(y[i]-Y)*(y[i]-Y);
-  const f=new Float64Array(nf), p=new Float64Array(nf), tc=new Float64Array(n); for(let i=0;i<n;i++) tc[i]=t[i]-tmin;
-  for(let k=0;k<nf;k++){ const fr=fmin+k*dff, om=2*Math.PI*fr; let C=0,S=0,CC=0,SS=0,CS=0,YC=0,YS=0;
-    for(let i=0;i<n;i++){ const a=om*tc[i], c=Math.cos(a), s=Math.sin(a), wi=W[i], yi=y[i]-Y; C+=wi*c; S+=wi*s; CC+=wi*c*c; SS+=wi*s*s; CS+=wi*c*s; YC+=wi*yi*c; YS+=wi*yi*s; }
-    const cc=CC-C*C, ss=SS-S*S, cs=CS-C*S, D=cc*ss-cs*cs;
+  const f=new Float64Array(nf), p=new Float64Array(nf);
+  // cos and sin of each sample's phase, turned by one frequency step per trial instead of being
+  // computed anew (five times faster); taken afresh every 200 steps, before rounding can add up
+  const wy=new Float64Array(n), c=new Float64Array(n), s=new Float64Array(n), rc=new Float64Array(n), rs=new Float64Array(n);
+  for(let i=0;i<n;i++){ const a=2*Math.PI*dff*(t[i]-tmin); rc[i]=Math.cos(a); rs[i]=Math.sin(a); wy[i]=W[i]*(y[i]-Y); }
+  for(let k=0;k<nf;k++){ const fr=fmin+k*dff; let C=0,S=0,CC=0,CS=0,YC=0,YS=0;
+    if(k%200===0) for(let i=0;i<n;i++){ const a=2*Math.PI*fr*(t[i]-tmin); c[i]=Math.cos(a); s[i]=Math.sin(a); }
+    for(let i=0;i<n;i++){ const ci=c[i], si=s[i], wc=W[i]*ci;
+      C+=wc; S+=W[i]*si; CC+=wc*ci; CS+=wc*si; YC+=wy[i]*ci; YS+=wy[i]*si;
+      c[i]=ci*rc[i]-si*rs[i]; s[i]=si*rc[i]+ci*rs[i]; }
+    const cc=CC-C*C, ss=1-CC-S*S, cs=CS-C*S, D=cc*ss-cs*cs;             // the weights sum to 1, so SS = 1 − CC
     f[k]=fr; p[k]=D>0 ? (ss*YC*YC+cc*YS*YS-2*cs*YC*YS)/(YY*D) : 0; }
   return { f, p, fmin, fmax, n:nf };
 }
@@ -35,16 +42,21 @@ export function bls(t, y, { pmin=0.5, pmax, nP=2000, qs=[0.01,0.02,0.03,0.05,0.0
   const n=t.length; if(n<10) return null; let tmin=Infinity, tmax=-Infinity; for(let i=0;i<n;i++){ if(t[i]<tmin) tmin=t[i]; if(t[i]>tmax) tmax=t[i]; }
   const base=tmax-tmin; if(pmax===undefined) pmax=base/2; if(pmax<=pmin) return null;
   let mean=0; for(let i=0;i<n;i++) mean+=y[i]; mean/=n; const yc=new Float64Array(n); for(let i=0;i<n;i++) yc[i]=y[i]-mean;
-  let best=null; const periods=new Float64Array(nP), sr=new Float64Array(nP);
-  for(let k=0;k<nP;k++){ const P=1/(1/pmin+(1/pmax-1/pmin)*k/(nP-1)); periods[k]=P;
-    const s=new Float64Array(nPhase), c=new Int32Array(nPhase);
-    for(let i=0;i<n;i++){ let q=((t[i]-tmin)/P)%1; const b=Math.floor(q*nPhase); s[b]+=yc[i]; c[b]++; }
-    let bp=0;
+  let best=null; const periods=new Float64Array(nP), sr=new Float64Array(nP), tc=new Float64Array(n); for(let i=0;i<n;i++) tc[i]=t[i]-tmin;
+  const s=new Float64Array(nPhase), c=new Float64Array(nPhase), f0=1/pmin, df=(1/pmax-1/pmin)/(nP-1);
+  const trial=f=>{                                          // the strongest dip at one trial frequency
+    s.fill(0); c.fill(0); let bp=0;
+    for(let i=0;i<n;i++){ const q=tc[i]*f, b=((q-Math.floor(q))*nPhase)|0; s[b]+=yc[i]; c[b]++; }
     for(const q of qs){ const nb=Math.max(1,Math.round(q*nPhase));
       let ss=0, cc=0; for(let b=0;b<nb;b++){ ss+=s[b]; cc+=c[b]; }
-      for(let i0=0;i0<nPhase;i0++){ const r=cc/n; if(cc>0&&r<1){ const v=ss*ss/(cc*(1-r)); if(v>bp&&ss<0){ bp=v; if(!best||v>best.v) best={ v, P, phase:i0/nPhase, q, depth:-ss/cc, nIn:cc }; } }
+      for(let i0=0;i0<nPhase;i0++){ const r=cc/n; if(cc>0&&r<1&&ss<0){ const v=ss*ss/(cc*(1-r)); if(v>bp){ bp=v; if(!best||v>best.v) best={ v, P:1/f, phase:i0/nPhase, q, depth:-ss/cc, nIn:cc }; } }
         const out=(i0+nb)%nPhase; ss+=s[out]-s[i0]; cc+=c[out]-c[i0]; } }
-    sr[k]=Math.sqrt(bp/n); }
+    return bp; };
+  for(let k=0;k<nP;k++){ const f=f0+df*k; periods[k]=1/f; sr[k]=Math.sqrt(trial(f)/n); }
+  // The winner once more between its neighbours, and its multiples: the grid can smear a short
+  // transit at the true period and find it, wider in phase, at a half or a third of it.
+  if(best){ const f=1/best.P; for(const m of [1,1/2,1/3,2,3]){ const g=f*m; if(g<1/pmax||g>1/pmin) continue;
+    for(let j=-40;j<=40;j++) trial(g+df*j/40); } }
   if(!best) return null;
   return { period:best.P, phase:best.phase, duration:best.q*best.P, depth:best.depth, nIn:best.nIn, periods, sr, t0:tmin+best.phase*best.P };
 }

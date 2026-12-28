@@ -88,6 +88,9 @@ if(window.ResizeObserver){ try{      // pixel-exact backing store (no resampling
 }catch(_){}}
 resize();
 
+// Depth as the glyph sizes and fades read it: relative to the framing distance (3.2 at the centre
+// of the view) in real scale, where an absolute depth in parsec says nothing about the framing.
+export function lodDepth(d){ return S.realScale ? d/S.camZ*3.2 : d; }
 export function compress(r){ return scale(r); }   // all layers share the one scale (log or real)
 
 export function project(px,py,pz){ return projectInto(px,py,pz,{}); }

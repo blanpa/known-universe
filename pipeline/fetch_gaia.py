@@ -15,7 +15,7 @@ so the HYG stars can be placed from DR3: pipeline/raw/hip_gaia.csv.
 
   python3 pipeline/fetch_gaia.py [--count]   # --count only sizes the sets
 """
-import os, sys, time, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+import csv, os, sys, time, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 
 TAP = "https://gea.esac.esa.int/tap-server/tap"
 HERE = os.path.dirname(os.path.abspath(__file__)); RAW = os.path.join(HERE, "raw"); os.makedirs(RAW, exist_ok=True)
@@ -71,7 +71,24 @@ def chunked(query_fn, chunks, dst):
     n = sum(1 for _ in open(dst)) - 1
     print(dst, n, "rows", flush=True)
 
+def pack_hip():
+    """raw/hip_gaia.csv (99.5 k rows) → inputs/hip_gaia.csv: the stars build_data.py keeps, the columns it reads."""
+    keep = set()
+    with open(os.path.join(RAW, "hyg-raw.csv")) as f:
+        for r in csv.DictReader(f):                        # the same cut as build_hyg()
+            try: d = float(r["dist"]); mag = float(r["mag"]); hip = int(float(r["hip"]))
+            except ValueError: continue
+            if d > 0 and (mag <= 6.5 or d <= 25): keep.add(hip)
+    cols = ["hip", "ra", "dec", "parallax", "parallax_error", "pmra", "pmdec", "pmra_error", "pmdec_error", "ruwe", "radial_velocity"]
+    dst = os.path.join(os.path.dirname(RAW), "inputs", "hip_gaia.csv"); n = 0
+    with open(os.path.join(RAW, "hip_gaia.csv")) as f, open(dst, "w", newline="") as out:
+        w = csv.DictWriter(out, cols, extrasaction="ignore", lineterminator="\n"); w.writeheader()
+        for r in csv.DictReader(f):
+            if int(float(r["hip"])) in keep: w.writerow(r); n += 1
+    print(dst, n, "rows", flush=True)
+
 if __name__ == "__main__":
+    if "--pack-hip" in sys.argv: pack_hip(); sys.exit(0)
     if "--count" in sys.argv:
         for q in ("SELECT COUNT(*) AS n150 FROM gaiadr3.gaia_source WHERE parallax > 6.6667 AND parallax_over_error > 3",
                   "SELECT COUNT(*) AS n100 FROM gaiadr3.gaia_source WHERE parallax > 10 AND parallax_over_error > 3",
@@ -81,5 +98,6 @@ if __name__ == "__main__":
         sys.exit(0)
     chunked(lambda lo, hi: Q_HIP + f" WHERE h.original_ext_source_id >= {lo} AND h.original_ext_source_id < {hi}",
             [(0, 40000), (40000, 80000), (80000, 200000)], os.path.join(RAW, "hip_gaia.csv"))
+    if os.path.exists(os.path.join(RAW, "hyg-raw.csv")): pack_hip()
     chunked(lambda lo, hi: Q_MAIN + f" AND g.ra >= {lo} AND g.ra < {hi}",
             [(a, a + 5) for a in range(0, 360, 5)], os.path.join(RAW, "gaia_150pc_q.csv"))   # 5°: the densest band (galactic centre) stays under the job limit

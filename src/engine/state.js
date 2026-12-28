@@ -30,9 +30,9 @@ export const V = {
   foc: undefined,   // view
   focusSys: null,   // state
   focusSysW: null,   // state
-  gwOnScreen: false,   // deep
   lastInfo: undefined,   // hud
   navTarget: null,   // state
+  nextMs: Infinity,   // render: when the next frame is due although nothing was touched, see wake()
   playAcc: 0,   // actions
   solarA: 0,   // state
   sysA: 0,   // state
@@ -40,3 +40,6 @@ export const V = {
   tgtPitch: S.pitch,   // view
   tgtYaw: S.yaw,   // view
 };
+// A layer that moves by itself (satellites, ripples) asks for its next frame while it draws.
+// render() resets the request, so it ends with the layer; the soonest request wins.
+export function wake(ms){ if(ms<V.nextMs) V.nextMs=ms; }

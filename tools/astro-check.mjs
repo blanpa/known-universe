@@ -2,7 +2,7 @@
 // (tools/reference/astro.json from pipeline/make_reference.py). Exit 1 when a tolerance
 // is exceeded. `node tools/astro-check.mjs`
 import { readFileSync } from 'node:fs';
-import { aberrate, altaz, biasMatrix, apparentOf, apply, dateOfICRS, earthVelocity, era, gast, gmst, icrsToDateMatrix, meanObliquity, nutation, precessionMatrix, radec, sunApparentDir, vec, J2000 } from '../src/lib/astro.js';
+import { aberrate, altaz, biasMatrix, apparentOf, apply, earthVelocity, era, gast, gmst, icrsToDateMatrix, meanObliquity, nutation, precessionMatrix, radec, sunApparentDir, vec, J2000 } from '../src/lib/astro.js';
 import { ephemTable, planetApparent } from '../src/lib/ephem.js';
 const REF = JSON.parse(readFileSync(new URL('./reference/astro.json', import.meta.url), 'utf8'));
 const EPH = (() => { try { const m = JSON.parse(readFileSync(new URL('../site/data/ephem.json', import.meta.url), 'utf8')), b = readFileSync(new URL('../site/data/ephem.bin', import.meta.url)); return ephemTable(m, new Uint8Array(b.buffer, b.byteOffset, b.byteLength)); } catch { return null; } })();

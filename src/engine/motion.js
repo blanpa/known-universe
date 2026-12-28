@@ -6,6 +6,7 @@ import { encounters as encountersStore } from '../lib/stores.js';
 import { STARS } from './data.js';
 import { HYG } from './solar-data.js';
 import { S } from './state.js';
+import { scale } from './view.js';
 
 const MAS2RAD=Math.PI/(180*3600*1000), KMS2PCYR=1.0227e-6;
 // unit direction, distance (pc), proper motion (mas/yr), radial velocity (km/s) → pc/yr
@@ -28,6 +29,18 @@ export const tSince=epoch=> tNow() - (epoch-2000);                     // the sa
 export const epochNow=()=> 2000 + tNow();                              // the displayed date as a Julian epoch
 export function hygPos(s,t){ return [s.dx*s.d+s._v[0]*t, s.dy*s.d+s._v[1]*t, s.dz*s.d+s._v[2]*t]; }
 export function hostPos(s,t){ return [s._dx*s._r+s._v[0]*t, s._dy*s._r+s._v[1]*t, s._dz*s._r+s._v[2]*t]; }
+
+// Where every catalogue star stands on the scaled world (_wx,_wy,_wz) and how far it is (_dNow, pc)
+// at the displayed date. That changes with the date and the scale mode, not with the camera, so a
+// drag or a zoom reuses it; 1e-4 yr is 52 minutes, a thousandth of an arcsecond for Barnard's star.
+let _placed='';
+function place(s,q){ const L=Math.hypot(q[0],q[1],q[2])||1e-9, k=scale(L)/L;
+  s._wx=q[0]*k; s._wy=q[1]*k; s._wz=q[2]*k; s._dNow=L; }
+export function placeStars(){
+  const t=tNow(), key=Math.round(t*1e4)+'|'+S.realScale; if(key===_placed) return; _placed=key;
+  for(const s of HYG) place(s,hygPos(s,t));
+  for(const s of STARS) place(s,hostPos(s,t));
+}
 
 // Close encounters: for a straight path r + v·t the nearest point to the Sun is at
 // t* = −(r·v)/|v|², d* = |r + v·t*|. Stars with a measured radial velocity only.

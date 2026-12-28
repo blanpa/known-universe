@@ -1,4 +1,4 @@
-//#region \0vite/modulepreload-polyfill.js
+// \0vite/modulepreload-polyfill.js
 (function polyfill() {
 	const relList = document.createElement("link").relList;
 	if (relList && relList.supports && relList.supports("modulepreload")) return;
@@ -25,11 +25,10 @@
 		if (link.ep) return;
 		link.ep = true;
 		const fetchOpts = getFetchOpts(link);
-		fetch(link.href, fetchOpts);
+		fetch(link.href, fetchOpts).catch(() => {});
 	}
 })();
-//#endregion
-//#region node_modules/svelte/src/internal/shared/utils.js
+// node_modules/svelte/src/internal/shared/utils.js
 var is_array = Array.isArray;
 var index_of = Array.prototype.indexOf;
 var includes = Array.prototype.includes;
@@ -103,7 +102,6 @@ var DESTROYING = 1 << 25;
 */
 var EFFECT_TRANSPARENT = 65536;
 var EFFECT_PRESERVED = 1 << 19;
-var USER_EFFECT = 1 << 20;
 var EFFECT_OFFSCREEN = 1 << 25;
 /**
 * Tells that we marked this derived and its reactions as visited during the "mark as (maybe) dirty"-phase.
@@ -129,6 +127,7 @@ var STALE_REACTION = new class StaleReactionError extends Error {
 	message = "The reaction that called `getAbortSignal()` was re-run or destroyed";
 }();
 var IS_XHTML = !!globalThis.document?.contentType && /* @__PURE__ */ globalThis.document.contentType.includes("xml");
+// node_modules/svelte/src/internal/shared/errors.js
 /**
 * `%name%(...)` can only be used during component initialisation
 * @param {string} name
@@ -137,8 +136,7 @@ var IS_XHTML = !!globalThis.document?.contentType && /* @__PURE__ */ globalThis.
 function lifecycle_outside_component(name) {
 	throw new Error(`https://svelte.dev/e/lifecycle_outside_component`);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/errors.js
+// node_modules/svelte/src/internal/client/errors.js
 /**
 * Cannot create a `$derived(...)` with an `await` expression outside of an effect tree
 * @returns {never}
@@ -222,8 +220,7 @@ function state_unsafe_mutation() {
 function svelte_boundary_reset_onerror() {
 	throw new Error(`https://svelte.dev/e/svelte_boundary_reset_onerror`);
 }
-//#endregion
-//#region node_modules/svelte/src/constants.js
+// node_modules/svelte/src/constants.js
 var HYDRATION_ERROR = {};
 var UNINITIALIZED = Symbol("uninitialized");
 var NAMESPACE_HTML = "http://www.w3.org/1999/xhtml";
@@ -248,8 +245,7 @@ function hydration_mismatch(location) {
 function svelte_boundary_reset_noop() {
 	console.warn(`https://svelte.dev/e/svelte_boundary_reset_noop`);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/hydration.js
+// node_modules/svelte/src/internal/client/dom/hydration.js
 /** @import { TemplateNode } from '#client' */
 /**
 * Use this variable to guard everything related to hydration code so it can be treeshaken out
@@ -292,7 +288,7 @@ function next(count = 1) {
 	if (hydrating) {
 		var i = count;
 		var node = hydrate_node;
-		while (i--) node = /* @__PURE__ */ get_next_sibling(node);
+		while (i--) node = /** @type {TemplateNode} */ (/* @__PURE__ */ get_next_sibling(node));
 		hydrate_node = node;
 	}
 }
@@ -305,13 +301,13 @@ function skip_nodes(remove = true) {
 	var node = hydrate_node;
 	while (true) {
 		if (node.nodeType === 8) {
-			var data = node.data;
+			var data = /** @type {Comment} */ node.data;
 			if (data === "]") {
 				if (depth === 0) return node;
 				depth -= 1;
 			} else if (data === "[" || data === "[!" || data[0] === "[" && !isNaN(Number(data.slice(1)))) depth += 1;
 		}
-		var next = /* @__PURE__ */ get_next_sibling(node);
+		var next = /** @type {TemplateNode} */ (/* @__PURE__ */ get_next_sibling(node));
 		if (remove) node.remove();
 		node = next;
 	}
@@ -325,10 +321,9 @@ function read_hydration_instruction(node) {
 		hydration_mismatch();
 		throw HYDRATION_ERROR;
 	}
-	return node.data;
+	return (/** @type {Comment} */ node.data);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/reactivity/equality.js
+// node_modules/svelte/src/internal/client/reactivity/equality.js
 /** @import { Equals } from '#client' */
 /** @type {Equals} */
 function equals(value) {
@@ -346,17 +341,13 @@ function safe_not_equal(a, b) {
 function safe_equals(value) {
 	return !safe_not_equal(value, this.v);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/flags/index.js
-/** True if experimental.async=true */
-var async_mode_flag = false;
+// node_modules/svelte/src/internal/flags/index.js
 /** True if we're not certain that we only have Svelte 5 code in the compilation */
 var legacy_mode_flag = false;
 function enable_legacy_mode_flag() {
 	legacy_mode_flag = true;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/context.js
+// node_modules/svelte/src/internal/client/context.js
 /** @import { ComponentContext, DevStackEntry, Effect } from '#client' */
 /** @type {ComponentContext | null} */
 var component_context = null;
@@ -378,7 +369,7 @@ function push(props, runes = false, fn) {
 		e: null,
 		s: props,
 		x: null,
-		r: active_effect,
+		r /** @type {Effect} */: active_effect,
 		l: legacy_mode_flag && !runes ? {
 			s: null,
 			u: null,
@@ -392,7 +383,7 @@ function push(props, runes = false, fn) {
 * @returns {T}
 */
 function pop(component) {
-	var context = component_context;
+	var context = /** @type {ComponentContext} */ (component_context);
 	var effects = context.e;
 	if (effects !== null) {
 		context.e = null;
@@ -401,14 +392,13 @@ function pop(component) {
 	if (component !== void 0) context.x = component;
 	context.i = true;
 	component_context = context.p;
-	return component ?? {};
+	return component ?? /** @type {T} */ {};
 }
 /** @returns {boolean} */
 function is_runes() {
 	return !legacy_mode_flag || component_context !== null && component_context.l === null;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/task.js
+// node_modules/svelte/src/internal/client/dom/task.js
 /** @type {Array<() => void>} */
 var micro_tasks = [];
 function run_micro_tasks() {
@@ -434,6 +424,9 @@ function queue_micro_task(fn) {
 function flush_tasks() {
 	while (micro_tasks.length > 0) run_micro_tasks();
 }
+// node_modules/svelte/src/internal/client/error-handling.js
+/** @import { Derived, Effect } from '#client' */
+/** @import { Boundary } from './dom/blocks/boundary.js' */
 /**
 * @param {unknown} error
 */
@@ -466,8 +459,7 @@ function invoke_error_boundary(error, effect) {
 	}
 	throw error;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/reactivity/status.js
+// node_modules/svelte/src/internal/client/reactivity/status.js
 /** @import { Derived, Signal } from '#client' */
 var STATUS_MASK = ~(DIRTY | MAYBE_DIRTY | CLEAN);
 /**
@@ -485,8 +477,7 @@ function update_derived_status(derived) {
 	if ((derived.f & 512) !== 0 || derived.deps === null) set_signal_status(derived, CLEAN);
 	else set_signal_status(derived, MAYBE_DIRTY);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/reactivity/utils.js
+// node_modules/svelte/src/internal/client/reactivity/utils.js
 /** @import { Derived, Effect, Value } from '#client' */
 /**
 * @param {Value[] | null} deps
@@ -513,8 +504,7 @@ function defer_effect(effect, dirty_effects, maybe_dirty_effects) {
 	clear_marked(effect.deps);
 	set_signal_status(effect, CLEAN);
 }
-//#endregion
-//#region node_modules/svelte/src/store/utils.js
+// node_modules/svelte/src/store/utils.js
 /** @import { Readable } from './public' */
 /**
 * @template T
@@ -532,8 +522,7 @@ function subscribe_to_store(store, run, invalidate) {
 	const unsub = untrack(() => store.subscribe(run, invalidate));
 	return unsub.unsubscribe ? () => unsub.unsubscribe() : unsub;
 }
-//#endregion
-//#region node_modules/svelte/src/store/shared/index.js
+// node_modules/svelte/src/store/shared/index.js
 /** @import { Readable, StartStopNotifier, Subscriber, Unsubscriber, Updater, Writable } from '../public.js' */
 /** @import { Stores, StoresValues, SubscribeInvalidateTuple } from '../private.js' */
 /**
@@ -578,7 +567,10 @@ function writable(value, start = noop) {
 	* @returns {void}
 	*/
 	function update(fn) {
-		set(fn(value));
+		set(fn(
+			value
+			/** @type {T} */
+		));
 	}
 	/**
 	* @param {Subscriber<T>} run
@@ -590,7 +582,10 @@ function writable(value, start = noop) {
 		const subscriber = [run, invalidate];
 		subscribers.add(subscriber);
 		if (subscribers.size === 1) stop = start(set, update) || noop;
-		run(value);
+		run(
+			value
+			/** @type {T} */
+		);
 		return () => {
 			subscribers.delete(subscriber);
 			if (subscribers.size === 0 && stop) {
@@ -617,8 +612,7 @@ function get$1(store) {
 	subscribe_to_store(store, (_) => value = _)();
 	return value;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/reactivity/store.js
+// node_modules/svelte/src/internal/client/reactivity/store.js
 /** @import { StoreReferencesContainer } from '#client' */
 /** @import { Store } from '#shared' */
 /**
@@ -702,8 +696,7 @@ function capture_store_binding(fn) {
 		is_store_binding = previous_is_store_binding;
 	}
 }
-//#endregion
-//#region node_modules/svelte/src/reactivity/create-subscriber.js
+// node_modules/svelte/src/reactivity/create-subscriber.js
 /**
 * Returns a `subscribe` function that integrates external event-based systems with Svelte's reactivity.
 * It's particularly useful for integrating with web APIs like `MediaQuery`, `IntersectionObserver`, or `WebSocket`.
@@ -775,8 +768,7 @@ function createSubscriber(start) {
 		}
 	};
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/blocks/boundary.js
+// node_modules/svelte/src/internal/client/dom/blocks/boundary.js
 /** @import { Effect, Source, TemplateNode, } from '#client' */
 /**
 * @typedef {{
@@ -855,16 +847,16 @@ var Boundary = class {
 		this.#anchor = node;
 		this.#props = props;
 		this.#children = (anchor) => {
-			var effect = active_effect;
+			var effect = /** @type {Effect} */ (active_effect);
 			effect.b = this;
 			effect.f |= 128;
 			children(anchor);
 		};
-		this.parent = active_effect.b;
+		this.parent = /** @type {Effect} */ active_effect.b;
 		this.transform_error = transform_error ?? this.parent?.transform_error ?? ((e) => e);
 		this.#effect = block(() => {
 			if (hydrating) {
-				const comment = this.#hydrate_open;
+				const comment = /** @type {Comment} */ (this.#hydrate_open);
 				hydrate_next();
 				const server_rendered_pending = comment.data === "[!";
 				if (comment.data.startsWith("[?")) {
@@ -908,10 +900,17 @@ var Boundary = class {
 			if (this.#pending_count === 0) {
 				this.#anchor.before(fragment);
 				this.#offscreen_fragment = null;
-				pause_effect(this.#pending_effect, () => {
-					this.#pending_effect = null;
-				});
-				this.#resolve(current_batch);
+				pause_effect(
+					this.#pending_effect,
+					() => {
+						this.#pending_effect = null;
+					}
+					/** @type {Effect} */
+				);
+				this.#resolve(
+					current_batch
+					/** @type {Batch} */
+				);
 			}
 		});
 	}
@@ -926,9 +925,12 @@ var Boundary = class {
 			if (this.#pending_count > 0) {
 				var fragment = this.#offscreen_fragment = document.createDocumentFragment();
 				move_effect(this.#main_effect, fragment);
-				const pending = this.#props.pending;
+				const pending = /** @type {(anchor: Node) => void} */ (this.#props.pending);
 				this.#pending_effect = branch(() => pending(this.#anchor));
-			} else this.#resolve(current_batch);
+			} else this.#resolve(
+				current_batch
+				/** @type {Batch} */
+			);
 		} catch (error) {
 			this.error(error);
 		}
@@ -1022,7 +1024,10 @@ var Boundary = class {
 	}
 	get_effect_pending() {
 		this.#effect_pending_subscriber();
-		return get(this.#effect_pending);
+		return get(
+			this.#effect_pending
+			/** @type {Source<number>} */
+		);
 	}
 	/** @param {unknown} error */
 	error(error) {
@@ -1053,7 +1058,10 @@ var Boundary = class {
 			this.#failed_effect = null;
 		}
 		if (hydrating) {
-			set_hydrate_node(this.#hydrate_open);
+			set_hydrate_node(
+				this.#hydrate_open
+				/** @type {TemplateNode} */
+			);
 			next();
 			set_hydrate_node(skip_nodes());
 		}
@@ -1087,13 +1095,16 @@ var Boundary = class {
 			if (failed) this.#failed_effect = this.#run(() => {
 				try {
 					return branch(() => {
-						var effect = active_effect;
+						var effect = /** @type {Effect} */ (active_effect);
 						effect.b = this;
 						effect.f |= 128;
 						failed(this.#anchor, () => transformed_error, () => reset);
 					});
 				} catch (error) {
-					invoke_error_boundary(error, this.#effect.parent);
+					invoke_error_boundary(
+						error /** @type {Effect} */,
+						this.#effect.parent
+					);
 					return null;
 				}
 			});
@@ -1107,7 +1118,7 @@ var Boundary = class {
 				invoke_error_boundary(e, this.#effect && this.#effect.parent);
 				return;
 			}
-			if (result !== null && typeof result === "object" && typeof result.then === "function")
+			if (result !== null && typeof result === "object" && typeof /** @type {any} */ result.then === "function")
  /** @type {any} */ result.then(
 				handle_error_result,
 				/** @param {unknown} e */
@@ -1117,8 +1128,7 @@ var Boundary = class {
 		});
 	}
 };
-//#endregion
-//#region node_modules/svelte/src/internal/client/reactivity/async.js
+// node_modules/svelte/src/internal/client/reactivity/async.js
 /** @import { Blocker, Effect, Source, Value } from '#client' */
 /**
 * @param {Blocker[]} blockers
@@ -1134,7 +1144,7 @@ function flatten(blockers, sync, async, fn) {
 		fn(deriveds);
 		return;
 	}
-	var parent = active_effect;
+	var parent = /** @type {Effect} */ (active_effect);
 	var restore = capture();
 	var blocker_promise = pending.length === 1 ? pending[0].promise : pending.length > 1 ? Promise.all(pending.map((b) => b.promise)) : null;
 	/**
@@ -1171,10 +1181,10 @@ function flatten(blockers, sync, async, fn) {
 * causes `b` to be registered as a dependency).
 */
 function capture() {
-	var previous_effect = active_effect;
+	var previous_effect = /** @type {Effect} */ (active_effect);
 	var previous_reaction = active_reaction;
 	var previous_component_context = component_context;
-	var previous_batch = current_batch;
+	var previous_batch = /** @type {Batch} */ (current_batch);
 	return function restore(activate_batch = true) {
 		set_active_effect(previous_effect);
 		set_active_reaction(previous_reaction);
@@ -1195,9 +1205,9 @@ function unset_context(deactivate_batch = true) {
 * @returns {(skip?: boolean) => void}
 */
 function increment_pending() {
-	var effect = active_effect;
+	var effect = /** @type {Effect} */ (active_effect);
 	var boundary = effect.b;
-	var batch = current_batch;
+	var batch = /** @type {Batch} */ (current_batch);
 	var blocking = !!boundary?.is_rendered();
 	boundary?.update_pending_count(1, batch);
 	batch.increment(blocking, effect);
@@ -1224,7 +1234,7 @@ function derived(fn) {
 		fn,
 		reactions: null,
 		rv: 0,
-		v: UNINITIALIZED,
+		v /** @type {V} */: UNINITIALIZED,
 		wv: 0,
 		parent: active_effect,
 		ac: null
@@ -1240,15 +1250,18 @@ var OBSOLETE = Symbol("obsolete");
 */
 /*#__NO_SIDE_EFFECTS__*/
 function async_derived(fn, label, location) {
-	let parent = active_effect;
+	let parent = /** @type {Effect | null} */ (active_effect);
 	if (parent === null) async_derived_orphan();
-	var promise = void 0;
-	var signal = source(UNINITIALIZED);
+	var promise = /** @type {Promise<V>} */ /** @type {unknown} */ (void 0);
+	var signal = source(
+		UNINITIALIZED
+		/** @type {V} */
+	);
 	var should_suspend = !active_reaction;
 	/** @type {Set<ReturnType<typeof deferred<V>>>} */
 	var deferreds = /* @__PURE__ */ new Set();
 	async_effect(() => {
-		var effect = active_effect;
+		var effect = /** @type {Effect} */ (active_effect);
 		/** @type {ReturnType<typeof deferred<V>>} */
 		var d = deferred();
 		promise = d.promise;
@@ -1260,7 +1273,7 @@ function async_derived(fn, label, location) {
 			d.reject(error);
 			unset_context();
 		}
-		var batch = current_batch;
+		var batch = /** @type {Batch} */ (current_batch);
 		if (should_suspend) {
 			if ((effect.f & 32768) !== 0) var decrement_pending = increment_pending();
 			if (parent.b?.is_rendered()) batch.async_deriveds.get(effect)?.reject(OBSOLETE);
@@ -1311,7 +1324,7 @@ function async_derived(fn, label, location) {
 /*#__NO_SIDE_EFFECTS__*/
 function user_derived(fn) {
 	const d = /* @__PURE__ */ derived(fn);
-	if (!async_mode_flag) push_reaction_value(d);
+	push_reaction_value(d);
 	return d;
 }
 /**
@@ -1333,7 +1346,10 @@ function destroy_derived_effects(derived) {
 	var effects = derived.effects;
 	if (effects !== null) {
 		derived.effects = null;
-		for (var i = 0; i < effects.length; i += 1) destroy_effect(effects[i]);
+		for (var i = 0; i < effects.length; i += 1) destroy_effect(
+			effects[i]
+			/** @type {Effect} */
+		);
 	}
 }
 /**
@@ -1404,8 +1420,7 @@ function unfreeze_derived_effects(derived) {
 	if (derived.effects === null) return;
 	for (const e of derived.effects) if (e.teardown && e.fn !== null) update_effect(e);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/reactivity/batch.js
+// node_modules/svelte/src/internal/client/reactivity/batch.js
 /** @import { Fork } from 'svelte' */
 /** @import { Derived, Effect, Reaction, Source, Value } from '#client' */
 /** @type {Batch | null} */
@@ -1634,7 +1649,7 @@ var Batch = class Batch {
 			this.#defer_effects(effects);
 			for (const [e, t] of this.#skipped_branches) reset_branch(e, t);
 			if (updates.length > 0)
- /** @type {Batch} */ current_batch.#process();
+ /** @type {Batch} */ current_batch /** @type {unknown} */.#process();
 			return;
 		}
 		const earlier_batch = this.#find_earlier_batch();
@@ -1653,18 +1668,14 @@ var Batch = class Batch {
 		flush_queued_effects(effects);
 		previous_batch = null;
 		this.#deferred?.resolve();
-		var next_batch = current_batch;
-		if (this.#pending === 0 && (this.#roots.length === 0 || next_batch !== null)) {
-			this.#unlink();
-			if (async_mode_flag) {
-				this.#commit();
-				current_batch = next_batch;
-			}
+		var next_batch = /** @type {Batch | null} */ /** @type {unknown} */ (current_batch);
+		if (this.#pending === 0 && (this.#roots.length === 0 || next_batch !== null)) this.#unlink();
+		if (this.#roots.length > 0) {
+			if (next_batch !== null) {
+				const batch = next_batch;
+				batch.#roots.push(...this.#roots.filter((r) => !batch.#roots.includes(r)));
+			} else next_batch = this;
 		}
-		if (this.#roots.length > 0) if (next_batch !== null) {
-			const batch = next_batch;
-			batch.#roots.push(...this.#roots.filter((r) => !batch.#roots.includes(r)));
-		} else next_batch = this;
 		if (next_batch !== null) next_batch.#process();
 	}
 	/**
@@ -1683,7 +1694,6 @@ var Batch = class Batch {
 			if (!(is_branch && (flags & 1024) !== 0 || (flags & 8192) !== 0 || this.#skipped_branches.has(effect)) && effect.fn !== null) {
 				if (is_branch) effect.f ^= CLEAN;
 				else if ((flags & 4) !== 0) effects.push(effect);
-				else if (async_mode_flag && (flags & 16777224) !== 0) render_effects.push(effect);
 				else if (is_dirty(effect)) {
 					if ((flags & 16) !== 0) this.#maybe_dirty_effects.add(effect);
 					update_effect(effect);
@@ -1741,9 +1751,12 @@ var Batch = class Batch {
 			if (reactions === null) return;
 			for (const reaction of reactions) {
 				var flags = reaction.f;
-				if ((flags & 2) !== 0) mark(reaction);
+				if ((flags & 2) !== 0) mark(
+					reaction
+					/** @type {Derived} */
+				);
 				else {
-					var effect = reaction;
+					var effect = /** @type {Effect} */ (reaction);
 					if (flags & 4194320 && !this.async_deriveds.has(effect)) {
 						this.#maybe_dirty_effects.delete(effect);
 						set_signal_status(effect, DIRTY);
@@ -1822,7 +1835,7 @@ var Batch = class Batch {
 			var sources = [];
 			for (const [source, [value, is_derived]] of this.current) {
 				if (batch.current.has(source)) {
-					var batch_value = batch.current.get(source)[0];
+					var batch_value = /** @type {[any, boolean]} */ batch.current.get(source)[0];
 					if (is_earlier && value !== batch_value) batch.current.set(source, [value, is_derived]);
 					else continue;
 				}
@@ -1832,7 +1845,7 @@ var Batch = class Batch {
 				const d = batch.async_deriveds.get(effect);
 				if (d) deferred.promise.then(d.resolve).catch(d.reject);
 			}
-			var current = [...batch.current.keys()].filter((source) => !batch.current.get(source)[1]);
+			var current = [...batch.current.keys()].filter((source) => !/** @type {[any, boolean]} */ batch.current.get(source)[1]);
 			if (!batch.#started || current.length === 0) continue;
 			var others = current.filter((source) => !this.current.has(source));
 			if (others.length === 0) {
@@ -1855,10 +1868,12 @@ var Batch = class Batch {
 					return v2[0] !== v1[0] || v2[1] !== v1[1];
 				}).map(([c]) => c);
 				if (current_unequal.length > 0) {
-					for (const effect of this.#new_effects) if ((effect.f & 155648) === 0 && depends_on(effect, current_unequal, checked)) if ((effect.f & 4194320) !== 0) {
-						set_signal_status(effect, DIRTY);
-						batch.schedule(effect);
-					} else batch.#dirty_effects.add(effect);
+					for (const effect of this.#new_effects) if ((effect.f & 155648) === 0 && depends_on(effect, current_unequal, checked)) {
+						if ((effect.f & 4194320) !== 0) {
+							set_signal_status(effect, DIRTY);
+							batch.schedule(effect);
+						} else batch.#dirty_effects.add(effect);
+					}
 				}
 				if (batch.#roots.length > 0 && !batch.#decrement_queued) {
 					batch.apply();
@@ -1929,26 +1944,7 @@ var Batch = class Batch {
 		return current_batch;
 	}
 	apply() {
-		if (!async_mode_flag || !this.is_fork && this.#prev === null && this.#next === null) {
-			batch_values = null;
-			return;
-		}
-		batch_values = /* @__PURE__ */ new Map();
-		for (const [source, [value]] of this.current) batch_values.set(source, value);
-		for (let batch = first_batch; batch !== null; batch = batch.#next) {
-			if (batch === this || batch.is_fork) continue;
-			var intersects = false;
-			if (batch.id < this.id) for (const [source, [, is_derived]] of batch.current) {
-				if (is_derived) continue;
-				if (this.current.has(source)) {
-					intersects = true;
-					break;
-				}
-			}
-			if (!intersects) {
-				for (const [source, previous] of batch.previous) if (!batch_values.has(source)) batch_values.set(source, previous);
-			}
-		}
+		batch_values = null;
 	}
 	/**
 	*
@@ -1965,7 +1961,6 @@ var Batch = class Batch {
 			e = e.parent;
 			var flags = e.f;
 			if (collected_effects !== null && e === active_effect) {
-				if (async_mode_flag) return;
 				if ((active_reaction === null || (active_reaction.f & 2) === 0) && !legacy_is_updating_store) return;
 			}
 			if ((flags & 96) !== 0) {
@@ -2004,7 +1999,7 @@ function flushSync(fn) {
 		}
 		while (true) {
 			flush_tasks();
-			if (current_batch === null) return result;
+			if (current_batch === null) return result /** @type {T} */;
 			current_batch.flush();
 		}
 	} finally {
@@ -2074,10 +2069,19 @@ function mark_effects(value, sources, marked, checked) {
 	marked.add(value);
 	if (value.reactions !== null) for (const reaction of value.reactions) {
 		const flags = reaction.f;
-		if ((flags & 2) !== 0) mark_effects(reaction, sources, marked, checked);
+		if ((flags & 2) !== 0) mark_effects(
+			reaction,
+			sources,
+			marked,
+			checked
+			/** @type {Derived} */
+		);
 		else if ((flags & 4194320) !== 0 && (flags & 2048) === 0 && depends_on(reaction, sources, checked)) {
 			set_signal_status(reaction, DIRTY);
-			schedule_effect(reaction);
+			schedule_effect(
+				reaction
+				/** @type {Effect} */
+			);
 		}
 	}
 }
@@ -2091,8 +2095,17 @@ function depends_on(reaction, sources, checked) {
 	if (depends !== void 0) return depends;
 	if (reaction.deps !== null) for (const dep of reaction.deps) {
 		if (includes.call(sources, dep)) return true;
-		if ((dep.f & 2) !== 0 && depends_on(dep, sources, checked)) {
-			checked.set(dep, true);
+		if ((dep.f & 2) !== 0 && depends_on(
+			dep,
+			sources,
+			checked
+			/** @type {Derived} */
+		)) {
+			checked.set(
+				dep,
+				true
+				/** @type {Derived} */
+			);
 			return true;
 		}
 	}
@@ -2136,8 +2149,7 @@ function reset_all(effect) {
 		e = e.next;
 	}
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/reactivity/sources.js
+// node_modules/svelte/src/internal/client/reactivity/sources.js
 /** @import { Derived, Effect, Source, Value } from '#client' */
 /** @type {Set<Effect>} */
 var eager_effects = /* @__PURE__ */ new Set();
@@ -2208,14 +2220,16 @@ function internal_set(source, value, updated_during_traversal = null) {
 		var batch = Batch.ensure();
 		batch.capture(source, value);
 		if ((source.f & 2) !== 0) {
-			const derived = source;
+			const derived = /** @type {Derived} */ (source);
 			if ((source.f & 2048) !== 0) execute_derived(derived);
 			if (batch_values === null) update_derived_status(derived);
 		}
 		source.wv = increment_write_version();
 		mark_reactions(source, DIRTY, updated_during_traversal);
-		if (is_runes() && active_effect !== null && (active_effect.f & 1024) !== 0 && (active_effect.f & 96) === 0) if (untracked_writes === null) set_untracked_writes([source]);
-		else untracked_writes.push(source);
+		if (is_runes() && active_effect !== null && (active_effect.f & 1024) !== 0 && (active_effect.f & 96) === 0) {
+			if (untracked_writes === null) set_untracked_writes([source]);
+			else untracked_writes.push(source);
+		}
 		if (!batch.is_fork && eager_effects.size > 0 && !eager_effects_deferred) flush_eager_effects();
 	}
 	return value;
@@ -2270,16 +2284,19 @@ function mark_reactions(signal, status, updated_during_traversal) {
 		if (!runes && reaction === active_effect) continue;
 		var not_dirty = (flags & DIRTY) === 0;
 		if (not_dirty) set_signal_status(reaction, status);
-		if ((flags & 131072) !== 0) eager_effects.add(reaction);
+		if ((flags & 131072) !== 0) eager_effects.add(
+			reaction
+			/** @type {Effect} */
+		);
 		else if ((flags & 2) !== 0) {
-			var derived = reaction;
+			var derived = /** @type {Derived} */ (reaction);
 			batch_values?.delete(derived);
 			if ((flags & 65536) === 0) {
 				if (flags & 512 && (active_effect === null || (active_effect.f & 2097152) === 0)) reaction.f |= WAS_MARKED;
 				mark_reactions(derived, MAYBE_DIRTY, updated_during_traversal);
 			}
 		} else if (not_dirty) {
-			var effect = reaction;
+			var effect = /** @type {Effect} */ (reaction);
 			if ((flags & 16) !== 0 && eager_block_effects !== null) eager_block_effects.add(effect);
 			if (updated_during_traversal !== null) updated_during_traversal.push(effect);
 			else schedule_effect(effect);
@@ -2322,130 +2339,133 @@ function proxy(value) {
 		value.length,
 		stack
 	));
-	return new Proxy(value, {
-		defineProperty(_, prop, descriptor) {
-			if (!("value" in descriptor) || descriptor.configurable === false || descriptor.enumerable === false || descriptor.writable === false) state_descriptors_fixed();
-			var s = sources.get(prop);
-			if (s === void 0) with_parent(() => {
-				var s = /* @__PURE__ */ state(descriptor.value, stack);
-				sources.set(prop, s);
-				return s;
-			});
-			else set(s, descriptor.value, true);
-			return true;
-		},
-		deleteProperty(target, prop) {
-			var s = sources.get(prop);
-			if (s === void 0) {
-				if (prop in target) {
-					const s = with_parent(() => /* @__PURE__ */ state(UNINITIALIZED, stack));
+	return new Proxy(
+		value,
+		{
+			defineProperty(_, prop, descriptor) {
+				if (!("value" in descriptor) || descriptor.configurable === false || descriptor.enumerable === false || descriptor.writable === false) state_descriptors_fixed();
+				var s = sources.get(prop);
+				if (s === void 0) with_parent(() => {
+					var s = /* @__PURE__ */ state(descriptor.value, stack);
 					sources.set(prop, s);
+					return s;
+				});
+				else set(s, descriptor.value, true);
+				return true;
+			},
+			deleteProperty(target, prop) {
+				var s = sources.get(prop);
+				if (s === void 0) {
+					if (prop in target) {
+						const s = with_parent(() => /* @__PURE__ */ state(UNINITIALIZED, stack));
+						sources.set(prop, s);
+						increment(version);
+					}
+				} else {
+					set(s, UNINITIALIZED);
 					increment(version);
 				}
-			} else {
-				set(s, UNINITIALIZED);
-				increment(version);
-			}
-			return true;
-		},
-		get(target, prop, receiver) {
-			if (prop === STATE_SYMBOL) return value;
-			var s = sources.get(prop);
-			var exists = prop in target;
-			if (s === void 0 && (!exists || get_descriptor(target, prop)?.writable)) {
-				s = with_parent(() => {
-					return /* @__PURE__ */ state(proxy(exists ? target[prop] : UNINITIALIZED), stack);
-				});
-				sources.set(prop, s);
-			}
-			if (s !== void 0) {
-				var v = get(s);
-				return v === UNINITIALIZED ? void 0 : v;
-			}
-			return Reflect.get(target, prop, receiver);
-		},
-		getOwnPropertyDescriptor(target, prop) {
-			var descriptor = Reflect.getOwnPropertyDescriptor(target, prop);
-			if (descriptor && "value" in descriptor) {
+				return true;
+			},
+			get(target, prop, receiver) {
+				if (prop === STATE_SYMBOL) return value;
 				var s = sources.get(prop);
-				if (s) descriptor.value = get(s);
-			} else if (descriptor === void 0) {
-				var source = sources.get(prop);
-				var value = source?.v;
-				if (source !== void 0 && value !== UNINITIALIZED) return {
-					enumerable: true,
-					configurable: true,
-					value,
-					writable: true
-				};
-			}
-			return descriptor;
-		},
-		has(target, prop) {
-			if (prop === STATE_SYMBOL) return true;
-			var s = sources.get(prop);
-			var has = s !== void 0 && s.v !== UNINITIALIZED || Reflect.has(target, prop);
-			if (s !== void 0 || active_effect !== null && (!has || get_descriptor(target, prop)?.writable)) {
-				if (s === void 0) {
+				var exists = prop in target;
+				if (s === void 0 && (!exists || get_descriptor(target, prop)?.writable)) {
 					s = with_parent(() => {
-						return /* @__PURE__ */ state(has ? proxy(target[prop]) : UNINITIALIZED, stack);
+						return /* @__PURE__ */ state(proxy(exists ? target[prop] : UNINITIALIZED), stack);
 					});
 					sources.set(prop, s);
 				}
-				if (get(s) === UNINITIALIZED) return false;
-			}
-			return has;
-		},
-		set(target, prop, value, receiver) {
-			var s = sources.get(prop);
-			var has = prop in target;
-			if (is_proxied_array && prop === "length") for (var i = value; i < s.v; i += 1) {
-				var other_s = sources.get(i + "");
-				if (other_s !== void 0) set(other_s, UNINITIALIZED);
-				else if (i in target) {
-					other_s = with_parent(() => /* @__PURE__ */ state(UNINITIALIZED, stack));
-					sources.set(i + "", other_s);
+				if (s !== void 0) {
+					var v = get(s);
+					return v === UNINITIALIZED ? void 0 : v;
 				}
-			}
-			if (s === void 0) {
-				if (!has || get_descriptor(target, prop)?.writable) {
-					s = with_parent(() => /* @__PURE__ */ state(void 0, stack));
-					set(s, proxy(value));
-					sources.set(prop, s);
+				return Reflect.get(target, prop, receiver);
+			},
+			getOwnPropertyDescriptor(target, prop) {
+				var descriptor = Reflect.getOwnPropertyDescriptor(target, prop);
+				if (descriptor && "value" in descriptor) {
+					var s = sources.get(prop);
+					if (s) descriptor.value = get(s);
+				} else if (descriptor === void 0) {
+					var source = sources.get(prop);
+					var value = source?.v;
+					if (source !== void 0 && value !== UNINITIALIZED) return {
+						enumerable: true,
+						configurable: true,
+						value,
+						writable: true
+					};
 				}
-			} else {
-				has = s.v !== UNINITIALIZED;
-				var p = with_parent(() => proxy(value));
-				set(s, p);
-			}
-			var descriptor = Reflect.getOwnPropertyDescriptor(target, prop);
-			if (descriptor?.set) descriptor.set.call(receiver, value);
-			if (!has) {
-				if (is_proxied_array && typeof prop === "string") {
-					var ls = sources.get("length");
-					var n = Number(prop);
-					if (Number.isInteger(n) && n >= ls.v) set(ls, n + 1);
+				return descriptor;
+			},
+			has(target, prop) {
+				if (prop === STATE_SYMBOL) return true;
+				var s = sources.get(prop);
+				var has = s !== void 0 && s.v !== UNINITIALIZED || Reflect.has(target, prop);
+				if (s !== void 0 || active_effect !== null && (!has || get_descriptor(target, prop)?.writable)) {
+					if (s === void 0) {
+						s = with_parent(() => {
+							return /* @__PURE__ */ state(has ? proxy(target[prop]) : UNINITIALIZED, stack);
+						});
+						sources.set(prop, s);
+					}
+					if (get(s) === UNINITIALIZED) return false;
 				}
-				increment(version);
+				return has;
+			},
+			set(target, prop, value, receiver) {
+				var s = sources.get(prop);
+				var has = prop in target;
+				if (is_proxied_array && prop === "length") for (var i = value; i < /** @type {Source<number>} */ s.v; i += 1) {
+					var other_s = sources.get(i + "");
+					if (other_s !== void 0) set(other_s, UNINITIALIZED);
+					else if (i in target) {
+						other_s = with_parent(() => /* @__PURE__ */ state(UNINITIALIZED, stack));
+						sources.set(i + "", other_s);
+					}
+				}
+				if (s === void 0) {
+					if (!has || get_descriptor(target, prop)?.writable) {
+						s = with_parent(() => /* @__PURE__ */ state(void 0, stack));
+						set(s, proxy(value));
+						sources.set(prop, s);
+					}
+				} else {
+					has = s.v !== UNINITIALIZED;
+					var p = with_parent(() => proxy(value));
+					set(s, p);
+				}
+				var descriptor = Reflect.getOwnPropertyDescriptor(target, prop);
+				if (descriptor?.set) descriptor.set.call(receiver, value);
+				if (!has) {
+					if (is_proxied_array && typeof prop === "string") {
+						var ls = /** @type {Source<number>} */ (sources.get("length"));
+						var n = Number(prop);
+						if (Number.isInteger(n) && n >= ls.v) set(ls, n + 1);
+					}
+					increment(version);
+				}
+				return true;
+			},
+			ownKeys(target) {
+				get(version);
+				var own_keys = Reflect.ownKeys(target).filter((key) => {
+					var source = sources.get(key);
+					return source === void 0 || source.v !== UNINITIALIZED;
+				});
+				for (var [key, source] of sources) if (source.v !== UNINITIALIZED && !(key in target)) own_keys.push(key);
+				return own_keys;
+			},
+			setPrototypeOf() {
+				state_prototype_fixed();
 			}
-			return true;
-		},
-		ownKeys(target) {
-			get(version);
-			var own_keys = Reflect.ownKeys(target).filter((key) => {
-				var source = sources.get(key);
-				return source === void 0 || source.v !== UNINITIALIZED;
-			});
-			for (var [key, source] of sources) if (source.v !== UNINITIALIZED && !(key in target)) own_keys.push(key);
-			return own_keys;
-		},
-		setPrototypeOf() {
-			state_prototype_fixed();
 		}
-	});
+		/** @type {any} */
+	);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/operations.js
+// node_modules/svelte/src/internal/client/dom/operations.js
 /** @import { Effect, TemplateNode } from '#client' */
 /** @type {Window} */
 var $window;
@@ -2490,7 +2510,7 @@ function create_text(value = "") {
 */
 /*@__NO_SIDE_EFFECTS__*/
 function get_first_child(node) {
-	return first_child_getter.call(node);
+	return first_child_getter.call(node) /** @type {TemplateNode | null} */;
 }
 /**
 * @template {Node} N
@@ -2498,7 +2518,7 @@ function get_first_child(node) {
 */
 /*@__NO_SIDE_EFFECTS__*/
 function get_next_sibling(node) {
-	return next_sibling_getter.call(node);
+	return next_sibling_getter.call(node) /** @type {TemplateNode | null} */;
 }
 /**
 * Don't mark this as side-effect-free, hydration needs to walk all nodes
@@ -2517,7 +2537,10 @@ function child(node, is_text) {
 		set_hydrate_node(text);
 		return text;
 	}
-	if (is_text) merge_text_nodes(child);
+	if (is_text) merge_text_nodes(
+		child
+		/** @type {Text} */
+	);
 	set_hydrate_node(child);
 	return child;
 }
@@ -2540,7 +2563,10 @@ function first_child(node, is_text = false) {
 			set_hydrate_node(text);
 			return text;
 		}
-		merge_text_nodes(hydrate_node);
+		merge_text_nodes(
+			hydrate_node
+			/** @type {Text} */
+		);
 	}
 	return hydrate_node;
 }
@@ -2556,7 +2582,7 @@ function sibling(node, count = 1, is_text = false) {
 	var last_sibling;
 	while (count--) {
 		last_sibling = next_sibling;
-		next_sibling = /* @__PURE__ */ get_next_sibling(next_sibling);
+		next_sibling = /** @type {TemplateNode} */ (/* @__PURE__ */ get_next_sibling(next_sibling));
 	}
 	if (!hydrating) return next_sibling;
 	if (is_text) {
@@ -2567,7 +2593,10 @@ function sibling(node, count = 1, is_text = false) {
 			set_hydrate_node(text);
 			return text;
 		}
-		merge_text_nodes(next_sibling);
+		merge_text_nodes(
+			next_sibling
+			/** @type {Text} */
+		);
 	}
 	set_hydrate_node(next_sibling);
 	return next_sibling;
@@ -2587,9 +2616,7 @@ function clear_text_content(node) {
 * current `<svelte:boundary>`
 */
 function should_defer_append() {
-	if (!async_mode_flag) return false;
-	if (eager_block_effects !== null) return false;
-	return (active_effect.f & REACTION_RAN) !== 0;
+	return false;
 }
 /**
 * Branching here is intentional and load-bearing for perf. `createElement(tag)`
@@ -2605,8 +2632,8 @@ function should_defer_append() {
 * @returns {T extends keyof HTMLElementTagNameMap ? HTMLElementTagNameMap[T] : Element}
 */
 function create_element(tag, namespace, is) {
-	if (namespace == null || namespace === "http://www.w3.org/1999/xhtml") return is ? document.createElement(tag, { is }) : document.createElement(tag);
-	return is ? document.createElementNS(namespace, tag, { is }) : document.createElementNS(namespace, tag);
+	if (namespace == null || namespace === "http://www.w3.org/1999/xhtml") return is ? document.createElement(tag, { is }) : document.createElement(tag) /** @type {T extends keyof HTMLElementTagNameMap ? HTMLElementTagNameMap[T] : Element} */;
+	return is ? document.createElementNS(namespace, tag, { is }) : document.createElementNS(namespace, tag) /** @type {T extends keyof HTMLElementTagNameMap ? HTMLElementTagNameMap[T] : Element} */;
 }
 /**
 * Browsers split text nodes larger than 65536 bytes when parsing.
@@ -2614,30 +2641,28 @@ function create_element(tag, namespace, is) {
 * @param {Text} text
 */
 function merge_text_nodes(text) {
-	if (text.nodeValue.length < 65536) return;
+	if (/** @type {string} */ text.nodeValue.length < 65536) return;
 	let next = text.nextSibling;
 	while (next !== null && next.nodeType === 3) {
 		next.remove();
-		/** @type {string} */ text.nodeValue += next.nodeValue;
+		/** @type {string} */ text.nodeValue += /** @type {string} */ (next.nodeValue);
 		next = text.nextSibling;
 	}
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/elements/misc.js
+// node_modules/svelte/src/internal/client/dom/elements/misc.js
 var listening_to_form_reset = false;
 function add_form_reset_listener() {
 	if (!listening_to_form_reset) {
 		listening_to_form_reset = true;
 		document.addEventListener("reset", (evt) => {
 			Promise.resolve().then(() => {
-				if (!evt.defaultPrevented) for (const e of evt.target.elements)
+				if (!evt.defaultPrevented) for (const e of /**@type {HTMLFormElement} */ evt.target.elements)
  /** @type {any} */ e[FORM_RESET_HANDLER]?.();
 			});
 		}, { capture: true });
 	}
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/elements/bindings/shared.js
+// node_modules/svelte/src/internal/client/dom/elements/bindings/shared.js
 /**
 * @template T
 * @param {() => T} fn
@@ -2664,7 +2689,7 @@ function without_reactive_context(fn) {
 */
 function listen_to_event_and_reset_event(element, event, handler, on_reset = handler) {
 	element.addEventListener(event, () => without_reactive_context(handler));
-	const prev = element[FORM_RESET_HANDLER];
+	const prev = /** @type {any} */ element[FORM_RESET_HANDLER];
 	if (prev)
  /** @type {any} */ element[FORM_RESET_HANDLER] = () => {
 		prev();
@@ -2674,8 +2699,7 @@ function listen_to_event_and_reset_event(element, event, handler, on_reset = han
  /** @type {any} */ element[FORM_RESET_HANDLER] = () => on_reset(true);
 	add_form_reset_listener();
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/reactivity/effects.js
+// node_modules/svelte/src/internal/client/reactivity/effects.js
 /** @import { Blocker, ComponentContext, ComponentContextLegacy, Derived, Effect, TemplateNode, TransitionManager } from '#client' */
 /**
 * @param {'$effect' | '$effect.pre' | '$inspect'} rune
@@ -2728,9 +2752,10 @@ function create_effect(type, fn) {
 	current_batch?.register_created_effect(effect);
 	/** @type {Effect | null} */
 	var e = effect;
-	if ((type & 4) !== 0) if (collected_effects !== null) collected_effects.push(effect);
-	else Batch.ensure().schedule(effect);
-	else if (fn !== null) {
+	if ((type & 4) !== 0) {
+		if (collected_effects !== null) collected_effects.push(effect);
+		else Batch.ensure().schedule(effect);
+	} else if (fn !== null) {
 		try {
 			update_effect(effect);
 		} catch (e) {
@@ -2746,7 +2771,7 @@ function create_effect(type, fn) {
 		e.parent = parent;
 		if (parent !== null) push_effect(e, parent);
 		if (active_reaction !== null && (active_reaction.f & 2) !== 0 && (type & 64) === 0) {
-			var derived = active_reaction;
+			var derived = /** @type {Derived} */ (active_reaction);
 			(derived.effects ??= []).push(e);
 		}
 	}
@@ -2774,9 +2799,9 @@ function teardown(fn) {
 */
 function user_effect(fn) {
 	validate_effect("$effect");
-	var flags = active_effect.f;
+	var flags = /** @type {Effect} */ active_effect.f;
 	if (!active_reaction && (flags & 32) !== 0 && component_context !== null && !component_context.i) {
-		var context = component_context;
+		var context = /** @type {ComponentContext} */ (component_context);
 		(context.e ??= []).push(fn);
 	} else return create_user_effect(fn);
 }
@@ -2784,7 +2809,7 @@ function user_effect(fn) {
 * @param {() => void | (() => void)} fn
 */
 function create_user_effect(fn) {
-	return create_effect(4 | USER_EFFECT, fn);
+	return create_effect(1048580, fn);
 }
 /**
 * Internal representation of `$effect.pre(...)`
@@ -2793,7 +2818,7 @@ function create_user_effect(fn) {
 */
 function user_pre_effect(fn) {
 	validate_effect("$effect.pre");
-	return create_effect(8 | USER_EFFECT, fn);
+	return create_effect(1048584, fn);
 }
 /**
 * An effect root whose children can transition out
@@ -2920,7 +2945,10 @@ function destroy_block_effect_children(signal) {
 function destroy_effect(effect, remove_dom = true) {
 	var removed = false;
 	if ((remove_dom || (effect.f & 262144) !== 0) && effect.nodes !== null && effect.nodes.end !== null) {
-		remove_effect_dom(effect.nodes.start, effect.nodes.end);
+		remove_effect_dom(
+			effect.nodes.start /** @type {TemplateNode} */,
+			effect.nodes.end
+		);
 		removed = true;
 	}
 	effect.f |= DESTROYING;
@@ -3057,15 +3085,13 @@ function move_effect(effect, fragment) {
 		node = next;
 	}
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/legacy.js
+// node_modules/svelte/src/internal/client/legacy.js
 /**
 * @type {Set<Value> | null}
 * @deprecated
 */
 var captured_signals = null;
-//#endregion
-//#region node_modules/svelte/src/internal/client/runtime.js
+// node_modules/svelte/src/internal/client/runtime.js
 /** @import { Derived, Effect, Reaction, Source, Value } from '#client' */
 var is_updating_effect = false;
 var is_destroying_effect = false;
@@ -3094,7 +3120,7 @@ function set_active_effect(effect) {
 var current_sources = null;
 /** @param {Value} value */
 function push_reaction_value(value) {
-	if (active_reaction !== null && (!async_mode_flag || (active_reaction.f & 2) !== 0)) (current_sources ??= /* @__PURE__ */ new Set()).add(value);
+	if (active_reaction !== null) (current_sources ??= /* @__PURE__ */ new Set()).add(value);
 }
 /**
 * The dependencies of the reaction that is currently being executed. In many cases,
@@ -3140,11 +3166,17 @@ function is_dirty(reaction) {
 	if ((flags & 2048) !== 0) return true;
 	if (flags & 2) reaction.f &= ~WAS_MARKED;
 	if ((flags & 4096) !== 0) {
-		var dependencies = reaction.deps;
+		var dependencies = /** @type {Value[]} */ (reaction.deps);
 		var length = dependencies.length;
 		for (var i = 0; i < length; i++) {
 			var dependency = dependencies[i];
-			if (is_dirty(dependency)) update_derived(dependency);
+			if (is_dirty(
+				dependency
+				/** @type {Derived} */
+			)) update_derived(
+				dependency
+				/** @type {Derived} */
+			);
 			if (dependency.wv > reaction.wv) return true;
 		}
 		if ((flags & 512) !== 0 && batch_values === null) set_signal_status(reaction, CLEAN);
@@ -3159,14 +3191,22 @@ function is_dirty(reaction) {
 function schedule_possible_effect_self_invalidation(signal, effect, root = true) {
 	var reactions = signal.reactions;
 	if (reactions === null) return;
-	if (!async_mode_flag && current_sources !== null && current_sources.has(signal)) return;
+	if (current_sources !== null && current_sources.has(signal)) return;
 	for (var i = 0; i < reactions.length; i++) {
 		var reaction = reactions[i];
-		if ((reaction.f & 2) !== 0) schedule_possible_effect_self_invalidation(reaction, effect, false);
+		if ((reaction.f & 2) !== 0) schedule_possible_effect_self_invalidation(
+			reaction,
+			effect,
+			false
+			/** @type {Derived} */
+		);
 		else if (effect === reaction) {
 			if (root) set_signal_status(reaction, DIRTY);
 			else if ((reaction.f & 1024) !== 0) set_signal_status(reaction, MAYBE_DIRTY);
-			schedule_effect(reaction);
+			schedule_effect(
+				reaction
+				/** @type {Effect} */
+			);
 		}
 	}
 }
@@ -3181,7 +3221,7 @@ function update_reaction(reaction) {
 	var previous_untracking = untracking;
 	var previous_update_version = update_version;
 	var flags = reaction.f;
-	new_deps = null;
+	new_deps = /** @type {null | Value[]} */ (null);
 	skipped_deps = 0;
 	untracked_writes = null;
 	active_reaction = (flags & 96) === 0 ? reaction : null;
@@ -3197,8 +3237,7 @@ function update_reaction(reaction) {
 	}
 	try {
 		reaction.f |= REACTION_IS_UPDATING;
-		var fn = reaction.fn;
-		var result = fn();
+		var result = (0, reaction.fn)();
 		reaction.f |= REACTION_RAN;
 		var deps = reaction.deps;
 		var is_fork = current_batch?.is_fork;
@@ -3214,13 +3253,19 @@ function update_reaction(reaction) {
 			remove_reactions(reaction, skipped_deps);
 			deps.length = skipped_deps;
 		}
-		if (is_runes() && untracked_writes !== null && !untracking && deps !== null && (reaction.f & 6146) === 0) for (i = 0; i < untracked_writes.length; i++) schedule_possible_effect_self_invalidation(untracked_writes[i], reaction);
+		if (is_runes() && untracked_writes !== null && !untracking && deps !== null && (reaction.f & 6146) === 0) for (i = 0; i < /** @type {Source[]} */ untracked_writes.length; i++) schedule_possible_effect_self_invalidation(
+			untracked_writes[i],
+			reaction
+			/** @type {Effect} */
+		);
 		if (previous_reaction !== null && previous_reaction !== reaction) {
 			read_version++;
 			if (previous_reaction.deps !== null) for (let i = 0; i < previous_skipped_deps; i += 1) previous_reaction.deps[i].rv = read_version;
 			if (previous_deps !== null) for (const dep of previous_deps) dep.rv = read_version;
-			if (untracked_writes !== null) if (previous_untracked_writes === null) previous_untracked_writes = untracked_writes;
-			else previous_untracked_writes.push(...untracked_writes);
+			if (untracked_writes !== null) {
+				if (previous_untracked_writes === null) previous_untracked_writes = untracked_writes;
+				else previous_untracked_writes.push(.../** @type {Source[]} */ (untracked_writes));
+			}
 		}
 		if ((reaction.f & 8388608) !== 0) reaction.f ^= ERROR_VALUE;
 		return result;
@@ -3258,7 +3303,7 @@ function remove_reaction(signal, dependency) {
 		}
 	}
 	if (reactions === null && (dependency.f & 2) !== 0 && (new_deps === null || !includes.call(new_deps, dependency))) {
-		var derived = dependency;
+		var derived = /** @type {Derived} */ (dependency);
 		if ((derived.f & 512) !== 0) {
 			derived.f ^= 512;
 			derived.f &= ~WAS_MARKED;
@@ -3307,10 +3352,6 @@ function update_effect(effect) {
 * @returns {Promise<void>}
 */
 async function tick() {
-	if (async_mode_flag) return new Promise((f) => {
-		requestAnimationFrame(() => f());
-		setTimeout(() => f());
-	});
 	await Promise.resolve();
 	flushSync();
 }
@@ -3343,7 +3384,7 @@ function get(signal) {
 	}
 	if (is_destroying_effect && old_values.has(signal)) return old_values.get(signal);
 	if (is_derived) {
-		var derived = signal;
+		var derived = /** @type {Derived} */ (signal);
 		if (is_destroying_effect) {
 			var value = derived.v;
 			if ((derived.f & 1024) === 0 && derived.reactions !== null || depends_on_old_values(derived)) value = execute_derived(derived);
@@ -3376,8 +3417,14 @@ function reconnect(derived) {
 	for (const dep of derived.deps) {
 		(dep.reactions ??= []).push(derived);
 		if ((dep.f & 2) !== 0 && (dep.f & 512) === 0) {
-			unfreeze_derived_effects(dep);
-			reconnect(dep);
+			unfreeze_derived_effects(
+				dep
+				/** @type {Derived} */
+			);
+			reconnect(
+				dep
+				/** @type {Derived} */
+			);
 		}
 	}
 }
@@ -3387,7 +3434,10 @@ function depends_on_old_values(derived) {
 	if (derived.deps === null) return false;
 	for (const dep of derived.deps) {
 		if (old_values.has(dep)) return true;
-		if ((dep.f & 2) !== 0 && depends_on_old_values(dep)) return true;
+		if ((dep.f & 2) !== 0 && depends_on_old_values(
+			dep
+			/** @type {Derived} */
+		)) return true;
 	}
 	return false;
 }
@@ -3473,8 +3523,7 @@ var PASSIVE_EVENTS = ["touchstart", "touchmove"];
 function is_passive_event(name) {
 	return PASSIVE_EVENTS.includes(name);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/elements/events.js
+// node_modules/svelte/src/internal/client/dom/elements/events.js
 /**
 * Used on elements, as a map of event type -> event handler,
 * and on events themselves to track which element handled an event
@@ -3494,7 +3543,7 @@ function create_event(event_name, dom, handler, options = {}) {
 	/**
 	* @this {EventTarget}
 	*/
-	function target_handler(event) {
+	function target_handler(/** @type {Event} */ event) {
 		if (!options.capture) handle_event_propagation.call(dom, event);
 		if (!event.cancelBubble) return without_reactive_context(() => {
 			return handler?.call(this, event);
@@ -3549,16 +3598,16 @@ var last_propagated_event = null;
 */
 function handle_event_propagation(event) {
 	var handler_element = this;
-	var owner_document = handler_element.ownerDocument;
+	var owner_document = /** @type {Node} */ handler_element.ownerDocument;
 	var event_name = event.type;
 	var path = event.composedPath?.() || [];
-	var current_target = path[0] || event.target;
+	var current_target = /** @type {null | Element} */ (path[0] || event.target);
 	last_propagated_event = event;
 	var path_idx = 0;
 	var handled_at = last_propagated_event === event && event[event_symbol];
 	if (handled_at) {
 		var at_idx = path.indexOf(handled_at);
-		if (at_idx !== -1 && (handler_element === document || handler_element === window)) {
+		if (at_idx !== -1 && (handler_element === document || handler_element === /** @type {any} */ window)) {
 			event[event_symbol] = handler_element;
 			return;
 		}
@@ -3566,7 +3615,7 @@ function handle_event_propagation(event) {
 		if (handler_idx === -1) return;
 		if (at_idx <= handler_idx) path_idx = at_idx;
 	}
-	current_target = path[path_idx] || event.target;
+	current_target = /** @type {Element} */ (path[path_idx] || event.target);
 	if (current_target === handler_element) return;
 	define_property(event, "currentTarget", {
 		configurable: true,
@@ -3591,14 +3640,14 @@ function handle_event_propagation(event) {
 			if (current_target === handler_element) break;
 			try {
 				var delegated = current_target[event_symbol]?.[event_name];
-				if (delegated != null && (!current_target.disabled || event.target === current_target)) delegated.call(current_target, event);
+				if (delegated != null && (!/** @type {any} */ current_target.disabled || event.target === current_target)) delegated.call(current_target, event);
 			} catch (error) {
 				if (throw_error) other_errors.push(error);
 				else throw_error = error;
 			}
 			if (event.cancelBubble) break;
 			path_idx++;
-			current_target = path_idx < path.length ? path[path_idx] : null;
+			current_target = path_idx < path.length ? path[path_idx] /** @type {Element} */ : null;
 		}
 		if (throw_error) {
 			for (let error of other_errors) queueMicrotask(() => {
@@ -3613,8 +3662,7 @@ function handle_event_propagation(event) {
 		set_active_effect(previous_effect);
 	}
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/reconciler.js
+// node_modules/svelte/src/internal/client/dom/reconciler.js
 var policy = globalThis?.window?.trustedTypes && /* @__PURE__ */ globalThis.window.trustedTypes.createPolicy("svelte-trusted-html", { 
 /** @param {string} html */
 createHTML: (html) => {
@@ -3622,7 +3670,7 @@ createHTML: (html) => {
 } });
 /** @param {string} html */
 function create_trusted_html(html) {
-	return policy?.createHTML(html) ?? html;
+	return policy?.createHTML(html) ?? html /** @type {string} */;
 }
 /**
 * @param {string} html
@@ -3632,8 +3680,7 @@ function create_fragment_from_html(html) {
 	elem.innerHTML = create_trusted_html(html.replaceAll("<!>", "<!---->"));
 	return elem.content;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/template.js
+// node_modules/svelte/src/internal/client/dom/template.js
 /** @import { Effect, EffectNodes, TemplateNode } from '#client' */
 /** @import { TemplateStructure } from './types' */
 /**
@@ -3641,7 +3688,7 @@ function create_fragment_from_html(html) {
 * @param {TemplateNode | null} end
 */
 function assign_nodes(start, end) {
-	var effect = active_effect;
+	var effect = /** @type {Effect} */ (active_effect);
 	if (effect.nodes === null) effect.nodes = {
 		start,
 		end,
@@ -3672,14 +3719,11 @@ function from_html(content, flags) {
 		}
 		if (node === void 0) {
 			node = create_fragment_from_html(has_start ? content : "<!>" + content);
-			if (!is_fragment) node = /* @__PURE__ */ get_first_child(node);
+			if (!is_fragment) node = /** @type {TemplateNode} */ (/* @__PURE__ */ get_first_child(node));
 		}
-		var clone = use_import_node || is_firefox ? document.importNode(node, true) : node.cloneNode(true);
-		if (is_fragment) {
-			var start = /* @__PURE__ */ get_first_child(clone);
-			var end = clone.lastChild;
-			assign_nodes(start, end);
-		} else assign_nodes(clone, clone);
+		var clone = /** @type {TemplateNode} */ (use_import_node || is_firefox ? document.importNode(node, true) : node.cloneNode(true));
+		if (is_fragment) assign_nodes(/* @__PURE__ */ get_first_child(clone), clone.lastChild);
+		else assign_nodes(clone, clone);
 		return clone;
 	};
 }
@@ -3706,18 +3750,18 @@ function from_namespace(content, flags, ns = "svg") {
 			return hydrate_node;
 		}
 		if (!node) {
-			var root = /* @__PURE__ */ get_first_child(create_fragment_from_html(wrapped));
+			var root = /** @type {Element} */ (/* @__PURE__ */ get_first_child(create_fragment_from_html(wrapped)));
 			if (is_fragment) {
 				node = document.createDocumentFragment();
-				while (/* @__PURE__ */ get_first_child(root)) node.appendChild(/* @__PURE__ */ get_first_child(root));
-			} else node = /* @__PURE__ */ get_first_child(root);
+				while (/* @__PURE__ */ get_first_child(root)) node.appendChild(
+					/* @__PURE__ */ get_first_child(root)
+					/** @type {TemplateNode} */
+				);
+			} else node = /** @type {Element} */ (/* @__PURE__ */ get_first_child(root));
 		}
-		var clone = node.cloneNode(true);
-		if (is_fragment) {
-			var start = /* @__PURE__ */ get_first_child(clone);
-			var end = clone.lastChild;
-			assign_nodes(start, end);
-		} else assign_nodes(clone, clone);
+		var clone = /** @type {TemplateNode} */ (node.cloneNode(true));
+		if (is_fragment) assign_nodes(/* @__PURE__ */ get_first_child(clone), clone.lastChild);
+		else assign_nodes(clone, clone);
 		return clone;
 	};
 }
@@ -3743,7 +3787,10 @@ function text(value = "") {
 	if (node.nodeType !== 3) {
 		node.before(node = create_text());
 		set_hydrate_node(node);
-	} else merge_text_nodes(node);
+	} else merge_text_nodes(
+		node
+		/** @type {Text} */
+	);
 	assign_nodes(node, node);
 	return node;
 }
@@ -3770,13 +3817,16 @@ function comment() {
 */
 function append(anchor, dom) {
 	if (hydrating) {
-		var effect = active_effect;
+		var effect = /** @type {Effect & { nodes: EffectNodes }} */ (active_effect);
 		if ((effect.f & 32768) === 0 || effect.nodes.end === null) effect.nodes.end = hydrate_node;
 		hydrate_next();
 		return;
 	}
 	if (anchor === null) return;
-	anchor.before(dom);
+	anchor.before(
+		dom
+		/** @type {Node} */
+	);
 }
 /**
 * @param {Element} text
@@ -3785,7 +3835,7 @@ function append(anchor, dom) {
 */
 function set_text(text, value) {
 	var str = value == null ? "" : typeof value === "object" ? `${value}` : value;
-	if (str !== (text[TEXT_CACHE] ??= text.nodeValue)) {
+	if (str !== /** @type {any} */ (text[TEXT_CACHE] ??= text.nodeValue)) {
 		/** @type {any} */ text[TEXT_CACHE] = str;
 		text.nodeValue = `${str}`;
 	}
@@ -3817,23 +3867,34 @@ function _mount(Component, { target, anchor, props = {}, events, context, intro 
 	var component = void 0;
 	var unmount = component_root(() => {
 		var anchor_node = anchor ?? target.appendChild(create_text());
-		boundary(anchor_node, { pending: () => {} }, (anchor_node) => {
-			push({});
-			var ctx = component_context;
-			if (context) ctx.c = context;
-			if (events)
+		boundary(
+			anchor_node,
+			{ pending: () => {} },
+			(anchor_node) => {
+				push({});
+				var ctx = /** @type {ComponentContext} */ (component_context);
+				if (context) ctx.c = context;
+				if (events)
  /** @type {any} */ props.$$events = events;
-			if (hydrating) assign_nodes(anchor_node, null);
-			component = Component(anchor_node, props) || {};
-			if (hydrating) {
-				/** @type {Effect & { nodes: EffectNodes }} */ active_effect.nodes.end = hydrate_node;
-				if (hydrate_node === null || hydrate_node.nodeType !== 8 || hydrate_node.data !== "]") {
-					hydration_mismatch();
-					throw HYDRATION_ERROR;
+				if (hydrating) assign_nodes(
+					anchor_node,
+					null
+					/** @type {TemplateNode} */
+				);
+				component = Component(anchor_node, props) || {};
+				if (hydrating) {
+					/** @type {Effect & { nodes: EffectNodes }} */ active_effect.nodes.end = hydrate_node;
+					if (hydrate_node === null || hydrate_node.nodeType !== 8 || 
+					/** @type {Comment} */ hydrate_node.data !== "]") {
+						hydration_mismatch();
+						throw HYDRATION_ERROR;
+					}
 				}
-			}
-			pop();
-		}, transformError);
+				pop();
+			},
+			transformError
+			/** @type {TemplateNode} */
+		);
 		/** @type {Set<string>} */
 		var registered_events = /* @__PURE__ */ new Set();
 		/** @param {Array<string>} events */
@@ -3861,8 +3922,8 @@ function _mount(Component, { target, anchor, props = {}, events, context, intro 
 		root_event_handles.add(event_handle);
 		return () => {
 			for (var event_name of registered_events) for (const node of [target, document]) {
-				var counts = listeners.get(node);
-				var count = counts.get(event_name);
+				var counts = /** @type {Map<string, number>} */ (listeners.get(node));
+				var count = /** @type {number} */ (counts.get(event_name));
 				if (--count == 0) {
 					node.removeEventListener(event_name, handle_event_propagation);
 					counts.delete(event_name);
@@ -3881,8 +3942,7 @@ function _mount(Component, { target, anchor, props = {}, events, context, intro 
 * Uses a `WeakMap` to avoid memory leaks.
 */
 var mounted_components = /* @__PURE__ */ new WeakMap();
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/blocks/branches.js
+// node_modules/svelte/src/internal/client/dom/blocks/branches.js
 /** @import { Effect, TemplateNode } from '#client' */
 /**
 * @typedef {{ effect: Effect, fragment: DocumentFragment }} Branch
@@ -3939,7 +3999,7 @@ var BranchManager = class {
 	*/
 	#commit = (batch) => {
 		if (!this.#batches.has(batch)) return;
-		var key = this.#batches.get(batch);
+		var key = /** @type {Key} */ (this.#batches.get(batch));
 		var onscreen = this.#onscreen.get(key);
 		if (onscreen) {
 			resume_effect(onscreen);
@@ -4002,17 +4062,19 @@ var BranchManager = class {
 	* @param {null | ((target: TemplateNode) => void)} fn
 	*/
 	ensure(key, fn) {
-		var batch = current_batch;
+		var batch = /** @type {Batch} */ (current_batch);
 		var defer = should_defer_append();
-		if (fn && !this.#onscreen.has(key) && !this.#offscreen.has(key)) if (defer) {
-			var fragment = document.createDocumentFragment();
-			var target = create_text();
-			fragment.append(target);
-			this.#offscreen.set(key, {
-				effect: branch(() => fn(target)),
-				fragment
-			});
-		} else this.#onscreen.set(key, branch(() => fn(this.anchor)));
+		if (fn && !this.#onscreen.has(key) && !this.#offscreen.has(key)) {
+			if (defer) {
+				var fragment = document.createDocumentFragment();
+				var target = create_text();
+				fragment.append(target);
+				this.#offscreen.set(key, {
+					effect: branch(() => fn(target)),
+					fragment
+				});
+			} else this.#onscreen.set(key, branch(() => fn(this.anchor)));
+		}
 		this.#batches.set(batch, key);
 		if (defer) {
 			for (const [k, effect] of this.#onscreen) if (k === key) batch.unskip_effect(effect);
@@ -4027,8 +4089,7 @@ var BranchManager = class {
 		}
 	}
 };
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/blocks/if.js
+// node_modules/svelte/src/internal/client/dom/blocks/if.js
 /** @import { TemplateNode } from '#client' */
 /**
 * @param {TemplateNode} node
@@ -4044,14 +4105,16 @@ function if_block(node, fn, elseif = false) {
 		hydrate_next();
 	}
 	var branches = new BranchManager(node);
-	var flags = elseif ? EFFECT_TRANSPARENT : 0;
 	/**
 	* @param {number | false} key
 	* @param {null | ((anchor: Node) => void)} fn
 	*/
 	function update_branch(key, fn) {
 		if (hydrating) {
-			var data = read_hydration_instruction(marker);
+			var data = read_hydration_instruction(
+				marker
+				/** @type {TemplateNode} */
+			);
 			if (key !== parseInt(data.substring(1))) {
 				var anchor = skip_nodes();
 				set_hydrate_node(anchor);
@@ -4071,10 +4134,9 @@ function if_block(node, fn, elseif = false) {
 			update_branch(key, fn);
 		});
 		if (!has_branch) update_branch(-1, null);
-	}, flags);
+	}, elseif ? EFFECT_TRANSPARENT : 0);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/blocks/each.js
+// node_modules/svelte/src/internal/client/dom/blocks/each.js
 /** @import { EachItem, EachOutroGroup, EachState, Effect, EffectNodes, MaybeSource, Source, TemplateNode, TransitionManager, Value } from '#client' */
 /** @import { Batch } from '../../reactivity/batch.js'; */
 /**
@@ -4105,7 +4167,7 @@ function pause_effects(state, to_destroy, controlled_anchor) {
 				group.pending.delete(effect);
 				group.done.add(effect);
 				if (group.pending.size === 0) {
-					var groups = state.outrogroups;
+					var groups = /** @type {Set<EachOutroGroup>} */ (state.outrogroups);
 					destroy_effects(state, array_from(group.done));
 					groups.delete(group);
 					if (groups.size === 0) state.outrogroups = null;
@@ -4116,8 +4178,8 @@ function pause_effects(state, to_destroy, controlled_anchor) {
 	if (remaining === 0) {
 		var fast_path = transitions.length === 0 && controlled_anchor !== null;
 		if (fast_path) {
-			var anchor = controlled_anchor;
-			var parent_node = anchor.parentNode;
+			var anchor = /** @type {Element} */ (controlled_anchor);
+			var parent_node = /** @type {Element} */ (anchor.parentNode);
 			clear_text_content(parent_node);
 			parent_node.append(anchor);
 			state.items.clear();
@@ -4171,7 +4233,7 @@ function each(node, flags, get_collection, get_key, render_fn, fallback_fn = nul
 	/** @type {Map<any, EachItem>} */
 	var items = /* @__PURE__ */ new Map();
 	if ((flags & 4) !== 0) {
-		var parent_node = node;
+		var parent_node = /** @type {Element} */ (node);
 		anchor = hydrating ? set_hydrate_node(/* @__PURE__ */ get_first_child(parent_node)) : parent_node.appendChild(create_text());
 	}
 	if (hydrating) hydrate_next();
@@ -4179,7 +4241,7 @@ function each(node, flags, get_collection, get_key, render_fn, fallback_fn = nul
 	var fallback = null;
 	var each_array = /* @__PURE__ */ derived_safe_equal(() => {
 		var collection = get_collection();
-		return is_array(collection) ? collection : collection == null ? [] : array_from(collection);
+		return is_array(collection) ? collection : collection == null ? [] : array_from(collection) /** @type {V[]} */;
 	});
 	/** @type {V[]} */
 	var array;
@@ -4194,14 +4256,17 @@ function each(node, flags, get_collection, get_key, render_fn, fallback_fn = nul
 		state.pending.delete(batch);
 		state.fallback = fallback;
 		reconcile(state, array, anchor, flags, get_key);
-		if (fallback !== null) if (array.length === 0) if ((fallback.f & 33554432) === 0) resume_effect(fallback);
-		else {
-			fallback.f ^= EFFECT_OFFSCREEN;
-			move(fallback, null, anchor);
+		if (fallback !== null) {
+			if (array.length === 0) {
+				if ((fallback.f & 33554432) === 0) resume_effect(fallback);
+				else {
+					fallback.f ^= EFFECT_OFFSCREEN;
+					move(fallback, null, anchor);
+				}
+			} else pause_effect(fallback, () => {
+				fallback = null;
+			});
 		}
-		else pause_effect(fallback, () => {
-			fallback = null;
-		});
 	}
 	/**
 	* @param {Batch} batch
@@ -4212,7 +4277,7 @@ function each(node, flags, get_collection, get_key, render_fn, fallback_fn = nul
 	/** @type {EachState} */
 	var state = {
 		effect: block(() => {
-			array = get(each_array);
+			array = /** @type {V[]} */ (get(each_array));
 			var length = array.length;
 			/** `true` if there was a hydration mismatch. Needs to be a `let` or else it isn't treeshaken out */
 			let mismatch = false;
@@ -4225,11 +4290,12 @@ function each(node, flags, get_collection, get_key, render_fn, fallback_fn = nul
 				}
 			}
 			var keys = /* @__PURE__ */ new Set();
-			var batch = current_batch;
+			var batch = /** @type {Batch} */ (current_batch);
 			var defer = should_defer_append();
 			for (var index = 0; index < length; index += 1) {
-				if (hydrating && hydrate_node.nodeType === 8 && hydrate_node.data === "]") {
-					anchor = hydrate_node;
+				if (hydrating && hydrate_node.nodeType === 8 && 
+				/** @type {Comment} */ hydrate_node.data === "]") {
+					anchor = /** @type {Comment} */ (hydrate_node);
 					mismatch = true;
 					set_hydrating(false);
 				}
@@ -4247,10 +4313,12 @@ function each(node, flags, get_collection, get_key, render_fn, fallback_fn = nul
 				}
 				keys.add(key);
 			}
-			if (length === 0 && fallback_fn && !fallback) if (first_run) fallback = branch(() => fallback_fn(anchor));
-			else {
-				fallback = branch(() => fallback_fn(offscreen_anchor ??= create_text()));
-				fallback.f |= EFFECT_OFFSCREEN;
+			if (length === 0 && fallback_fn && !fallback) {
+				if (first_run) fallback = branch(() => fallback_fn(anchor));
+				else {
+					fallback = branch(() => fallback_fn(offscreen_anchor ??= create_text()));
+					fallback.f |= EFFECT_OFFSCREEN;
+				}
 			}
 			if (length > keys.size) each_key_duplicate("", "", "");
 			if (hydrating && length > 0) set_hydrate_node(skip_nodes());
@@ -4319,7 +4387,7 @@ function reconcile(state, array, anchor, flags, get_key) {
 	if (is_animated) for (i = 0; i < length; i += 1) {
 		value = array[i];
 		key = get_key(value, i);
-		effect = items.get(key).e;
+		effect = /** @type {EachItem} */ items.get(key).e;
 		if ((effect.f & 33554432) === 0) {
 			effect.nodes?.a?.measure();
 			(to_animate ??= /* @__PURE__ */ new Set()).add(effect);
@@ -4328,7 +4396,7 @@ function reconcile(state, array, anchor, flags, get_key) {
 	for (i = 0; i < length; i += 1) {
 		value = array[i];
 		key = get_key(value, i);
-		effect = items.get(key).e;
+		effect = /** @type {EachItem} */ items.get(key).e;
 		if (state.outrogroups !== null) for (const group of state.outrogroups) {
 			group.pending.delete(effect);
 			group.done.delete(effect);
@@ -4466,9 +4534,9 @@ function move(effect, next, anchor) {
 	if (!effect.nodes) return;
 	var node = effect.nodes.start;
 	var end = effect.nodes.end;
-	var dest = next && (next.f & 33554432) === 0 ? next.nodes.start : anchor;
+	var dest = next && (next.f & 33554432) === 0 ? /** @type {EffectNodes} */ next.nodes.start : anchor;
 	while (node !== null) {
-		var next_node = /* @__PURE__ */ get_next_sibling(node);
+		var next_node = /** @type {TemplateNode} */ (/* @__PURE__ */ get_next_sibling(node));
 		dest.before(node);
 		if (node === end) return;
 		node = next_node;
@@ -4485,6 +4553,9 @@ function link(state, prev, next) {
 	if (next === null) state.effect.last = prev;
 	else next.prev = prev;
 }
+// node_modules/svelte/src/internal/client/dom/blocks/html.js
+/** @import { Effect, TemplateNode } from '#client' */
+/** @import {} from 'trusted-types' */
 /**
 * @param {Element | Text | Comment} node
 * @param {() => string | TrustedHTML} get_value
@@ -4499,32 +4570,40 @@ function html(node, get_value, is_controlled = false, svg = false, mathml = fals
 	/** @type {string | TrustedHTML} */
 	var value = "";
 	if (is_controlled) {
-		var parent_node = node;
+		var parent_node = /** @type {Element} */ (node);
 		if (hydrating) anchor = set_hydrate_node(/* @__PURE__ */ get_first_child(parent_node));
 	}
 	template_effect(() => {
-		var effect = active_effect;
+		var effect = /** @type {Effect} */ (active_effect);
 		if (value === (value = get_value() ?? "")) {
 			if (hydrating) hydrate_next();
 			return;
 		}
 		if (is_controlled && !hydrating) {
 			effect.nodes = null;
-			parent_node.innerHTML = value;
-			if (value !== "") assign_nodes(/* @__PURE__ */ get_first_child(parent_node), parent_node.lastChild);
+			parent_node.innerHTML = /** @type {string} */ (value);
+			if (value !== "") assign_nodes(
+				/* @__PURE__ */ get_first_child(parent_node),
+				parent_node.lastChild
+				/** @type {TemplateNode} */
+				/** @type {TemplateNode} */
+			);
 			return;
 		}
 		if (effect.nodes !== null) {
-			remove_effect_dom(effect.nodes.start, effect.nodes.end);
+			remove_effect_dom(
+				effect.nodes.start /** @type {TemplateNode} */,
+				effect.nodes.end
+			);
 			effect.nodes = null;
 		}
 		if (value === "") return;
 		if (hydrating) {
-			hydrate_node.data;
+			(/** @type {Comment} */ hydrate_node.data);
 			/** @type {TemplateNode | null} */
 			var next = hydrate_next();
 			var last = next;
-			while (next !== null && (next.nodeType !== 8 || next.data !== "")) {
+			while (next !== null && (next.nodeType !== 8 || /** @type {Comment} */ next.data !== "")) {
 				last = next;
 				next = /* @__PURE__ */ get_next_sibling(next);
 			}
@@ -4536,17 +4615,24 @@ function html(node, get_value, is_controlled = false, svg = false, mathml = fals
 			anchor = set_hydrate_node(next);
 			return;
 		}
-		var wrapper = create_element(svg ? "svg" : mathml ? "math" : "template", svg ? NAMESPACE_SVG : mathml ? NAMESPACE_MATHML : void 0);
-		wrapper.innerHTML = value;
+		var wrapper = /** @type {HTMLTemplateElement | SVGElement | MathMLElement} */ (create_element(svg ? "svg" : mathml ? "math" : "template", svg ? NAMESPACE_SVG : mathml ? NAMESPACE_MATHML : void 0));
+		wrapper.innerHTML = /** @type {any} */ (value);
 		/** @type {DocumentFragment | Element} */
-		var node = svg || mathml ? wrapper : 		/** @type {HTMLTemplateElement} */ wrapper.content;
-		assign_nodes(/* @__PURE__ */ get_first_child(node), node.lastChild);
-		if (svg || mathml) while (/* @__PURE__ */ get_first_child(node)) anchor.before(/* @__PURE__ */ get_first_child(node));
+		var node = svg || mathml ? wrapper : /** @type {HTMLTemplateElement} */ wrapper.content;
+		assign_nodes(
+			/* @__PURE__ */ get_first_child(node),
+			node.lastChild
+			/** @type {TemplateNode} */
+			/** @type {TemplateNode} */
+		);
+		if (svg || mathml) while (/* @__PURE__ */ get_first_child(node)) anchor.before(
+			/* @__PURE__ */ get_first_child(node)
+			/** @type {TemplateNode} */
+		);
 		else anchor.before(node);
 	});
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/elements/actions.js
+// node_modules/svelte/src/internal/client/dom/elements/actions.js
 /** @import { ActionPayload } from '#client' */
 /**
 * @template P
@@ -4561,7 +4647,7 @@ function action(dom, action, get_value) {
 		if (get_value && payload?.update) {
 			var inited = false;
 			/** @type {P} */
-			var prev = {};
+			var prev = /** @type {any} */ ({});
 			render_effect(() => {
 				var value = get_value();
 				deep_read_state(value);
@@ -4572,11 +4658,10 @@ function action(dom, action, get_value) {
 			});
 			inited = true;
 		}
-		if (payload?.destroy) return () => payload.destroy();
+		if (payload?.destroy) return () => /** @type {Function} */ payload.destroy();
 	});
 }
-//#endregion
-//#region node_modules/svelte/src/internal/shared/attributes.js
+// node_modules/svelte/src/internal/shared/attributes.js
 var whitespace = [..." 	\n\r\f\xA0\v﻿"];
 /**
 * @param {any} value
@@ -4685,8 +4770,7 @@ function to_style(value, styles) {
 	}
 	return value == null ? null : String(value);
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/elements/class.js
+// node_modules/svelte/src/internal/client/dom/elements/class.js
 /**
 * @param {Element} dom
 * @param {boolean | number} is_html
@@ -4697,12 +4781,14 @@ function to_style(value, styles) {
 * @returns {Record<string, boolean> | undefined}
 */
 function set_class(dom, is_html, value, hash, prev_classes, next_classes) {
-	var prev = dom[CLASS_CACHE];
+	var prev = /** @type {any} */ dom[CLASS_CACHE];
 	if (hydrating || prev !== value || prev === void 0) {
 		var next_class_name = to_class(value, hash, next_classes);
-		if (!hydrating || next_class_name !== dom.getAttribute("class")) if (next_class_name == null) dom.removeAttribute("class");
-		else if (is_html) dom.className = next_class_name;
-		else dom.setAttribute("class", next_class_name);
+		if (!hydrating || next_class_name !== dom.getAttribute("class")) {
+			if (next_class_name == null) dom.removeAttribute("class");
+			else if (is_html) dom.className = next_class_name;
+			else dom.setAttribute("class", next_class_name);
+		}
 		/** @type {any} */ dom[CLASS_CACHE] = value;
 	} else if (next_classes && prev_classes !== next_classes) for (var key in next_classes) {
 		var is_present = !!next_classes[key];
@@ -4710,8 +4796,7 @@ function set_class(dom, is_html, value, hash, prev_classes, next_classes) {
 	}
 	return next_classes;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/elements/style.js
+// node_modules/svelte/src/internal/client/dom/elements/style.js
 /**
 * @param {Element & ElementCSSInlineStyle} dom
 * @param {Record<string, any>} prev
@@ -4721,8 +4806,10 @@ function set_class(dom, is_html, value, hash, prev_classes, next_classes) {
 function update_styles(dom, prev = {}, next, priority) {
 	for (var key in next) {
 		var value = next[key];
-		if (prev[key] !== value) if (next[key] == null) dom.style.removeProperty(key);
-		else dom.style.setProperty(key, value, priority);
+		if (prev[key] !== value) {
+			if (next[key] == null) dom.style.removeProperty(key);
+			else dom.style.setProperty(key, value, priority);
+		}
 	}
 }
 /**
@@ -4732,20 +4819,23 @@ function update_styles(dom, prev = {}, next, priority) {
 * @param {Record<string, any> | [Record<string, any>, Record<string, any>]} [next_styles]
 */
 function set_style(dom, value, prev_styles, next_styles) {
-	var prev = dom[STYLE_CACHE];
+	var prev = /** @type {any} */ dom[STYLE_CACHE];
 	if (hydrating || prev !== value) {
 		var next_style_attr = to_style(value, next_styles);
-		if (!hydrating || next_style_attr !== dom.getAttribute("style")) if (next_style_attr == null) dom.removeAttribute("style");
-		else dom.style.cssText = next_style_attr;
+		if (!hydrating || next_style_attr !== dom.getAttribute("style")) {
+			if (next_style_attr == null) dom.removeAttribute("style");
+			else dom.style.cssText = next_style_attr;
+		}
 		/** @type {any} */ dom[STYLE_CACHE] = value;
-	} else if (next_styles) if (Array.isArray(next_styles)) {
-		update_styles(dom, prev_styles?.[0], next_styles[0]);
-		update_styles(dom, prev_styles?.[1], next_styles[1], "important");
-	} else update_styles(dom, prev_styles, next_styles);
+	} else if (next_styles) {
+		if (Array.isArray(next_styles)) {
+			update_styles(dom, prev_styles?.[0], next_styles[0]);
+			update_styles(dom, prev_styles?.[1], next_styles[1], "important");
+		} else update_styles(dom, prev_styles, next_styles);
+	}
 	return next_styles;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/elements/attributes.js
+// node_modules/svelte/src/internal/client/dom/elements/attributes.js
 /** @import { Blocker, Effect } from '#client' */
 var IS_CUSTOM_ELEMENT = Symbol("is custom element");
 var IS_HTML = Symbol("is html");
@@ -4797,10 +4887,7 @@ function set_attribute(element, attribute, value, skip_warning) {
 	var attributes = get_attributes(element);
 	if (hydrating) {
 		attributes[attribute] = element.getAttribute(attribute);
-		if (attribute === "src" || attribute === "srcset" || attribute === "href" && element.nodeName === LINK_TAG) {
-			if (!skip_warning);
-			return;
-		}
+		if (attribute === "src" || attribute === "srcset" || attribute === "href" && element.nodeName === LINK_TAG) return;
 	}
 	if (attributes[attribute] === (attributes[attribute] = value)) return;
 	if (attribute === "loading") element[LOADING_ATTR_SYMBOL] = value;
@@ -4813,10 +4900,11 @@ function set_attribute(element, attribute, value, skip_warning) {
 * @param {Element} element
 */
 function get_attributes(element) {
-	return element[ATTRIBUTES_CACHE] ??= {
+	return (
+	/** @type {any} */ element[ATTRIBUTES_CACHE] ??= {
 		[IS_CUSTOM_ELEMENT]: element.nodeName.includes("-"),
 		[IS_HTML]: element.namespaceURI === NAMESPACE_HTML
-	};
+	}) /** @type {Record<string | symbol, unknown>} **/;
 }
 /** @type {Map<string, string[]>} */
 var setters_cache = /* @__PURE__ */ new Map();
@@ -4836,8 +4924,7 @@ function get_setters(element) {
 	}
 	return setters;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/elements/bindings/input.js
+// node_modules/svelte/src/internal/client/dom/elements/bindings/input.js
 /** @import { Batch } from '../../../reactivity/batch.js' */
 /**
 * @param {HTMLInputElement} input
@@ -4878,7 +4965,7 @@ function bind_value(input, get, set = get) {
 	render_effect(() => {
 		var value = get();
 		if (input === document.activeElement) {
-			var batch = async_mode_flag ? previous_batch : current_batch;
+			var batch = /** @type {Batch} */ (current_batch);
 			if (batches.has(batch)) return;
 		}
 		if (is_numberlike_input(input) && value === to_number(input.value)) return;
@@ -4899,8 +4986,7 @@ function is_numberlike_input(input) {
 function to_number(value) {
 	return value === "" ? null : +value;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/elements/bindings/this.js
+// node_modules/svelte/src/internal/client/dom/elements/bindings/this.js
 /** @import { ComponentContext, Effect } from '#client' */
 /**
 * @param {any} bound_value
@@ -4919,8 +5005,8 @@ function is_bound_this(bound_value, element_or_component) {
 * @returns {void}
 */
 function bind_this(element_or_component = {}, update, get_value, get_parts) {
-	var component_effect = component_context.r;
-	var parent = active_effect;
+	var component_effect = /** @type {ComponentContext} */ component_context.r;
+	var parent = /** @type {Effect} */ (active_effect);
 	effect(() => {
 		/** @type {unknown[]} */
 		var old_parts;
@@ -4951,21 +5037,20 @@ function bind_this(element_or_component = {}, update, get_value, get_parts) {
 	});
 	return element_or_component;
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/dom/legacy/lifecycle.js
+// node_modules/svelte/src/internal/client/dom/legacy/lifecycle.js
 /** @import { ComponentContextLegacy } from '#client' */
 /**
 * Legacy-mode only: Call `onMount` callbacks and set up `beforeUpdate`/`afterUpdate` effects
 * @param {boolean} [immutable]
 */
 function init(immutable = false) {
-	const context = component_context;
+	const context = /** @type {ComponentContextLegacy} */ (component_context);
 	const callbacks = context.l.u;
 	if (!callbacks) return;
 	let props = () => deep_read_state(context.s);
 	if (immutable) {
 		let version = 0;
-		let prev = {};
+		let prev = /** @type {Record<string, any>} */ ({});
 		const d = /* @__PURE__ */ derived(() => {
 			let changed = false;
 			const props = context.s;
@@ -5003,8 +5088,7 @@ function observe_all(context, props) {
 	if (context.l.s) for (const signal of context.l.s) get(signal);
 	props();
 }
-//#endregion
-//#region node_modules/svelte/src/internal/client/reactivity/props.js
+// node_modules/svelte/src/internal/client/reactivity/props.js
 /** @import { Derived, Effect, Source } from './types.js' */
 /**
 * This function is responsible for synchronizing a possibly bound prop with the inner component state.
@@ -5020,17 +5104,23 @@ function prop(props, key, flags, fallback) {
 	var runes = !legacy_mode_flag || (flags & 2) !== 0;
 	var bindable = (flags & 8) !== 0;
 	var lazy = (flags & 16) !== 0;
-	var fallback_value = fallback;
+	var fallback_value = /** @type {V} */ (fallback);
 	var fallback_dirty = true;
-	var fallback_signal = void 0;
+	var fallback_signal = /** @type {Derived<V> | undefined} */ (void 0);
 	var get_fallback = () => {
 		if (lazy && runes) {
-			fallback_signal ??= /* @__PURE__ */ derived(fallback);
+			fallback_signal ??= /* @__PURE__ */ derived(
+				fallback
+				/** @type {() => V} */
+			);
 			return get(fallback_signal);
 		}
 		if (fallback_dirty) {
 			fallback_dirty = false;
-			fallback_value = lazy ? untrack(fallback) : fallback;
+			fallback_value = lazy ? untrack(
+				fallback
+				/** @type {() => V} */
+			) /** @type {V} */ : fallback;
 		}
 		return fallback_value;
 	};
@@ -5043,8 +5133,8 @@ function prop(props, key, flags, fallback) {
 	/** @type {V} */
 	var initial_value;
 	var is_store_sub = false;
-	if (bindable) [initial_value, is_store_sub] = capture_store_binding(() => props[key]);
-	else initial_value = props[key];
+	if (bindable) [initial_value, is_store_sub] = capture_store_binding(() => /** @type {V} */ (props[key]));
+	else initial_value = /** @type {V} */ (props[key]);
 	if (initial_value === void 0 && fallback !== void 0) {
 		initial_value = get_fallback();
 		if (setter) {
@@ -5055,27 +5145,27 @@ function prop(props, key, flags, fallback) {
 	/** @type {() => V} */
 	var getter;
 	if (runes) getter = () => {
-		var value = props[key];
+		var value = /** @type {V} */ (props[key]);
 		if (value === void 0) return get_fallback();
 		fallback_dirty = true;
 		return value;
 	};
 	else getter = () => {
-		var value = props[key];
-		if (value !== void 0) fallback_value = void 0;
+		var value = /** @type {V} */ (props[key]);
+		if (value !== void 0) fallback_value = /** @type {V} */ (void 0);
 		return value === void 0 ? fallback_value : value;
 	};
 	if (runes && (flags & 4) === 0) return getter;
 	if (setter) {
 		var legacy_parent = props.$$legacy;
-		return (function(value, mutation) {
+		return (function(/** @type {V} */ value, /** @type {boolean} */ mutation) {
 			if (arguments.length > 0) {
 				if (!runes || !mutation || legacy_parent || is_store_sub)
  /** @type {Function} */ setter(mutation ? getter() : value);
 				return value;
 			}
 			return getter();
-		});
+		}) /** @type {() => V} */;
 	}
 	var overridden = false;
 	var d = ((flags & 1) !== 0 ? derived : derived_safe_equal)(() => {
@@ -5083,8 +5173,8 @@ function prop(props, key, flags, fallback) {
 		return getter();
 	});
 	if (bindable) get(d);
-	var parent_effect = active_effect;
-	return (function(value, mutation) {
+	var parent_effect = /** @type {Effect} */ (active_effect);
+	return (function(/** @type {any} */ value, /** @type {boolean} */ mutation) {
 		if (arguments.length > 0) {
 			const new_value = mutation ? get(d) : runes && bindable ? proxy(value) : value;
 			set(d, new_value);
@@ -5094,9 +5184,12 @@ function prop(props, key, flags, fallback) {
 		}
 		if (is_destroying_effect && overridden || (parent_effect.f & 16384) !== 0) return d.v;
 		return get(d);
-	});
+	}) /** @type {() => V} */;
 }
-if (typeof HTMLElement === "function");
+// node_modules/svelte/src/index-client.js
+/** @import { ComponentContext, ComponentContextLegacy } from '#client' */
+/** @import { EventDispatcher } from './index.js' */
+/** @import { NotFunction } from './internal/types.js' */
 /**
 * `onMount`, like [`$effect`](https://svelte.dev/docs/svelte/$effect), schedules a function to run as soon as the component has been mounted to the DOM.
 * Unlike `$effect`, the provided function only runs once.
@@ -5116,7 +5209,7 @@ function onMount(fn) {
 	if (legacy_mode_flag && component_context.l !== null) init_update_callbacks(component_context).m.push(fn);
 	else user_effect(() => {
 		const cleanup = untrack(fn);
-		if (typeof cleanup === "function") return cleanup;
+		if (typeof cleanup === "function") return cleanup /** @type {() => void} */;
 	});
 }
 /**
@@ -5124,15 +5217,14 @@ function onMount(fn) {
 * @param {ComponentContext} context
 */
 function init_update_callbacks(context) {
-	var l = context.l;
+	var l = /** @type {ComponentContextLegacy} */ context.l;
 	return l.u ??= {
 		a: [],
 		b: [],
 		m: []
 	};
 }
-//#endregion
-//#region src/lib/sources.js
+// src/lib/sources.js
 var sources = writable({});
 var REG = {};
 var _t = null;
@@ -5286,14 +5378,11 @@ function timg(id, meta, im) {
 		if (oe) oe(e);
 	};
 }
-//#endregion
-//#region node_modules/svelte/src/internal/disclose-version.js
+// node_modules/svelte/src/internal/disclose-version.js
 if (typeof window !== "undefined") ((window.__svelte ??= {}).v ??= /* @__PURE__ */ new Set()).add("5");
-//#endregion
-//#region src/lib/api.js
+// src/lib/api.js
 var api = {};
-//#endregion
-//#region src/lib/stores.js
+// src/lib/stores.js
 var toggleState = writable({});
 var labels = writable({});
 var searchMsg = writable("");
@@ -5413,8 +5502,7 @@ var fielddiag = writable({
 	box: null,
 	members: 0
 });
-//#endregion
-//#region src/lib/icons.js
+// src/lib/icons.js
 var ICONS = {
 	search: "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M15.8 15.8 21 21\"/>",
 	layers: "<path d=\"M12 3 3 7.6l9 4.6 9-4.6z\"/><path d=\"M3 12.2 12 16.8l9-4.6\"/><path d=\"M3 16.6 12 21.2l9-4.6\"/>",
@@ -5451,8 +5539,7 @@ var ICONS = {
 	chart: "<path d=\"M3 3v18h18\"/><path d=\"M7 15l4-5 3 3 5-7\"/>",
 	galaxy: "<circle cx=\"12\" cy=\"12\" r=\"1.7\"/><path d=\"M13.4 10.4c3.4-1.4 6.6.4 6.6 3 0 3.2-4.2 6-8 6-4.6 0-8-2.4-8-5.4\"/><path d=\"M10.6 13.6c-3.4 1.4-6.6-.4-6.6-3 0-3.2 4.2-6 8-6 4.6 0 8 2.4 8 5.4\"/>"
 };
-//#endregion
-//#region src/components/Icon.svelte
+// src/components/Icon.svelte
 var root$21 = /* @__PURE__ */ from_svg(`<svg class="ic svelte-13so817" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></svg>`);
 function Icon($$anchor, $$props) {
 	push($$props, true);
@@ -5472,8 +5559,7 @@ function Icon($$anchor, $$props) {
 	append($$anchor, svg);
 	pop();
 }
-//#endregion
-//#region src/components/ContextHeader.svelte
+// src/components/ContextHeader.svelte
 var root$20 = /* @__PURE__ */ from_html(`<div class="ctx-where mono"> <span class="ctx-mode"> </span></div>`);
 var root_1$15 = /* @__PURE__ */ from_html(`<button type="button" class="ctx-solar on"><!>Leave the telescope</button>`);
 var root_2$11 = /* @__PURE__ */ from_html(`<button type="button"><!> </button>`);
@@ -5571,8 +5657,7 @@ function ContextHeader($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/SearchBox.svelte
+// src/components/SearchBox.svelte
 var root$19 = /* @__PURE__ */ from_html(`<button type="button" class="s-x" aria-label="Clear search"><!></button>`);
 var root_1$14 = /* @__PURE__ */ from_html(`<button type="button" role="option"><span class="sg-n"> </span><span class="sg-k"> </span></button>`);
 var root_2$10 = /* @__PURE__ */ from_html(`<div class="sugbox" id="search-sugs" role="listbox"></div>`);
@@ -5691,11 +5776,9 @@ function SearchBox($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["keydown", "click"]);
-//#endregion
-//#region node_modules/svelte/src/internal/flags/legacy.js
+// node_modules/svelte/src/internal/flags/legacy.js
 enable_legacy_mode_flag();
-//#endregion
-//#region src/lib/reserve.js
+// src/lib/reserve.js
 var RESERVED = /* @__PURE__ */ new Map();
 function reserve(node, id) {
 	const report = () => {
@@ -5718,8 +5801,7 @@ function reserve(node, id) {
 		RESERVED.delete(id);
 	} };
 }
-//#endregion
-//#region src/components/InfoCard.svelte
+// src/components/InfoCard.svelte
 var root$18 = /* @__PURE__ */ from_html(`<button type="button" class="ib" aria-label="Release" title="Release (Esc)"><!></button>`);
 var root_1$13 = /* @__PURE__ */ from_html(`<dt> </dt><dd> </dd>`, 1);
 var root_2$9 = /* @__PURE__ */ from_html(`<li><b> </b><span> </span></li>`);
@@ -6014,8 +6096,7 @@ function InfoCard($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/MwMap.svelte
+// src/components/MwMap.svelte
 var root$17 = /* @__PURE__ */ from_html(`<div class="panel" id="hud-mwmap"><div class="label">Milky Way · top-down</div> <canvas style="width:198px;height:150px;display:block" aria-label="Schematic top-down map of the Milky Way with the Sun marked"></canvas> <div class="mwcap">Schematic · ~100,000 light-years across</div></div>`);
 function MwMap($$anchor, $$props) {
 	push($$props, true);
@@ -6063,7 +6144,7 @@ function MwMap($$anchor, $$props) {
 		g.stroke();
 		g.font = "9px ui-monospace,monospace";
 		g.fillStyle = "rgba(255,205,150,0.9)";
-		g.fillText("Sgr A*", 104, cy - 3);
+		g.fillText("Sgr A*", 104, 78);
 		const sr = Rd * .52, sa = -.85, sx = cx + Math.cos(sa) * sr, sy = cy + Math.sin(sa) * sr * .62;
 		g.beginPath();
 		g.arc(sx, sy, 3, 0, 6.2832);
@@ -6079,8 +6160,7 @@ function MwMap($$anchor, $$props) {
 	append($$anchor, div);
 	pop();
 }
-//#endregion
-//#region src/lib/prefs.js
+// src/lib/prefs.js
 var KEY = "ku_layers_v2";
 var SOLAR = [
 	"t-moons",
@@ -6219,8 +6299,7 @@ function restore() {
 	}
 	toggleState.set(api.readToggles());
 }
-//#endregion
-//#region src/components/Toggle.svelte
+// src/components/Toggle.svelte
 var root$16 = /* @__PURE__ */ from_html(`<button type="button" role="switch"><span class="tg-l"></span> <span class="sw" aria-hidden="true"></span></button>`);
 function Toggle($$anchor, $$props) {
 	let checked = prop($$props, "checked", 3, false), label = prop($$props, "label", 3, ""), onchange = prop($$props, "onchange", 3, () => {});
@@ -6241,8 +6320,7 @@ function Toggle($$anchor, $$props) {
 	append($$anchor, button);
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/Controls.svelte
+// src/components/Controls.svelte
 var root$15 = /* @__PURE__ */ from_html(`<button type="button"><!><span> </span></button>`);
 var root_1$12 = /* @__PURE__ */ from_html(`<button type="button" class="lf-x" aria-label="Clear filter"><!></button>`);
 var root_2$8 = /* @__PURE__ */ from_html(`<div><button type="button" class="ctl-h"><span class="ctl-hl"><!><!></span> <span class="caret"><!></span></button> <!></div>`);
@@ -6722,8 +6800,7 @@ function Controls($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/Legend.svelte
+// src/components/Legend.svelte
 var root$14 = /* @__PURE__ */ from_html(`<button type="button" class="label lbl-btn"><span>Legend</span><span><!></span></button>`);
 var root_1$11 = /* @__PURE__ */ from_html(`<div class="label">Legend</div>`);
 var root_2$7 = /* @__PURE__ */ from_html(`<div class="label lg-sub">Star colour = temperature</div> <div class="spectrum"></div> <div class="spectrum-ax"><span>hot · 30,000 K</span><span>cool · 3,000 K</span></div> <div class="leg-row"><span style="display:flex;align-items:center;gap:5px;flex:0 0 auto"><span class="mk" style="width:4px;height:4px;background:var(--txt-2)"></span><span class="mk" style="width:11px;height:11px;background:var(--txt-2)"></span></span>Size = star radius</div> <div class="leg-row"><span class="mk" style="background:#eafffb;box-shadow:0 0 8px #fff"></span>Sun — you are here</div> <div class="leg-row"><span class="mk" style="background:var(--cyan)"></span>discovered in the selected year</div> <div class="leg-row"><span class="mk" style="background:#e6473c;box-shadow:0 0 8px #e6473c"></span>beyond the neighbourhood</div> <div class="leg-row"><span class="mk" style="width:5px;height:5px;background:#cfe0ff"></span>real stars · HYG catalogue</div> <div class="leg-row lg-grp"><span style="display:flex;gap:5px;flex:0 0 auto"><span class="mk" style="background:#c7dbff"></span> <span class="mk" style="background:#ffdeb0"></span> <span class="mk" style="background:#acc6ee"></span></span>Galaxies: spiral · elliptical · irregular</div> <div class="leg-row" style="flex-wrap:wrap"><span style="display:flex;gap:5px;flex:0 0 auto"><span class="mk" style="background:#ce966c"></span><span class="mk" style="background:#6ec4b8"></span> <span class="mk" style="background:#6e96e0"></span><span class="mk" style="background:#e2b484"></span></span>Planets: rocky · super-Earth · Neptune · gas giant</div> <div class="leg-row" style="flex-wrap:wrap"><span style="display:flex;gap:5px;flex:0 0 auto"><span class="mk" style="background:#96beff"></span><span class="mk" style="background:#ffe2a0"></span> <span class="mk" style="background:#ff7676"></span><span class="mk" style="background:#6ee6c6"></span></span>Deep-sky: open · globular · nebula · planetary</div>`, 1);
@@ -6774,8 +6851,7 @@ function Legend($$anchor, $$props) {
 	pop();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/NavConsole.svelte
+// src/components/NavConsole.svelte
 var root$13 = /* @__PURE__ */ from_html(`<div class="panel navc" id="hud-nav" role="status"><span class="nv-name"><!> </span> <span class="nv-cell"><b class="mono"> </b><small>distance</small></span> <span class="nv-cell"><b class="mono"> </b><small>at light speed</small></span> <span class="nv-cell"><b class="mono"> </b><small>bearing</small></span> <button type="button" class="nv-go">Engage</button> <button type="button" class="ib" aria-label="Clear course"><!></button></div>`);
 function NavConsole($$anchor, $$props) {
 	push($$props, false);
@@ -6839,8 +6915,7 @@ function NavConsole($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/Timeline.svelte
+// src/components/Timeline.svelte
 var root$12 = /* @__PURE__ */ from_html(`<div class="panel tl" id="hud-uni" role="group" aria-label="Time"><button type="button" class="ib"><!></button> <button type="button" class="ib" aria-label="Back to today" title="Back to today"><!></button> <span class="tl-val mono"> </span> <input type="range" class="tl-range" min="-1000" max="1000" step="1" aria-label="Time"/> <span class="tl-cap">−2 Myr · +2 Myr</span></div>`);
 function Timeline($$anchor, $$props) {
 	push($$props, false);
@@ -6887,8 +6962,7 @@ function Timeline($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click", "input"]);
-//#endregion
-//#region src/components/TourPanel.svelte
+// src/components/TourPanel.svelte
 var root$11 = /* @__PURE__ */ from_html(`<div class="panel tourp" id="tourPanel" role="dialog" aria-label="Cosmic tour"><div class="tp-head"><span class="tp-step mono"> </span> <span class="tp-title"> </span> <button type="button" class="ib" aria-label="End tour"><!></button></div> <p class="tp-text"> </p> <div class="tp-nav"><button type="button"><!> Back</button> <button type="button" class="primary"> <!></button></div></div>`);
 function TourPanel($$anchor, $$props) {
 	push($$props, false);
@@ -6954,8 +7028,7 @@ function TourPanel($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/TimePane.svelte
+// src/components/TimePane.svelte
 var root$10 = /* @__PURE__ */ from_html(`<li><button type="button"><span class="enc-n"> </span> <span class="enc-t mono"> </span> <span class="enc-d mono"> </span> <span class="enc-v mono"> </span></button></li>`);
 var root_1$10 = /* @__PURE__ */ from_html(`<div class="panel" id="hud-time"><div class="label">Time</div> <p class="hint">One slider for all of time. Within ±100 years the planets and moons run on
     their orbits; beyond that the stars fly along their measured velocities, out to ±2 million years.</p> <button type="button" role="switch"><span class="tg-l">Timeline strip</span><span class="sw" aria-hidden="true"></span></button> <div class="tl-now mono"> </div> <div class="label lg-sub">Close encounters</div> <p class="hint">Stars whose straight-line path brings them within 1.5 pc of the Sun. Click one to
@@ -7032,8 +7105,24 @@ function TimePane($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/SkyPane.svelte
+// src/lib/sexagesimal.js
+function sexa(v, digits) {
+	const k = Math.pow(10, digits), t = Math.round(v * 3600 * k), s = t % (60 * k) / k, m = Math.floor(t / (60 * k));
+	return [
+		Math.floor(m / 60),
+		String(m % 60).padStart(2, "0"),
+		s.toFixed(digits).padStart(digits ? 3 + digits : 2, "0")
+	];
+}
+function hmsOf(ra, secDigits = 1) {
+	const [h, m, s] = sexa((ra % 360 + 360) % 360 / 15, secDigits);
+	return `${String(h % 24).padStart(2, "0")}h${m}m${s}s`;
+}
+function dmsOf(dec, secDigits = 0) {
+	const [d, m, s] = sexa(Math.abs(dec), secDigits);
+	return `${dec < 0 ? "−" : "+"}${String(d).padStart(2, "0")}°${m}′${s}″`;
+}
+// src/components/SkyPane.svelte
 var root$9 = /* @__PURE__ */ from_html(`<p class="hint">Standing at <b> </b>: every star's brightness follows its distance from there, the Sun
       is one of them. The photographs, the jump list and the catalogue queries belong to the Sun's sky and stay off here.</p> <button type="button" class="sky-aim"><!>Back to the Sun's sky</button>`, 1);
 var root_1$9 = /* @__PURE__ */ from_html(`<button type="button" class="sky-aim"><!> </button>`);
@@ -7122,8 +7211,8 @@ function SkyPane($$anchor, $$props) {
 	];
 	const fovText = (f) => f >= 1 ? `${f.toFixed(f < 10 ? 1 : 0)}°` : f >= 1 / 60 ? `${(f * 60).toFixed(1)}′` : `${(f * 3600).toFixed(0)}″`;
 	const hms = (ra) => {
-		const h = ra / 15, hh = Math.floor(h), m = (h - hh) * 60, mm = Math.floor(m);
-		return `${hh}h ${String(mm).padStart(2, "0")}m ${((m - mm) * 60).toFixed(0).padStart(2, "0")}s`;
+		const [h, m, s] = sexa(ra / 15, 0);
+		return `${h % 24}h ${m}m ${s}s`;
 	};
 	const dms = (d) => {
 		const s = d < 0 ? "−" : "+", a = Math.abs(d), dd = Math.floor(a), m = (a - dd) * 60;
@@ -7214,7 +7303,7 @@ function SkyPane($$anchor, $$props) {
 		});
 		var text_1 = sibling(node_3);
 		reset(button_2);
-		template_effect(() => set_text(text_1, `Stand at ${$selection().card?.title ?? "selection" ?? ""} and look around`));
+		template_effect(() => set_text(text_1, `Stand at ${$selection().card?.title ?? "selection"} and look around`));
 		delegated("click", button_2, () => api.skyView?.(true, "selection"));
 		append($$anchor, button_2);
 	};
@@ -7261,7 +7350,7 @@ function SkyPane($$anchor, $$props) {
 			});
 			var text_6 = sibling(node_6);
 			reset(button_4);
-			template_effect(() => set_text(text_6, `Point at ${$selection().card?.title ?? "selection" ?? ""}`));
+			template_effect(() => set_text(text_6, `Point at ${$selection().card?.title ?? "selection"}`));
 			delegated("click", button_4, () => api.lookAtSelection?.());
 			append($$anchor, button_4);
 		};
@@ -7288,7 +7377,7 @@ function SkyPane($$anchor, $$props) {
 		});
 		var text_7 = sibling(node_7);
 		reset(button_5);
-		template_effect(() => set_text(text_7, `Point the telescope at ${$selection().card?.title ?? "selection" ?? ""}`));
+		template_effect(() => set_text(text_7, `Point the telescope at ${$selection().card?.title ?? "selection"}`));
 		delegated("click", button_5, () => api.lookAtSelection?.());
 		append($$anchor, button_5);
 	};
@@ -7967,8 +8056,7 @@ function SkyPane($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click", "change"]);
-//#endregion
-//#region src/components/SkyStatus.svelte
+// src/components/SkyStatus.svelte
 var root$8 = /* @__PURE__ */ from_html(`<span> </span><span> </span>`, 1);
 var root_1$8 = /* @__PURE__ */ from_html(`<span> </span>`);
 var root_2$5 = /* @__PURE__ */ from_html(`<span class="ss-k">Cursor</span> <!> <span class="ss-dim"> </span> <!> <span class="ss-sep" aria-hidden="true"></span>`, 1);
@@ -7978,15 +8066,6 @@ function SkyStatus($$anchor, $$props) {
 	const $camera = () => store_get(camera, "$camera", $$stores);
 	const $skyCursor = () => store_get(skyCursor, "$skyCursor", $$stores);
 	const [$$stores, $$cleanup] = setup_stores();
-	const hms = (ra) => {
-		ra = (ra % 360 + 360) % 360;
-		const h = ra / 15, hh = Math.floor(h), m = (h - hh) * 60, mm = Math.floor(m), s = (m - mm) * 60;
-		return `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}m${s.toFixed(1).padStart(4, "0")}s`;
-	};
-	const dms = (d) => {
-		const sg = d < 0 ? "−" : "+", a = Math.abs(d), dd = Math.floor(a), m = (a - dd) * 60, mm = Math.floor(m), s = (m - mm) * 60;
-		return `${sg}${String(dd).padStart(2, "0")}°${String(mm).padStart(2, "0")}′${s.toFixed(0).padStart(2, "0")}″`;
-	};
 	const fovText = (f) => f >= 1 ? `${f.toFixed(f < 10 ? 2 : 1)}°` : f >= 1 / 60 ? `${(f * 60).toFixed(2)}′` : `${(f * 3600).toFixed(1)}″`;
 	const scaleText = (s) => s >= 60 ? `${(s / 60).toFixed(2)}′/px` : `${s.toFixed(s < 1 ? 3 : 2)}″/px`;
 	init();
@@ -8009,7 +8088,7 @@ function SkyStatus($$anchor, $$props) {
 				template_effect(($0, $1) => {
 					set_text(text, `α ${$0 ?? ""}`);
 					set_text(text_1, `δ ${$1 ?? ""}`);
-				}, [() => hms($skyCursor().raDate ?? $skyCursor().ra), () => dms($skyCursor().decDate ?? $skyCursor().dec)]);
+				}, [() => hmsOf($skyCursor().raDate ?? $skyCursor().ra), () => dmsOf($skyCursor().decDate ?? $skyCursor().dec)]);
 				append($$anchor, fragment_2);
 			};
 			var alternate = ($$anchor) => {
@@ -8023,7 +8102,7 @@ function SkyStatus($$anchor, $$props) {
 				template_effect(($0, $1) => {
 					set_text(text_2, `α ${$0 ?? ""}`);
 					set_text(text_3, `δ ${$1 ?? ""}`);
-				}, [() => hms($skyCursor().ra), () => dms($skyCursor().dec)]);
+				}, [() => hmsOf($skyCursor().ra), () => dmsOf($skyCursor().dec)]);
 				append($$anchor, fragment_3);
 			};
 			if_block(node_2, ($$render) => {
@@ -8110,8 +8189,7 @@ function SkyStatus($$anchor, $$props) {
 	pop();
 	$$cleanup();
 }
-//#endregion
-//#region src/components/DataPane.svelte
+// src/components/DataPane.svelte
 var root$7 = /* @__PURE__ */ from_html(`<li><span aria-hidden="true"></span> <span class="src-n"> </span> <span class="src-s mono"> </span> <span class="src-d mono"><!> <!> <!> <!> <!> <!></span></li>`);
 var root_1$7 = /* @__PURE__ */ from_html(`<div class="label lg-sub"> </div> <p class="hint"> </p> <ul class="src"></ul>`, 1);
 var root_2$4 = /* @__PURE__ */ from_html(`<p class="hint mono">loading changelog.json…</p>`);
@@ -8227,7 +8305,7 @@ function DataPane($$anchor, $$props) {
 		tfetch("changelog-json", {
 			name: "changelog.json · what came in, and when",
 			group: "catalogue"
-		}, "data/changelog.json?b=20261025-1157").then((r) => {
+		}, "data/changelog.json?b=20261228-2121").then((r) => {
 			if (!r.ok) throw new Error("HTTP " + r.status);
 			return r.json();
 		}).then((j) => {
@@ -8605,8 +8683,7 @@ function DataPane($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/AnalysisPane.svelte
+// src/components/AnalysisPane.svelte
 var root$6 = /* @__PURE__ */ from_html(`<p> </p>`);
 var root_1$6 = /* @__PURE__ */ from_html(`<button type="button"> </button>`);
 var root_2$3 = /* @__PURE__ */ from_html(`<div class="sky-fov lc-obs"></div>`);
@@ -8664,12 +8741,12 @@ function AnalysisPane($$anchor, $$props) {
 		const ys = s.y.slice().sort((a, b) => a - b), lo = ys[Math.floor(ys.length * .005)], hi = ys[Math.floor(ys.length * .995)], span = hi - lo || 1e-4;
 		c.fillStyle = "rgba(79,214,200,0.75)";
 		for (let i = 0; i < s.t.length; i++) {
-			const x = 4 + (s.t[i] - t0) / (t1 - t0 || 1) * (W - 8), y = H - 6 - (s.y[i] - lo) / span * (H - 12);
+			const x = 4 + (s.t[i] - t0) / (t1 - t0 || 1) * 292, y = 114 - (s.y[i] - lo) / span * 108;
 			c.fillRect(x, y, 1.2, 1.2);
 		}
 		c.fillStyle = "rgba(233,237,250,0.6)";
 		c.font = "9px ui-monospace,monospace";
-		c.fillText(`${(t1 - t0).toFixed(1)} d`, W - 34, H - 8);
+		c.fillText(`${(t1 - t0).toFixed(1)} d`, 266, 112);
 		c.fillText(`±${((hi - lo) / 2 * 100).toFixed(2)} %`, 4, 10);
 	}
 	function plotPg() {
@@ -8684,7 +8761,7 @@ function AnalysisPane($$anchor, $$props) {
 		c.strokeStyle = "rgba(79,214,200,0.9)";
 		c.beginPath();
 		for (let i = 0; i < f.length; i++) {
-			const x = 4 + (Math.log10(f[i]) - fmin) / (fmax - fmin || 1) * (W - 8), y = H - 6 - p[i] / pmax * (H - 14);
+			const x = 4 + (Math.log10(f[i]) - fmin) / (fmax - fmin || 1) * 292, y = 114 - p[i] / pmax * 106;
 			if (i) c.lineTo(x, y);
 			else c.moveTo(x, y);
 		}
@@ -8694,8 +8771,8 @@ function AnalysisPane($$anchor, $$props) {
 			c.strokeStyle = "rgba(255,207,107,0.8)";
 			c.beginPath();
 			for (let i = 0; i < q.length; i++) {
-				const x = 4 + (Math.log10(q[i]) - fmin) / (fmax - fmin || 1) * (W - 8), y = H - 6 - s[i] / smax * (H - 14);
-				if (x < 4 || x > W - 4) continue;
+				const x = 4 + (Math.log10(q[i]) - fmin) / (fmax - fmin || 1) * 292, y = 114 - s[i] / smax * 106;
+				if (x < 4 || x > 296) continue;
 				if (i) c.lineTo(x, y);
 				else c.moveTo(x, y);
 			}
@@ -8703,8 +8780,8 @@ function AnalysisPane($$anchor, $$props) {
 		}
 		c.fillStyle = "rgba(233,237,250,0.6)";
 		c.font = "9px ui-monospace,monospace";
-		c.fillText(`${(1 / f[0]).toFixed(1)} d`, 4, H - 8);
-		c.fillText(`${(1 / f[f.length - 1]).toFixed(2)} d`, W - 40, H - 8);
+		c.fillText(`${(1 / f[0]).toFixed(1)} d`, 4, 112);
+		c.fillText(`${(1 / f[f.length - 1]).toFixed(2)} d`, 260, 112);
 		c.fillText("Lomb–Scargle · BLS", 4, 10);
 	}
 	function plotFold() {
@@ -8722,7 +8799,7 @@ function AnalysisPane($$anchor, $$props) {
 		for (let i = 0; i < a.fold.bins.length; i++) {
 			const v = a.fold.bins[i];
 			if (v !== v) continue;
-			const x = 4 + (i + .5) / a.fold.bins.length * (W - 8), y = H - 6 - (v - lo) / span * (H - 14);
+			const x = 4 + (i + .5) / a.fold.bins.length * 292, y = 114 - (v - lo) / span * 106;
 			if (started) c.lineTo(x, y);
 			else c.moveTo(x, y);
 			started = true;
@@ -8731,7 +8808,7 @@ function AnalysisPane($$anchor, $$props) {
 		c.fillStyle = "rgba(233,237,250,0.6)";
 		c.font = "9px ui-monospace,monospace";
 		c.fillText(`folded at ${a.bls.period.toFixed(4)} d · transit centred`, 4, 10);
-		c.fillText(`${((hi - lo) * 100).toFixed(3)} %`, W - 46, H - 8);
+		c.fillText(`${((hi - lo) * 100).toFixed(3)} %`, 254, 112);
 	}
 	user_effect(() => {
 		$lightcurve().data;
@@ -8752,7 +8829,7 @@ function AnalysisPane($$anchor, $$props) {
 		pd0: -150,
 		pd1: 150
 	};
-	const vx = (v) => 4 + (v - VR.pr0) / (VR.pr1 - VR.pr0) * (W - 8);
+	const vx = (v) => 4 + (v - VR.pr0) / (VR.pr1 - VR.pr0) * 292;
 	function plotCmd() {
 		const f = $fielddiag();
 		if (!get(cmdEl)) return;
@@ -8761,8 +8838,8 @@ function AnalysisPane($$anchor, $$props) {
 		get(cmdEl).height = H * 1.4 * dpr;
 		c.scale(dpr, dpr);
 		axes(c, W, H * 1.4);
-		const x0 = -.5, x1 = 4, y0 = 16, y1 = -4;
-		const px = (v) => 4 + (v - x0) / (x1 - x0) * (W - 8), py = (v) => 4 + (v - y0) / (y1 - y0) * (H * 1.4 - 8);
+		const x0 = -.5, y0 = 16, y1 = -4;
+		const px = (v) => 4 + (v - x0) / 4.5 * 292, py = (v) => 4 + (v - y0) / -20 * (H * 1.4 - 8);
 		c.fillStyle = "rgba(79,214,200,0.45)";
 		for (const [b, m] of f.cmd) c.fillRect(px(b), py(m), 1.2, 1.2);
 		if (f.memberCmd) {
@@ -8772,7 +8849,7 @@ function AnalysisPane($$anchor, $$props) {
 		c.fillStyle = "rgba(233,237,250,0.6)";
 		c.font = "9px ui-monospace,monospace";
 		c.fillText("M_G", 4, 10);
-		c.fillText("BP−RP →", W - 50, H * 1.4 - 6);
+		c.fillText("BP−RP →", 250, H * 1.4 - 6);
 		c.fillText(`${y0}`, 4, H * 1.4 - 6);
 		c.fillText(`${y1}`, 4, 20);
 	}
@@ -8790,7 +8867,7 @@ function AnalysisPane($$anchor, $$props) {
 		c.moveTo(vx(0), 4);
 		c.lineTo(vx(0), H * 1.4 - 4);
 		c.moveTo(4, vy2(0));
-		c.lineTo(W - 4, vy2(0));
+		c.lineTo(296, vy2(0));
 		c.stroke();
 		c.fillStyle = "rgba(79,214,200,0.45)";
 		for (const [a, b] of f.vpd) {
@@ -8804,14 +8881,14 @@ function AnalysisPane($$anchor, $$props) {
 		c.fillStyle = "rgba(233,237,250,0.6)";
 		c.font = "9px ui-monospace,monospace";
 		c.fillText("μδ ↑  mas/yr", 4, 10);
-		c.fillText("μα* →", W - 36, H * 1.4 - 6);
-		c.fillText(`±${VR.pr1}`, W - 30, 10);
+		c.fillText("μα* →", 264, H * 1.4 - 6);
+		c.fillText(`±${VR.pr1}`, 270, 10);
 	}
 	function vpdPos(e) {
 		const r = get(vpdEl).getBoundingClientRect();
 		const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * (H * 1.4);
 		return {
-			pr: VR.pr0 + (x - 4) / (W - 8) * (VR.pr1 - VR.pr0),
+			pr: VR.pr0 + (x - 4) / 292 * (VR.pr1 - VR.pr0),
 			pd: VR.pd0 + (H * 1.4 - 6 - y) / (H * 1.4 - 12) * (VR.pd1 - VR.pd0)
 		};
 	}
@@ -9154,10 +9231,10 @@ function AnalysisPane($$anchor, $$props) {
 	reset(div);
 	template_effect(() => {
 		button.disabled = !$selection() || !!$lightcurve().busy;
-		set_text(text, `Find light curves of ${$selection()?.card?.title ?? "the pinned object" ?? ""}`);
+		set_text(text, `Find light curves of ${$selection()?.card?.title ?? "the pinned object"}`);
 		button_4.disabled = !$camera().sky;
 		button_7.disabled = !$selection();
-		set_text(text_15, `Orbit of ${$selection()?.card?.title ?? "the pinned star" ?? ""}`);
+		set_text(text_15, `Orbit of ${$selection()?.card?.title ?? "the pinned star"}`);
 	});
 	delegated("click", button, () => api.lcSearch?.());
 	delegated("click", button_4, () => api.scanField?.());
@@ -9171,16 +9248,13 @@ delegate([
 	"pointerdown",
 	"pointerup"
 ]);
-//#endregion
-//#region src/components/TransitCard.svelte
+// src/components/TransitCard.svelte
 var root$5 = /* @__PURE__ */ from_svg(`<text class="tc-pl"> </text>`);
 var root_1$5 = /* @__PURE__ */ from_html(`<section class="panel tcard" aria-label="Transit light curve"><div class="label">What a telescope sees</div> <svg width="100%" role="img" aria-label="Brightness of the star over twenty days"><line y1="4" class="tc-now"></line><line class="tc-base"></line><polyline class="tc-curve"></polyline><!><text class="tc-ax">−10 d</text><text class="tc-ax" text-anchor="middle">now</text><text class="tc-ax" text-anchor="end">+10 d</text><text y="12" class="tc-ax" text-anchor="end"> </text></svg> <div class="hint"> </div></section>`);
 function TransitCard($$anchor, $$props) {
 	push($$props, true);
 	const $transit = () => store_get(transit, "$transit", $$stores);
 	const [$$stores, $$cleanup] = setup_stores();
-	const W = 300;
-	const H = 92;
 	const PAD = 26;
 	const HALF = 10;
 	let view = /* @__PURE__ */ user_derived(() => {
@@ -9202,8 +9276,8 @@ function TransitCard($$anchor, $$props) {
 			}
 		}
 		const maxDepth = Math.max(1e-5, ...dips.map((d) => d.depth));
-		const x = (d) => PAD + (d + HALF) / (2 * HALF) * (W - 2 * PAD);
-		const y = (f) => 8 + (1 - f) / maxDepth * (H - 30);
+		const x = (d) => PAD + (d + HALF) / 20 * 248;
+		const y = (f) => 8 + (1 - f) / maxDepth * 62;
 		const pts = [];
 		const N = 480;
 		for (let i = 0; i <= N; i++) {
@@ -9239,10 +9313,10 @@ function TransitCard($$anchor, $$props) {
 		var svg = sibling(child(section), 2);
 		set_attribute(svg, "viewBox", "0 0 300 92");
 		var line = child(svg);
-		set_attribute(line, "y2", H - 16);
+		set_attribute(line, "y2", 76);
 		var line_1 = sibling(line);
 		set_attribute(line_1, "x1", PAD);
-		set_attribute(line_1, "x2", W - PAD);
+		set_attribute(line_1, "x2", 274);
 		var polyline = sibling(line_1);
 		var node_1 = sibling(polyline);
 		each(node_1, 17, () => get(view).labels, (l) => l.n + l.x, ($$anchor, l) => {
@@ -9258,14 +9332,14 @@ function TransitCard($$anchor, $$props) {
 		});
 		var text_2 = sibling(node_1);
 		set_attribute(text_2, "x", PAD);
-		set_attribute(text_2, "y", H - 4);
+		set_attribute(text_2, "y", 88);
 		var text_3 = sibling(text_2);
-		set_attribute(text_3, "y", H - 4);
+		set_attribute(text_3, "y", 88);
 		var text_4 = sibling(text_3);
-		set_attribute(text_4, "x", W - PAD);
-		set_attribute(text_4, "y", H - 4);
+		set_attribute(text_4, "x", 274);
+		set_attribute(text_4, "y", 88);
 		var text_5 = sibling(text_4);
-		set_attribute(text_5, "x", W - PAD);
+		set_attribute(text_5, "x", 274);
 		var text_6 = child(text_5);
 		reset(text_5);
 		reset(svg);
@@ -9299,8 +9373,7 @@ function TransitCard($$anchor, $$props) {
 	pop();
 	$$cleanup();
 }
-//#endregion
-//#region node_modules/satellite.js/dist/satellite.es.js
+// node_modules/satellite.js/dist/satellite.es.js
 /*!
 * satellite-js v5.0.0
 * (c) 2013 Shashwat Kandadai and UCSC
@@ -9457,8 +9530,10 @@ function dpper(satrec, options) {
 			xnoh = nodep;
 			nodep = Math.atan2(alfdp, betdp);
 			if (nodep < 0 && opsmode === "a") nodep += twoPi;
-			if (Math.abs(xnoh - nodep) > pi) if (nodep < xnoh) nodep += twoPi;
-			else nodep -= twoPi;
+			if (Math.abs(xnoh - nodep) > pi) {
+				if (nodep < xnoh) nodep += twoPi;
+				else nodep -= twoPi;
+			}
 			mp += pl;
 			argpp = xls - mp - cosip * nodep;
 		}
@@ -10297,8 +10372,10 @@ function sgp4(satrec, tsince) {
 		coseo1 = Math.cos(eo1);
 		tem5 = 1 - coseo1 * axnl - sineo1 * aynl;
 		tem5 = (u - aynl * coseo1 + axnl * sineo1 - eo1) / tem5;
-		if (Math.abs(tem5) >= .95) if (tem5 > 0) tem5 = .95;
-		else tem5 = -.95;
+		if (Math.abs(tem5) >= .95) {
+			if (tem5 > 0) tem5 = .95;
+			else tem5 = -.95;
+		}
 		eo1 += tem5;
 		ktr += 1;
 	}
@@ -10903,8 +10980,7 @@ function ecfToEci(ecf, gmst) {
 		z: ecf.z
 	};
 }
-//#endregion
-//#region src/lib/live.js
+// src/lib/live.js
 var liveData = writable(null);
 var LIVE = {
 	cmes: [],
@@ -10992,15 +11068,16 @@ function publish() {
 	if (LIVE.onUpdate) LIVE.onUpdate();
 }
 async function fetchWeather() {
+	const B = "https://services.swpc.noaa.gov/";
 	const [kp, sp, mag, xr] = await tracked("swpc-wx", {
 		group: "live",
 		...LIVE_META["swpc-wx"]
 	}, async () => {
 		const rs = await Promise.all([
-			j("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"),
-			j("https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json"),
-			j("https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json"),
-			j("https://services.swpc.noaa.gov/json/goes/primary/xrays-6-hour.json")
+			j(B + "products/noaa-planetary-k-index.json"),
+			j(B + "products/summary/solar-wind-speed.json"),
+			j(B + "products/summary/solar-wind-mag-field.json"),
+			j(B + "json/goes/primary/xrays-6-hour.json")
 		]);
 		const bad = rs.filter((x) => !x).length;
 		if (bad === rs.length) throw new Error("no answer from any feed");
@@ -11159,7 +11236,7 @@ async function fetchSats() {
 	let changed = false;
 	for (const g of SAT_GROUPS) {
 		const e = c.groups[g];
-		if (e && Date.now() - e.ts < 6 * 36e5) continue;
+		if (e && Date.now() - e.ts < 216e5) continue;
 		const t = await tfetch("celestrak", {
 			group: "live",
 			...LIVE_META.celestrak
@@ -11206,9 +11283,7 @@ async function fetchSats() {
 	}
 	if (sats.length) LIVE.sats = sats;
 }
-var OBL = 23.43928 * Math.PI / 180;
-var cOB = Math.cos(OBL);
-var sOB = Math.sin(OBL);
+var OBL = 23.43928 * Math.PI / 180, cOB = Math.cos(OBL), sOB = Math.sin(OBL);
 function satEcl(s, jd) {
 	if (Math.abs(jd - s.rec.jdsatepoch) > 12) return null;
 	const pv = sgp4(s.rec, (jd - s.rec.jdsatepoch) * 1440);
@@ -11435,13 +11510,12 @@ function startLive() {
 		midi();
 		slow();
 	};
-	setInterval(wx, 300 * 1e3);
-	setInterval(ev, 1800 * 1e3);
-	setInterval(midi, 7200 * 1e3);
-	setInterval(slow, 360 * 60 * 1e3);
+	setInterval(wx, 3e5);
+	setInterval(ev, 18e5);
+	setInterval(midi, 72e5);
+	setInterval(slow, 216e5);
 }
-//#endregion
-//#region src/components/LivePanel.svelte
+// src/components/LivePanel.svelte
 var root$4 = /* @__PURE__ */ from_html(`<button type="button" class="label lbl-btn"><span class="lb-t"><!>Space weather · live</span> <span><!></span></button>`);
 var root_1$4 = /* @__PURE__ */ from_html(`<div class="label"><span class="lb-t"><!>Space weather · live</span></div>`);
 var root_2$2 = /* @__PURE__ */ from_html(`<div class="lv-wx"><span class="lv-chip">Kp <b> </b></span> <span class="lv-chip">wind <b> </b> km/s</span> <span class="lv-chip">Bz <b> </b> nT</span> <span class="lv-chip">X-ray <b> </b></span></div>`);
@@ -11499,7 +11573,7 @@ function LivePanel($$anchor, $$props) {
 	let neos = /* @__PURE__ */ user_derived(() => $liveData() ? get(showAll) ? $liveData().neos : $liveData().neos.slice(0, 5) : []);
 	let maxM = /* @__PURE__ */ user_derived(() => $liveData()?.regions?.length ? Math.max(...$liveData().regions.map((r) => r.mp)) : 0);
 	let gw = /* @__PURE__ */ user_derived(() => $liveData()?.extra?.gw ?? []);
-	let fbs = /* @__PURE__ */ user_derived(() => ($liveData()?.extra?.fireballs ?? []).filter((f) => Date.now() - f.t < 30 * 864e5));
+	let fbs = /* @__PURE__ */ user_derived(() => ($liveData()?.extra?.fireballs ?? []).filter((f) => Date.now() - f.t < 2592e6));
 	let biggestFb = /* @__PURE__ */ user_derived(() => get(fbs).length ? Math.max(...get(fbs).map((f) => f.kt)) : 0);
 	let showers = /* @__PURE__ */ user_derived(() => $liveData() ? activeShowers(Date.now()) : []);
 	let stats = /* @__PURE__ */ user_derived(() => $liveData() && api.liveStats ? api.liveStats() : null);
@@ -11845,8 +11919,7 @@ function LivePanel($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/PoiBar.svelte
+// src/components/PoiBar.svelte
 var root$3 = /* @__PURE__ */ from_html(`<button type="button" class="poi"><!> </button>`);
 var root_1$3 = /* @__PURE__ */ from_html(`<div role="group" aria-label="Jump to"></div>`);
 function PoiBar($$anchor, $$props) {
@@ -11900,8 +11973,7 @@ function PoiBar($$anchor, $$props) {
 	pop();
 }
 delegate(["click"]);
-//#endregion
-//#region src/components/MobileNav.svelte
+// src/components/MobileNav.svelte
 var root$2 = /* @__PURE__ */ from_html(`<!> <!> <div class="ms-actions"><button type="button"><!> </button> <button type="button"><!>Measure</button> <button type="button"><!>Share view</button> <button type="button"><!>Start view</button></div> <!> <!>`, 1);
 var root_1$2 = /* @__PURE__ */ from_html(`<div id="mobsheet" role="dialog" aria-modal="false"><div class="ms-head"><button type="button" class="ms-grab" aria-label="Sheet size — drag, or press to cycle"><span></span></button> <div class="ms-headrow"><span class="ms-title"><!> <small></small></span> <span class="ms-btns"><button type="button" class="ms-x" aria-label="Expand or collapse"><!></button> <button type="button" class="ms-x" aria-label="Close"><!></button></span></div></div> <div class="ms-body"><!></div></div>`);
 var root_2$1 = /* @__PURE__ */ from_html(`<nav id="mobbar" aria-label="Main"><button type="button"><!>Search</button> <button type="button"><!>Layers</button> <button type="button"><!>Sky</button> <button type="button"><!>Time</button> <button type="button" class="mb"><!>Tour</button></nav> <div id="mobhead" class="panel"><span class="mh-app"><span class="dot" aria-hidden="true"></span>Known Universe</span> <span class="mh-band"> </span> <span class="mh-where mono"> </span></div> <!>`, 1);
@@ -11972,7 +12044,7 @@ function MobileNav($$anchor, $$props) {
 			set(dragPx, 0);
 			return;
 		}
-		let best = ORDER[0], bd = Infinity;
+		let best = ORDER[0], bd = 1e400;
 		for (const k of ORDER) {
 			const d = Math.abs(SNAP[k] - nowVis);
 			if (d < bd) {
@@ -12072,7 +12144,7 @@ function MobileNav($$anchor, $$props) {
 		}
 		var text_2 = sibling(node_6);
 		var small = sibling(text_2);
-		small.textContent = `· 20261025-1157`;
+		small.textContent = `· 20261228-2121`;
 		reset(span_2);
 		var span_3 = sibling(span_2, 2);
 		var button_6 = child(span_3);
@@ -12213,8 +12285,7 @@ delegate([
 	"pointerup",
 	"keydown"
 ]);
-//#endregion
-//#region src/components/ScaleLadder.svelte
+// src/components/ScaleLadder.svelte
 var root$1 = /* @__PURE__ */ from_html(`<button type="button" class="ld-rung"><span class="ld-tick"></span><span class="ld-l"> </span></button>`);
 var root_1$1 = /* @__PURE__ */ from_html(`<div role="group" aria-label="Scale"><div class="ld-track" role="slider" tabindex="0" aria-label="Scale ladder" aria-valuemin="0" aria-valuemax="100"><!> <div class="ld-mark" aria-hidden="true"></div></div></div>`);
 function ScaleLadder($$anchor, $$props) {
@@ -12340,8 +12411,7 @@ delegate([
 	"keydown",
 	"click"
 ]);
-//#endregion
-//#region src/App.svelte
+// src/App.svelte
 var root = /* @__PURE__ */ from_html(`<div class="panel"><div class="label">Milky Way</div><div class="hint">Switch the “Milky Way · Sgr A*” layer on to see the map.</div></div>`);
 var root_1 = /* @__PURE__ */ from_html(`<span aria-hidden="true"></span>`);
 var root_2 = /* @__PURE__ */ from_html(`<button type="button"><!><span class="rb-l"> </span> <!></button>`);
@@ -12595,17 +12665,36 @@ function App($$anchor, $$props) {
 	$$cleanup();
 }
 delegate(["click"]);
-//#endregion
-//#region \0vite/preload-helper.js
+// \0vite/preload-helper.js
 var scriptRel = "modulepreload";
 var assetsURL = function(dep, importerUrl) {
 	return new URL(dep, importerUrl).href;
 };
 var seen = {};
+var failedCssLinks = {};
+var isCssPreloadUrl = function isCssPreloadUrl(url) {
+	return url.pathname.endsWith(".css");
+};
+var preloadOnce = function preloadOnce(seen, href, preload) {
+	if (href in seen) return seen[href];
+	const promise = preload();
+	if (!promise) {
+		seen[href] = void 0;
+		return;
+	}
+	const preloadPromise = promise.then(() => {
+		seen[href] = void 0;
+	}, (err) => {
+		delete seen[href];
+		throw err;
+	});
+	seen[href] = preloadPromise;
+	return preloadPromise;
+};
 var __vitePreload = function preload(baseModule, deps, importerUrl) {
 	let promise = Promise.resolve();
 	if (deps && deps.length > 0) {
-		const links = document.getElementsByTagName("link");
+		let preloadedHrefs;
 		const cspNonceMeta = document.querySelector("meta[property=csp-nonce]");
 		const cspNonce = cspNonceMeta?.nonce || cspNonceMeta?.getAttribute("nonce");
 		function allSettled(promises) {
@@ -12618,35 +12707,56 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 			}))));
 		}
 		function importMetaResolve(specifier) {
-			if (import.meta.resolve) return import.meta.resolve(specifier);
+			if (import.meta.resolve) return new URL(import.meta.resolve(specifier));
 			return new URL(
 				specifier,
 				/** #__KEEP__ */
 				import.meta.url
-			).href;
+			);
 		}
-		promise = allSettled(deps.map((dep) => {
-			dep = assetsURL(dep, importerUrl);
-			dep = importMetaResolve(dep);
-			if (dep in seen) return;
-			seen[dep] = true;
-			const isCss = dep.endsWith(".css");
-			for (let i = links.length - 1; i >= 0; i--) {
-				const link = links[i];
-				if (link.href === dep && (!isCss || link.rel === "stylesheet")) return;
-			}
-			const link = document.createElement("link");
-			link.rel = isCss ? "stylesheet" : scriptRel;
-			if (!isCss) link.as = "script";
-			link.crossOrigin = "";
-			link.href = dep;
-			if (cspNonce) link.setAttribute("nonce", cspNonce);
-			document.head.appendChild(link);
-			if (isCss) return new Promise((res, rej) => {
-				link.addEventListener("load", res);
-				link.addEventListener("error", () => rej(/* @__PURE__ */ new Error(`Unable to preload CSS for ${dep}`)));
+		promise = allSettled(deps.map((depString) => {
+			depString = assetsURL(depString, importerUrl);
+			const dep = importMetaResolve(depString);
+			const isCss = isCssPreloadUrl(dep);
+			return preloadOnce(seen, dep.href, () => {
+				if (preloadedHrefs === void 0) {
+					preloadedHrefs = {
+						all: /* @__PURE__ */ new Set(),
+						styles: /* @__PURE__ */ new Set()
+					};
+					const links = document.getElementsByTagName("link");
+					for (let i = links.length - 1; i >= 0; i--) {
+						const link = links[i];
+						preloadedHrefs.all.add(link.href);
+						if (link.rel === "stylesheet") preloadedHrefs.styles.add(link.href);
+					}
+				}
+				const preloadedHrefSet = isCss ? preloadedHrefs.styles : preloadedHrefs.all;
+				const failedCssLink = isCss ? failedCssLinks[dep.href] : void 0;
+				if (!failedCssLink && preloadedHrefSet.has(dep.href)) return;
+				const link = document.createElement("link");
+				link.rel = isCss ? "stylesheet" : scriptRel;
+				if (!isCss) link.as = "script";
+				link.crossOrigin = "";
+				link.href = dep.href;
+				if (cspNonce) link.setAttribute("nonce", cspNonce);
+				if (failedCssLink) delete failedCssLinks[dep.href];
+				if (failedCssLink?.isConnected) failedCssLink.replaceWith(link);
+				else document.head.appendChild(link);
+				if (isCss) return new Promise((res, rej) => {
+					const handleSettle = (e) => {
+						link.removeEventListener("load", handleSettle);
+						link.removeEventListener("error", handleSettle);
+						if (e.type === "error") {
+							failedCssLinks[dep.href] = link;
+							rej(/* @__PURE__ */ new Error(`Unable to preload CSS for ${dep}`));
+						} else res(e);
+					};
+					link.addEventListener("load", handleSettle);
+					link.addEventListener("error", handleSettle);
+				});
 			});
-		}));
+		}).filter((p) => p !== void 0));
 	}
 	function handlePreloadError(err) {
 		const e = new Event("vite:preloadError", { cancelable: true });
@@ -12662,8 +12772,8 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 		return baseModule().catch(handlePreloadError);
 	});
 };
-//#endregion
-//#region src/main.js
+var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
+// src/main.js
 function showErr(msg) {
 	let b = document.getElementById("errbar");
 	if (!b) {
@@ -12678,7 +12788,7 @@ window.addEventListener("error", (e) => showErr("⚠ " + (e.message || e.type) +
 window.addEventListener("unhandledrejection", (e) => showErr("⚠ promise: " + (e.reason && e.reason.message || e.reason)));
 mount(App, { target: document.getElementById("app") });
 function boot() {
-	return __vitePreload(() => import("./engine-D03ixasz.js").then(() => {
+	return __vitePreloadThunk(() => import("./engine-CTvVZwBX.js").then(() => () => {
 		try {
 			restore();
 		} catch (e) {}
@@ -12695,12 +12805,11 @@ var fail = (e) => {
 	document.body.innerHTML = "<p style=\"color:#e9edfa;font-family:monospace;padding:2em\">Error loading data: " + e + "</p>";
 };
 if (window.__DATA__) boot().catch(fail);
-else Promise.all([getJSON("data/data.json?b=20261025-1157", "data-json", "data.json · stars, exoplanets, galaxies"), getJSON("data/catalog.json?b=20261025-1157", "catalog-json", "catalog.json · solar system, deep sky, pulsars")]).then(([d, c]) => {
+else Promise.all([getJSON("data/data.json?b=20261228-2121", "data-json", "data.json · stars, exoplanets, galaxies"), getJSON("data/catalog.json?b=20261228-2121", "catalog-json", "catalog.json · solar system, deep sky, pulsars")]).then(([d, c]) => {
 	window.__DATA__ = d;
 	window.__CATALOG__ = c;
 	const m = d.meta || {};
 	count("data-json", (m.nHyg || 0) + (m.nStars || 0) + (m.nGal || 0));
 	return boot();
 }).catch(fail);
-//#endregion
-export { timeline as A, tfetch as B, samp as C, stats as D, skyCursor as E, api as F, count as I, declare as L, tour as M, transit as N, survey as O, userLayer as P, mark as R, observer as S, selection as T, timg as V, lightcurve as _, satEcl as a, movers as b, camera as c, facColor as d, facList as f, labels as g, kinematics as h, refreshLive as i, toggleState as j, timeBar as k, crossmatch as l, fielddiag as m, activeShowers as n, startLive as o, fieldQuery as p, groundEcl as r, RESERVED as s, LIVE as t, encounters as u, measure as v, searchMsg as w, nav as x, measureLog as y, tally as z };
+export { survey as A, mark as B, nav as C, selection as D, searchMsg as E, transit as F, tfetch as H, userLayer as I, api as L, timeline as M, toggleState as N, skyCursor as O, tour as P, count as R, movers as S, samp as T, timg as U, tally as V, kinematics as _, satEcl as a, measure as b, hmsOf as c, crossmatch as d, encounters as f, fielddiag as g, fieldQuery as h, refreshLive as i, timeBar as j, stats as k, RESERVED as l, facList as m, activeShowers as n, startLive as o, facColor as p, groundEcl as r, dmsOf as s, LIVE as t, camera as u, labels as v, observer as w, measureLog as x, lightcurve as y, declare as z };
