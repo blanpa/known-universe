@@ -8,6 +8,7 @@ with `pipeline/fetch_gaia.py` / `fetch_horizons.py`; the share links carry the a
 
 | date | exoplanet systems | planets | galaxies | HYG stars | what changed |
 |---|---|---|---|---|---|
+| 2026-12-28 | 4,849 (+30) | 6,460 (+37) | 869 | 11,604 (8,081 from Gaia) | new systems: Gaia-14 A, HD 112987, HD 120056, HD 131724, HD 200297, HD 26736…, 2 systems dropped |
 | 2026-10-24 | 4,819 | 6,423 | 869 | 11,604 (8,081 from Gaia) | rebuilt, same contents |
 | 2026-10-19 | 4,819 (+5) | 6,423 (+6) | 869 | 11,604 (0 from Gaia) | new systems: Elias 2-24, TIC 219893931, TIC 237254473, TOI-5120, TOI-5699 |
 | 2026-10-12 | 4,814 (+62) | 6,417 (+70) | 869 | 11,604 (0 from Gaia) | new systems: TOI-1154, TOI-1245, TOI-1262, TOI-1281, TOI-1432, TOI-1435… |
